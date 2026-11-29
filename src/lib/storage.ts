@@ -9,9 +9,11 @@ import {
   SavedExamScore,
   SavedSearchQA,
   SavedExamQA,
-  StudyActivityStats
+  StudyActivityStats,
+  SbpProjectDraft
 } from '../types';
 import { TermCalendarManager } from './termCalendar';
+import { OfflineActivationManager } from './offlineActivation';
 
 const STORAGE_KEYS = {
   EDUCATION_LEVEL: 'zexa_education_level',
@@ -41,7 +43,8 @@ const STORAGE_KEYS = {
   NOTIFICATIONS_ENABLED: 'zexa_notifications_enabled',
   LAST_NOTIFICATION_SLOT: 'zexa_last_notification_slot',
   USER_COUNTRY: 'zexa_user_country',
-  ACCOUNT_COUNTRIES: 'zexa_account_countries'
+  ACCOUNT_COUNTRIES: 'zexa_account_countries',
+  SBP_PROJECTS: 'zexa_sbp_projects'
 };
 
 export const LEVEL_PRICES: Record<EducationLevel, number> = {
@@ -125,6 +128,9 @@ export class StorageManager {
       if (paidForLevel) {
         localStorage.setItem(STORAGE_KEYS.PAID_FOR_LEVEL, paidForLevel);
       }
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('zexa-subscription-updated'));
     }
   }
 
@@ -289,16 +295,35 @@ export class StorageManager {
     return active === 'south africa';
   }
 
+  static isNigeriaAccount(countryOverride?: string): boolean {
+    const active = (countryOverride || this.getUserCountry()).trim().toLowerCase();
+    return active === 'nigeria';
+  }
+
+  static isKenyaAccount(countryOverride?: string): boolean {
+    const active = (countryOverride || this.getUserCountry()).trim().toLowerCase();
+    return active === 'kenya';
+  }
+
+  static isZambiaAccount(countryOverride?: string): boolean {
+    const active = (countryOverride || this.getUserCountry()).trim().toLowerCase();
+    return active === 'zambia';
+  }
+
   /**
    * Returns true for countries with full local offline curriculum packs,
-   * national encyclopedias, and examination banks loaded (Zimbabwe, Botswana, South Africa).
+   * national encyclopedias, and examination banks loaded
+   * (Zimbabwe, Botswana, South Africa, Nigeria, Kenya, Zambia).
    * All other countries run using ZEXA AI directly with zero regional leakage.
    */
   static hasCountryCurriculumPack(countryOverride?: string): boolean {
     return (
       this.isZimbabweAccount(countryOverride) ||
       this.isBotswanaAccount(countryOverride) ||
-      this.isSouthAfricaAccount(countryOverride)
+      this.isSouthAfricaAccount(countryOverride) ||
+      this.isNigeriaAccount(countryOverride) ||
+      this.isKenyaAccount(countryOverride) ||
+      this.isZambiaAccount(countryOverride)
     );
   }
 
@@ -357,19 +382,12 @@ export class StorageManager {
   }
 
   static activateWithCode(code: string): { success: boolean; message: string } {
-    const clean = code.trim().toUpperCase();
+    const clean = code.trim();
     if (!clean) {
       return { success: false, message: 'Please enter an activation code.' };
     }
-    const validKeys = [
-      'ZEXA-PREMIUM', 'ZEXA2026', 'ZEXA-VIP', 'ZIMSEC2026', 'ZIMSEC-VIP',
-      'TATENDA', 'OFFLINE-AI', 'ZEXA-OFFLINE', 'ZEXA-STUDENT', 'FREE-UNLIMITED'
-    ];
-    // Accepts any valid key from list, or key pattern ZEXA-XXXX, or any 6+ alphanumeric code
-    const isPattern = /^(ZEXA|VIP|EDU|ZIMSEC)-?[A-Z0-9]{3,12}$/i.test(clean);
-    const isLengthValid = clean.length >= 6;
 
-    if (validKeys.includes(clean) || isPattern || isLengthValid) {
+    if (OfflineActivationManager.validateCode(clean)) {
       // 1-year unlimited access
       const oneYearExpiry = Date.now() + 365 * 24 * 60 * 60 * 1000;
       this.setPremiumStatus(true, oneYearExpiry);
@@ -400,6 +418,9 @@ export class StorageManager {
     localStorage.setItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT, '0');
     localStorage.setItem(STORAGE_KEYS.DAILY_LIMIT, '2');
     localStorage.setItem(STORAGE_KEYS.LAST_QUERY_DATE, this.getTodayString());
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('zexa-subscription-updated'));
+    }
   }
 
   static clearChat(): void {
@@ -812,5 +833,34 @@ export class StorageManager {
       all.filter((item) => (item.country || '').trim().toLowerCase() !== active)
     );
   }
-}
 
+  static getSbpProjects(countryOverride?: string): SbpProjectDraft[] {
+    const active = (countryOverride || this.getUserCountry()).trim().toLowerCase();
+    return this.readJsonList<SbpProjectDraft>(STORAGE_KEYS.SBP_PROJECTS)
+      .filter((item) => (item.country || '').trim().toLowerCase() === active)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  static saveSbpProject(project: SbpProjectDraft): SbpProjectDraft {
+    const activeCountry = (project.country || this.getUserCountry()).trim() || 'Zimbabwe';
+    const record: SbpProjectDraft = {
+      ...project,
+      country: activeCountry,
+      updatedAt: Date.now()
+    };
+    const all = this.readJsonList<SbpProjectDraft>(STORAGE_KEYS.SBP_PROJECTS);
+    const remaining = all.filter((item) => item.id !== record.id);
+    this.writeJsonList(STORAGE_KEYS.SBP_PROJECTS, [record, ...remaining].slice(0, 40));
+    this.markStudyActivity(0);
+    return record;
+  }
+
+  static deleteSbpProject(id: string, countryOverride?: string): void {
+    const active = (countryOverride || this.getUserCountry()).trim().toLowerCase();
+    const all = this.readJsonList<SbpProjectDraft>(STORAGE_KEYS.SBP_PROJECTS);
+    this.writeJsonList(
+      STORAGE_KEYS.SBP_PROJECTS,
+      all.filter((item) => !(item.id === id && (item.country || '').trim().toLowerCase() === active))
+    );
+  }
+}

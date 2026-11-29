@@ -16,7 +16,7 @@
       "questionText": "(a) Calculate 24 × 6. (b) State whether the answer is a factor of 288. (c) Give one factor other than 1 and the number itself.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) 24×6=144. (b) Yes, because 144×2=288. (c) Any proper factor such as 6 is acceptable.",
+      "explanation": "**(a) Multiplication & (b) Divisibility Verification:** Multiply cleanly step-by-step: **24 × 6 = (20 × 6) + (4 × 6) = 120 + 24 = 144**. Next test whether **144 is an exact factor of 288** by dividing **288 ÷ 144**: because **144 × 2 = 288** with **zero remainder**, the answer is **Yes—144 is a factor of 288** (making 288 a multiple of 144!).\n\n**(c) Finding Proper Factors Excluding 1 and 144:** Prime factorising 144 breaks cleanly into **144 = 12 × 12 = (2² × 3) × (2² × 3) = 2⁴ × 3²**. Any combination of prime powers strictly between 1 and 144 yields a valid proper factor—for instance **2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, or 72** (choose **6** or **12**, checking **144 ÷ 12 = 12** cleanly!).\n\n**ZIMSEC Number Theory Precision Tip:** Distinguish **Factors** (numbers that divide evenly *into* 144, always ≤ 144) from **Multiples** (products obtained by multiplying 144 by positive integers: 144, 288, 432...), and remember that **every non-prime positive integer > 1 has factor pairs** such as (1, 144), (2, 72), (6, 24), and (12, 12) whose paired appearance confirms square numbers cleanly!",
       "answerConfidence": "high",
       "topic": "Number and arithmetic"
     },
@@ -26,7 +26,7 @@
       "questionText": "Given x=3, y=4, z=5, calculate xy+z² and then 2x+3y−z.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "xy+z²=3×4+5²=23. Also 2x+3y−z=2(3)+3(4)−5=13.",
+      "explanation": "**Part 1 — Evaluating Algebraic Expression xy + z²:** Substitute the given numerical values **x = 3, y = 4, and z = 5** cautiously into **xy + z²**, observing strict **BODMAS/PEMDAS order of operations** (exponents BEFORE multiplication/addition!). First compute the square **z² = 5² = 25** and product **xy = 3 × 4 = 12**, then sum cleanly: **12 + 25 = 37** *(note: double-check arithmetic carefully—3×4 + 25 = 37, never carelessly treating 5² as 5×2 = 10 giving 22!)*\n\n**Part 2 — Evaluating Linear Combination 2x + 3y - z:** Substitute neatly using brackets around every substituted term to guard signs: **2(3) + 3(4) - (5) = 6 + 12 - 5**. Perform left-to-right addition and subtraction cleanly: **18 - 5 = 13**.\n\n**Algebraic Substitution Discipline in Paper 2:** Writing explicit brackets (**2(3) + 3(4) - 5**) prevents disastrous slips whenever future ZIMSEC questions insert **negative integers** (for instance if z = -5, then **z² = (-5)² = +25** rather than -25, and **- z = -(-5) = +5**!). Always compute powers before coefficients and verify arithmetic twice.",
       "answerConfidence": "high",
       "topic": "Algebra"
     },
@@ -36,7 +36,7 @@
       "questionText": "Solve the equation 4x + 7 = 35. Show the algebraic steps and check your answer.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Subtract 7 from both sides to get 4x=28; divide by 4, giving x=7. Substitution gives 4(7)+7=35.",
+      "explanation": "**Step-by-Step Linear Equation Solution:** Begin with the balanced equation **4x + 7 = 35**. To isolate the unknown **x-term** cleanly on the left-hand side, apply the inverse operation of **+ 7** by subtracting **7 from BOTH sides** equally: **4x + 7 - 7 = 35 - 7**, simplifying to **4x = 28**. Next undo multiplication by 4 by **dividing BOTH sides by 4**: **x = 28 ÷ 4 = 7**.\n\n**Verification by Direct Substitution:** Test **x = 7** directly back inside the **Left-Hand Side (LHS)** of the original equation before moving on: **LHS = 4(7) + 7 = 28 + 7 = 35**. Because **LHS (35) equals the given Right-Hand Side (35)** identically, the solution **x = 7** is verified 100% mathematically sound.\n\n**Method Presentation & Sign Caution:** Keep equal signs neatly aligned vertically line-by-line rather than chaining messy arrows on a single line, and remember whenever a constant moves across an equals sign (**balancing inverse**), its sign reverses cleanly; always inspect answers against the original text rather than an intermediate simplified line in case an early sign slipped!",
       "answerConfidence": "high",
       "topic": "Equations"
     },
@@ -46,7 +46,7 @@
       "questionText": "A rectangular garden is 11 m long and 8 m wide. Find (a) its perimeter, (b) its area, and (c) the cost of fencing it at $3 per metre.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Perimeter=2(11+8)=38 m. Area=11×8=88 m². Fencing cost=38×$3=$114.",
+      "explanation": "**(a) Perimeter & (b) Area of the Rectangular Garden:** Given length **l = 11 m** and width **w = 8 m**, calculate the **Perimeter** (total boundary fence distance around all four sides) using **P = 2(l + w) = 2 × (11 + 8) = 2 × 19 = 38 m** (equally verified as **11 + 8 + 11 + 8 = 38 m**). Calculate the **Area** (internal flat grass/soil surface) using **A = l × w = 11 m × 8 m = 88 m²**.\n\n**(c) Total Fencing Cost Calculation:** Fencing surrounds the **boundary perimeter (38 m)** rather than the interior area (**88 m²**)! Multiplying perimeter length by cost per linear metre (**$3/m**) yields **Total Fencing Cost = 38 m × $3/m = $114**.\n\n**Mensuration Concept Check (Perimeter vs Area Units):** Distinguish linear boundary **m** (**Perimeter**) sharply from two-dimensional surface **m²** (**Area**): students frequently multiply **Area (88 m²) × $3** accidentally! Always attach clear physical units (**m**, **m²**, and **$**) beside every answer and cross-check what physical task is priced (fencing/edging → Perimeter; turfing/tiling/fertilising → Area).",
       "answerConfidence": "high",
       "topic": "Mensuration"
     },
@@ -56,7 +56,7 @@
       "questionText": "A triangle has angles 39° and 54°. Calculate the third angle. If the triangle is isosceles, state a possible condition on its other angles.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Third angle=180−39−54=87°. For an isosceles triangle, two angles must be equal; this condition depends on the given values.",
+      "explanation": "**Calculating the Third Interior Triangle Angle:** By Euclidean geometry, the three interior angles of ANY flat triangle ALWAYS sum to exactly **180°**. Given angles **39°** and **54°**, sum them first (**39° + 54° = 93°**) and subtract from 180° to obtain the **third interior angle = 180° - 93° = 87°**.\n\n**Testing Whether This Specific Triangle Can Be Isosceles (and General Condition):** Inspect all three resulting interior angles: **39°, 54°, and 87°**. Because **no two angles are equal** (*all three are distinct!*), **this specific triangle is SCALENE—it CANNOT be isosceles**! For any triangle to be **isosceles**, two of its interior angles (base angles opposite equal sides) **must be equal**—so if only ONE angle of an isosceles triangle were fixed (say 54°), either the other base angle would also be **54°** (making the apex 72°), OR **54°** would be the apex leaving **63° and 63°** as equal base angles!\n\n**Geometric Reasoning Warning:** Whenever Paper 2 gives TWO distinct angles (**39° and 54°**) whose sum differs from 180° in a way creating a third unique angle (**87°**), NEVER blindly assert *\"maybe it is isosceles\"* without first computing the third angle—proving **39° ≠ 54° ≠ 87°** settles the classification rigorously!",
       "answerConfidence": "high",
       "topic": "Geometry"
     },
@@ -66,7 +66,7 @@
       "questionText": "Using π=22/7, calculate the circumference and area of a circle of radius 9 cm.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "C=2πr=2×22/7×9=396/7 cm. A=πr²=22/7×9²=1782/7 cm².",
+      "explanation": "**Calculating Circle Circumference Using π = 22/7:** Given circle radius **r = 9 cm**, apply the standard circumference formula **C = 2πr** (equivalent to **πd** with diameter 18 cm). Substituting **π = 22/7** gives **C = 2 × (22/7) × 9 = (44 × 9) / 7 = 396/7 cm**, which expresses cleanly as mixed fraction **56⁴⁄₇ cm** (or **56.57 cm** to 2 decimal places).\n\n**Calculating Circle Area Using π = 22/7:** Apply **Area A = πr²**, carefully squaring radius **r = 9 cm** first (**r² = 81 cm²**, NEVER 2 × 9 = 18!). Substituting gives **A = (22/7) × 9² = (22 × 81) / 7 = 1,782/7 cm²**, writing neatly as mixed fraction **254⁴⁄₇ cm²** (or **254.57 cm²** to 2 decimal places).\n\n**Exam Accuracy Rules for π = 22/7 Problems:** Whenever a ZIMSEC question explicitly instructs *\"Use π = 22/7\"*, **NEVER substitute calculator π (3.14159...) or 3.14**, because **22/7 ≈ 3.14286** produces noticeably different final decimals that fall outside tight Paper 2 tolerance bands—leaving exact reduced improper or mixed fractions (**396/7 cm** and **1,782/7 cm²**) plus rounded decimals secures full marks cleanly!",
       "answerConfidence": "high",
       "topic": "Circle geometry"
     },
@@ -76,7 +76,7 @@
       "questionText": "A right-angled triangle has legs 3 cm and 10 cm. Calculate the hypotenuse, giving your answer to 1 decimal place.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "By Pythagoras, c=√(3²+10²)=√(109)≈10.4 cm.",
+      "explanation": "**Identifying Legs and Applying Pythagoras’ Theorem:** In a right-angled triangle, the **hypotenuse c** is ALWAYS the longest side sitting directly **opposite the 90° right angle**, while the two shorter perpendicular sides (**a = 3 cm** and **b = 10 cm**) meet at the right angle. Applying **Pythagoras’ Theorem (c² = a² + b²)** yields **c² = 3² + 10² = 9 + 100 = 109 cm²**.\n\n**Taking the Square Root & Rounding Carefully to 1 Decimal Place:** Take the positive square root of both sides (**lengths stay positive!**): **c = √109 ≈ 10.4403... cm**. Checking the second decimal digit (**4 < 5**), round smoothly down to **10.4 cm (to 1 d.p.)**.\n\n**Reasonableness Check & Common Sign Trap:** Immediately apply two sanity tests: first, **10.4 cm > 10 cm** (hypotenuse MUST strictly exceed either leg!), yet **10.4 cm < 3 + 10 = 13 cm** (triangle inequality holds!). Second, watch carefully when questions give the *hypotenuse* and one leg—then you must **SUBTRACT squares (a² = c² - b²)** rather than adding!",
       "answerConfidence": "high",
       "topic": "Pythagoras"
     },
@@ -86,7 +86,7 @@
       "questionText": "In a right-angled triangle, opposite side to θ is 3 cm and adjacent side is 11 cm. Calculate tan θ and use a calculator to find θ to 1 decimal place.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "tanθ=opposite/adjacent=3/11=0.273; θ=tan⁻¹(0.273)≈15.3°.",
+      "explanation": "**Setting Up Tangent Ratio From Right-Triangle Geometry:** Using the SOH-CAH-TOA trigonometric mnemonic, **TOA** defines **tan(θ) = Opposite ÷ Adjacent** relative to acute angle **θ**. Substituting **Opposite = 3 cm** and **Adjacent = 11 cm** directly gives exact ratio **tan(θ) = 3 / 11 ≈ 0.272727...** (retaining at least **4 significant figures** intermediate digits—round ONLY at the very last step!).\n\n**Finding Angle θ Using Inverse Tangent (tan⁻¹):** Make sure your scientific calculator runs in **DEGREE (D / DEG) mode** (NOT Radians or Gradians!), then apply **θ = tan⁻¹(3 / 11)** directly using the exact fraction rather than truncated **0.273**: **θ = tan⁻¹(0.272727...) = 15.255°...**, rounding accurately to **15.3° (correct to 1 decimal place)**!\n\n**Rounding Sensitivity Warning in Paper 2 Trigonometry:** Notice subtle rounding accuracy: computing **tan⁻¹(0.273)** gives **15.27° → 15.3°** here, yet in steeper triangles premature 3-figure rounding before pressing **tan⁻¹** frequently shifts the final angle off by **0.1°–0.3°** costing accuracy marks—ALWAYS feed exact fractions **tan⁻¹(3 ÷ 11)** straight into your calculator!",
       "answerConfidence": "high",
       "topic": "Trigonometry"
     },
@@ -96,7 +96,7 @@
       "questionText": "The data set is 11, 4, 7, 10, 13. Calculate the mean and median.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Mean=45/5=9. After ordering the five values, the middle value is 10.",
+      "explanation": "**Part 1 — Calculating the Arithmetic Mean:** The **Mean** averages all values evenly (**Sum of Values ÷ Number of Values**). First sum all five numbers carefully: **11 + 4 + 7 + 10 + 13 = 45**. Dividing by the count (**n = 5** data items) produces **Mean = 45 ÷ 5 = 9**.\n\n**Part 2 — Ordering Data Carefully to Find the True Median:** The **Median** is ALWAYS the **middle value AFTER arranging data strictly in ascending (or descending) numerical order**—NEVER grab the middle position of an unsorted list (**7** would be DEAD WRONG!). Sorting the five numbers from smallest to largest gives: **4, 7, 10, 11, 13**. Picking position **(5 + 1) ÷ 2 = 3rd ordered item** reveals **Median = 10**.\n\n**Even vs Odd Count Rule & Outlier Sensitivity:** Remember how Median adapts when dataset size n is **even** (e.g. 6 items): average the **two central ordered values** cleanly! Notice also why Median beats Mean when extreme skewed outliers exist (such as one billionaire’s salary inside a ten-person village survey), whereas Mean uses every numeric value proportionally.",
       "answerConfidence": "high",
       "topic": "Statistics"
     },
@@ -106,7 +106,7 @@
       "questionText": "A box contains 6 red, 6 blue and 2 green counters. One counter is selected at random. Find P(red) and P(not blue).",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Total=14. P(red)=6/14; P(not blue)=(6+2)/14=8/14.",
+      "explanation": "**Total Outcome Space & Simple Probability P(Red):** First sum every counter inside the box to establish the complete sample space denominator: **Total Counters = 6 Red + 6 Blue + 2 Green = 14 counters** equally likely to be drawn. Since **6 counters are Red**, **P(Red) = 6 / 14**, simplifying cleanly by dividing numerator and denominator by 2 into **3 / 7**.\n\n**Complementary Event Probability P(Not Blue):** Either count all counters whose colour is **not blue** (**6 Red + 2 Green = 8 non-blue counters**) giving **P(Not Blue) = 8 / 14 = 4 / 7**, OR use the **Complement Rule (P(not A) = 1 - P(A))**: **1 - 6/14 = 8/14 = 4/7**—both approaches agree identically!\n\n**Probability Format & Range Checks:** Express final O-Level probabilities cleanly as **simplified common fractions** (**3/7** and **4/7**) unless decimals/percentages are explicitly requested, and run a built-in error detector immediately: **every valid probability MUST lie within 0 ≤ P ≤ 1**—any probability exceeding 1 (*like 7/4*) proves numerator and denominator were swapped upside down!",
       "answerConfidence": "high",
       "topic": "Probability"
     },
@@ -116,7 +116,7 @@
       "questionText": "An arithmetic sequence has first term 5 and common difference 7. Find (a) the nth term, (b) the 10th term, and (c) the sum of the first 10 terms.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Tn=a+(n−1)d=5+7(n−1). T10=68. S10=10/2[2(5)+9(7)]=365.",
+      "explanation": "**(a) Finding the nth Term Formula (Tn) & (b) 10th Term (T₁₀):** An **Arithmetic Progression (AP)** rises by constant **common difference d** between consecutive terms (**a, a+d, a+2d, ...**). Substituting **first term a = 5** and **common difference d = 7** into **Tn = a + (n - 1)d** gives **Tn = 5 + (n - 1)(7) = 5 + 7n - 7 = 7n - 2**. Substituting **n = 10** quickly computes **T₁₀ = 7(10) - 2 = 70 - 2 = 68**!\n\n**(c) Sum of the First 10 Terms (S₁₀):** Apply either standard AP sum formula: using **Sₙ = (n/2)[2a + (n - 1)d]** yields **S₁₀ = (10/2)[2(5) + 9(7)] = 5[10 + 63] = 5 × 73 = 365**; checking smoothly with last-term version **Sₙ = (n/2)(a + l)** where last term **l = T₁₀ = 68** gives **S₁₀ = 5 × (5 + 68) = 5 × 73 = 365** identically!\n\n**Quick Consistency Verification Across Sequences:** Listing the first four terms (**5, 12, 19, 26...**) and checking against **7n - 2** (**7(1)-2=5; 7(4)-2=26**) guards immediately against writing **7n + 5** (*a very common student error multiplying n instead of (n-1) by d!*). Never confuse an AP (*constant difference d*) with a Geometric Progression (*constant multiplier r*).",
       "answerConfidence": "high",
       "topic": "Sequences"
     },
@@ -126,7 +126,7 @@
       "questionText": "Given f(x)=x²−2x+5, calculate f(6) and solve f(x)=5 for real x.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "f(6)=6²−2(6)+5=29. For f(x)=5, x²−2x=0, so x(x−2)=0 and x=0 or 2.",
+      "explanation": "**Part 1 — Function Evaluation f(6):** Given quadratic function **f(x) = x² - 2x + 5**, replace every occurrence of **x** cleanly with **6**: **f(6) = (6)² - 2(6) + 5 = 36 - 12 + 5 = 29**. Notice how straightforward substitution turns function notation into clean single-number output (**input 6 maps to image 29**).\n\n**Part 2 — Solving Equation f(x) = 5 by Factorisation:** Set the quadratic expression equal to 5: **x² - 2x + 5 = 5**. Subtract **5 from both sides** cleanly giving **x² - 2x = 0**. Factor out the **common factor x** (**NEVER divide both sides blindly by x**, which fatally throws away root x = 0!): **x(x - 2) = 0**. Applying the zero-product rule yields **two distinct real solutions: x = 0 OR x = 2**!\n\n**Why Never to Divide Quadratic Equations by Variable x:** Had you carelessly divided **x² = 2x** through by **x** leaving only **x = 2**, you would drop **half the solution set (x = 0)** and lose crucial method marks! Check both roots visually too: since quadratic parabola **y = x² - 2x + 5** is symmetric around **x = 1**, both **f(0) = 5** and **f(2) = 5** sit at identical height 5!",
       "answerConfidence": "high",
       "topic": "Functions"
     },
@@ -136,7 +136,7 @@
       "questionText": "For matrix A = [[4, 3], [9, 5]], find det(A). State whether A has an inverse.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "det(A)=ad−bc=4×5−3×9=-7. A 2×2 matrix is invertible exactly when its determinant is non-zero.",
+      "explanation": "**Calculating the Determinant det(A) of a 2 × 2 Matrix:** For any 2 × 2 matrix arranged cleanly as top row **[a, b]** and bottom row **[c, d]**, the determinant is defined as **det(A) = (a × d) - (b × c)** (main top-left-to-bottom-right diagonal product MINUS secondary top-right-to-bottom-left diagonal product!). Substituting **a = 4, b = 3, c = 9, d = 5** yields **det(A) = (4 × 5) - (3 × 9) = 20 - 27 = -7**.\n\n**Invertibility Test (Singular vs Non-Singular Matrices):** A square 2 × 2 matrix possesses a multiplicative inverse **A⁻¹ = (1 / det(A)) × [[d, -b], [-c, a]]** **if and only if det(A) ≠ 0** (*you cannot divide by zero!*). Because here **det(A) = -7 ≠ 0**, matrix **A IS non-singular and DOES have an inverse**, explicitly given by **A⁻¹ = (-1/7) × [[5, -3], [-9, 4]]**!\n\n**Negative Determinant & Multiplication Verification:** Do NOT panic when a determinant comes out negative (**-7**)—negative determinants simply indicate reflection/orientation-flipping transformations and remain 100% invertible! Multiplying **A × A⁻¹** confirms cleanly **[[4, 3],[9, 5]] × (-1/7)[[5, -3],[ -9, 4]] = (-1/7)[[-7, 0],[0, -7]] = [[1, 0],[0, 1]]** (the Identity Matrix!).",
       "answerConfidence": "high",
       "topic": "Matrices"
     },
@@ -146,7 +146,7 @@
       "questionText": "Find the gradient and equation of the line through (2,8) and (7,11).",
       "options": [],
       "correctAnswer": null,
-      "explanation": "m=(y2−y1)/(x2−x1)=(11−8)/(7−2)=3/5. Using y=mx+c gives c=34/5.",
+      "explanation": "**Step 1 — Finding Gradient m Between Points (2, 8) and (7, 11):** Label coordinates clearly **x₁ = 2, y₁ = 8** and **x₂ = 7, y₂ = 11** to avoid mixing horizontal and vertical axes. Apply **Gradient m = (y₂ - y₁) ÷ (x₂ - x₁) = (11 - 8) ÷ (7 - 2) = 3 / 5** (equivalently **0.6**). Because **m > 0**, the straight line slopes gently upward from left to right.\n\n**Step 2 — Finding y-Intercept c and Full Linear Equation:** Substitute **m = 3/5** alongside point **(2, 8)** into slope-intercept form **y = mx + c**: **8 = (3/5)(2) + c → 8 = 6/5 + c**. Convert **8 = 40/5**, giving **c = 40/5 - 6/5 = 34/5** (equivalently **6⁴⁄₅** or **6.8**). Writing the complete equation gives **y = (3/5)x + 34/5** (or neatly cleared of fractions in standard integer form: **5y = 3x + 34**!).\n\n**Verification Against Second Point (7, 11) & Fraction Rule:** Always verify your final equation using the *other* point **(7, 11)** before finishing: **5(11) = 55** and **3(7) + 34 = 21 + 34 = 55**—exact agreement guarantees zero arithmetic slip! Never put **(x₂ - x₁)** on top of gradient fraction (**\"Run over Rise\" fails completely**; gradient is strictly **Rise / Run = Δy / Δx**!).",
       "answerConfidence": "high",
       "topic": "Coordinate geometry"
     },
@@ -156,7 +156,7 @@
       "questionText": "Simplify (a) (x+4)² and (b) (x−7)(x+7).",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Use (x+a)²=x²+2ax+a² and (x−b)(x+b)=x²−b².",
+      "explanation": "**(a) Expanding Perfect Square Binomial (x + 4)²:** Write out the meaning of squaring cleanly first—**(x + 4)² means (x + 4)(x + 4)**, NEVER carelessly **x² + 16** (forgetting the middle double-product term costs millions of O-Level marks worldwide!). Expanding term-by-term via FOIL gives **x² + 4x + 4x + 16**, combining like middle terms cleanly to **x² + 8x + 16** (matching identity **(x + a)² = x² + 2ax + a²** directly!).\n\n**(b) Expanding Difference of Two Squares (x - 7)(x + 7):** Apply systematic binomial distribution: **x(x) + x(7) - 7(x) - 7(7) = x² + 7x - 7x - 49**. Notice how the opposite middle cross-terms **+7x** and **-7x** cancel identically to **zero**, simplifying immediately to **x² - 49** (matching identity **(x - b)(x + b) = x² - b²**!).\n\n**Diagnostic Reverse-Check for Factorisation Later:** Notice why recognising BOTH patterns backwards is pure gold in Paper 2 Algebra: spotting a perfect-square trinomial (**x² + 8x + 16**, where middle coefficient 8 = 2×√16) factors instantly back to **(x + 4)²**, while spotting two subtracted square terms (**x² - 49**) factors instantly back to **(x - 7)(x + 7)**!",
       "answerConfidence": "high",
       "topic": "Algebraic manipulation"
     },
@@ -165,7 +165,7 @@
       "questionText": "In ΔABC, AB = 8.5 cm, BC = 11.2 cm, and ∠ABC = 62°.\n(a) Use the Cosine Rule to calculate AC correct to 3 significant figures. [3 marks]\n(b) Calculate the area of ΔABC correct to 3 significant figures. [2 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) AC² = 8.5² + 11.2² - 2(8.5)(11.2)cos 62° = 72.25 + 125.44 - 190.4(0.4695) = 197.69 - 89.39 = 108.30 -> AC = √108.30 = 10.4 cm [3 marks].\n(b) Area = ½ × 8.5 × 11.2 × sin 62° = 47.6 × 0.8829 = 42.0 cm² [2 marks].",
+      "explanation": "**(a) Finding Side AC Using the Cosine Rule [3 marks]:** Because ΔABC supplies **two adjacent sides (c = AB = 8.5 cm, a = BC = 11.2 cm)** enclosing **angle ∠ABC = 62°** (SAS configuration), apply the **Cosine Rule b² = a² + c² - 2ac cos(B)**: **AC² = 8.5² + 11.2² - 2(8.5)(11.2)cos(62°) = 72.25 + 125.44 - 190.4(0.46947) = 197.69 - 89.387 = 108.303 cm²**. Taking square root gives **AC = √108.303 = 10.407 cm → 10.4 cm (to 3 significant figures)**!\n\n**(b) Area of ΔABC Using Non-Right-Angle Sine Area Formula [2 marks]:** With two sides and their included angle known cleanly, apply **Area = ½ × a × c × sin(B)**: **Area = ½ × 8.5 × 11.2 × sin(62°) = 47.6 × 0.88295 = 42.028 cm² → 42.0 cm² (to 3 significant figures)**.\n\n**Cosine Rule BODMAS Caution & Sine Rule Comparison:** Note the single deadliest trap in Cosine Rule problems: students frequently compute **(72.25 + 125.44 - 190.4) × cos(62°)** illegally combining unrelated terms before multiplying by **cos(62°)**! Multiplication **2ac cos(B)** binds tightly FIRST—remember also to include the trailing **.0** in **42.0 cm²** specifically because 3 significant figures requires three visible meaningful digits!",
       "answerConfidence": "high",
       "topic": "Trigonometry",
       "questionNumber": 16
@@ -175,7 +175,7 @@
       "questionText": "Solve the quadratic equation 3x² - 5x - 4 = 0, giving your answers correct to 2 decimal places. [4 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Using x = [-b ± √(b² - 4ac)] / (2a) with a=3, b=-5, c=-4:\nDiscriminant = (-5)² - 4(3)(-4) = 25 + 48 = 73 [1 mark].\nx = (5 ± √73) / 6 = (5 ± 8.544) / 6 [1 mark].\nx = 2.26 or x = -0.59 [2 marks].",
+      "explanation": "**Setting Up Quadratic Formula Coefficients Carefully [2 marks]:** Inspect **3x² - 5x - 4 = 0** matching standard quadratic **ax² + bx + c = 0**: identify signs accurately (**a = +3, b = -5, c = -4**). Apply **x = [-b ± √(b² - 4ac)] ÷ (2a)**. Note tightly: **-b = -(-5) = +5**, and computing discriminant carefully inside brackets gives **b² - 4ac = (-5)² - 4(3)(-4) = 25 + 48 = 73** [1 mark]! Substituting cleanly yields **x = (5 ± √73) ÷ 6**, where **√73 ≈ 8.54400** [1 mark].\n\n**Splitting Positive and Negative Branches & Rounding to 2 Decimal Places [2 marks]:** Compute the positive-root branch carefully: **x₁ = (5 + 8.54400) ÷ 6 = 13.54400 ÷ 6 = 2.2573... → 2.26 (to 2 d.p.)**. Next compute the negative-root branch: **x₂ = (5 - 8.54400) ÷ 6 = -3.54400 ÷ 6 = -0.5906... → -0.59 (to 2 d.p.)**.\n\n**Verification by Direct Substitution & Why Paper 2 Signals Decimals:** Whenever a ZIMSEC question specifies *\"giving your answers correct to 2 decimal places\"*, that phrase immediately tells you the quadratic does NOT factorise cleanly over integers (**√73 is irrational!**)—jump straight to the **Quadratic Formula** cleanly without wasting exam minutes hunting integer factor pairs! Plugging **2.26** back gives **3(2.26)² - 5(2.26) - 4 ≈ 15.32 - 11.30 - 4 = 0.02 ≈ 0**, verifying both signs flawlessly!",
       "answerConfidence": "high",
       "topic": "Algebra",
       "questionNumber": 17
@@ -185,7 +185,7 @@
       "questionText": "A bag contains 5 red balls and 3 blue balls. Two balls are drawn at random WITHOUT replacement.\n(a) Find the probability that both balls are red. [2 marks]\n(b) Find the probability that the two balls are of different colours. [3 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) P(RR) = (5/8) × (4/7) = 20/56 = 5/14 [2 marks].\n(b) P(RB or BR) = (5/8)(3/7) + (3/8)(5/7) = 15/56 + 15/56 = 30/56 = 15/28 [3 marks].",
+      "explanation": "**(a) Probability Both Balls Are Red (Without Replacement) [2 marks]:** Initially the bag holds **5 Red + 3 Blue = 8 balls**. Because the first drawn ball is **NOT put back** (*dependent events!*), drawing **Red first** leaves only **4 Red out of 7 remaining balls** for the second draw! Multiplying conditional branch probabilities gives **P(R then R) = (5 / 8) × (4 / 7) = 20 / 56**, reducing cleanly to **5 / 14**.\n\n**(b) Probability Two Balls Have Different Colours [3 marks]:** Notice carefully that **\"different colours\"** happens across **TWO distinct mutually exclusive tree-diagram paths**: **(1) Red first, then Blue**, OR **(2) Blue first, then Red**! Compute each path: **P(R, B) = (5 / 8) × (3 / 7) = 15 / 56**, and **P(B, R) = (3 / 8) × (5 / 7) = 15 / 56**. Adding mutually exclusive paths (**AND multiplies along branches, OR adds across winning outcomes!**) yields **P(Different) = 15/56 + 15/56 = 30/56 = 15/28**.\n\n**Completeness Proof Across All Outcomes:** Check that all possible two-ball combinations sum identically to 1: **P(RR) = 20/56**, **P(Diff) = 30/56**, and **P(BB) = (3/8)×(2/7) = 6/56**, confirming **20/56 + 30/56 + 6/56 = 56/56 = 1**! Failing to include **both orders (RB + BR)** OR forgetting to drop denominators from **8 → 7** are the top two probability errors in O-Level Paper 2.",
       "answerConfidence": "high",
       "topic": "Probability",
       "questionNumber": 18
@@ -195,17 +195,17 @@
       "questionText": "In a geometric progression, the 2nd term is 12 and the 5th term is 324.\n(a) Find the common ratio r and first term a. [3 marks]\n(b) Calculate the sum of the first 6 terms. [2 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) ar⁴ / ar = r³ = 324 / 12 = 27 -> r = 3 [2 marks]. a = 12 / 3 = 4 [1 mark].\n(b) S₆ = a(r⁶ - 1)/(r - 1) = 4(729 - 1)/2 = 2 × 728 = 1,456 [2 marks].",
+      "explanation": "**(a) Finding Common Ratio r & First Term a of Geometric Progression [3 marks]:** In a **Geometric Progression (GP)**, the nth term obeys **Tₙ = a · r^(n-1)**. Expressing both given terms yields **T₂ = ar = 12** and **T₅ = ar⁴ = 324**. Dividing the higher-index equation cleanly by the lower-index equation eliminates **a** immediately: **(ar⁴) ÷ (ar) = 324 ÷ 12 → r³ = 27**, taking cube root gives **Common Ratio r = ³√27 = 3** [2 marks]. Substituting **r = 3** back into **ar = 12** immediately reveals **First Term a = 12 ÷ 3 = 4** [1 mark].\n\n**(b) Sum of First Six Terms (S₆) [2 marks]:** Because **r = 3 > 1**, select the convenient form **Sₙ = a(rⁿ - 1) ÷ (r - 1)** keeping denominators positive. Substituting **a = 4, r = 3, and n = 6** yields **S₆ = 4 × (3⁶ - 1) ÷ (3 - 1) = 4 × (729 - 1) ÷ 2 = 2 × 728 = 1,456**.\n\n**Term-by-Term Physical Sequence Verification:** Writing out all six actual terms—**4, 12, 36, 108, 324, 972**—confirms visually that **T₂ = 12**, **T₅ = 324**, and summing **4 + 12 + 36 + 108 + 324 + 972 = 1,456** matches the formula identically!",
       "answerConfidence": "high",
       "topic": "Sequences",
       "questionNumber": 19
     },
     {
       "id": "m4028_2_x5",
-      "questionText": "A cylindrical water tank of internal radius 1.4 m and height 3.0 m has a hemispherical dome removed? No — a solid metal cone of radius 6 cm and perpendicular height 8 cm is melted and recast into small spheres of radius 1 cm.\n(a) Calculate the volume of the cone in terms of π. [2 marks]\n(b) How many complete spheres of radius 1 cm can be made? [3 marks]",
+      "questionText": "A solid metal cone of base radius 6 cm and perpendicular height 8 cm is melted and recast into small solid spheres of radius 1 cm.\n(a) Calculate the volume of the cone in terms of π. [2 marks]\n(b) How many complete spheres of radius 1 cm can be made? [3 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) V_cone = (1/3)πr²h = (1/3)π(36)(8) = 96π cm³ [2 marks].\n(b) V_sphere = (4/3)π(1)³ = (4/3)π cm³ [1 mark]. Number = 96π ÷ (4π/3) = 96 × 3 / 4 = 72 spheres [2 marks].",
+      "explanation": "**(a) Volume of the Solid Metal Cone in Terms of π [2 marks]:** Substitute base radius **r_cone = 6 cm** and perpendicular height **h = 8 cm** into **V_cone = (1/3)πr²h**: **V_cone = (1/3) × π × (6)² × 8 = (1/3) × π × 36 × 8 = 12 × 8 × π = 96π cm³** (leaving π exact prevents rounding drift before division!).\n\n**(b) Exact Count of Small Recast Spheres [3 marks]:** Compute volume of one tiny solid sphere of radius **r_sphere = 1 cm** using **V_sphere = (4/3)πr³**: **V_sphere = (4/3) × π × (1)³ = (4/3)π cm³** [1 mark]. When metal melts and recasts completely with negligible waste, total volume stays strictly conserved (**Number of Spheres = V_cone ÷ V_sphere**): **N = 96π ÷ (4π/3) = 96π × (3 / 4π) = 24 × 3 = 72 complete spheres** [2 marks]! Notice how **π cancels out completely cleanly!**\n\n**Exam Advice on Leaving π Symbolic During Multi-Step Volume Conversions:** NEVER hurry into multiplying **96 × 3.142 = 301.63 cm³** and **4/3 × 3.142 = 4.189 cm³** mid-question—keeping **π** symbolic lets **π / π = 1** cleanly in Step (b), revealing the exact whole number **72** effortlessly without messy rounding decimals like 72.005!",
       "answerConfidence": "high",
       "topic": "Mensuration",
       "questionNumber": 20
@@ -215,7 +215,7 @@
       "questionText": "Points A(1, 2), B(3, 2), and C(3, 5) form ΔABC. Matrix M = [[0, -1], [1, 0]] maps ΔABC onto ΔA₁B₁C₁.\n(a) Calculate the coordinates of A₁, B₁, and C₁. [3 marks]\n(b) Describe fully the single geometric transformation represented by M. [2 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) M·(1,2) = (-2, 1) = A₁; M·(3,2) = (-2, 3) = B₁; M·(3,5) = (-5, 3) = C₁ [3 marks].\n(b) Rotation through 90° anticlockwise about the origin (0, 0) [2 marks].",
+      "explanation": "**(a) Computing Image Triangle Coordinates via Matrix Multiplication [3 marks]:** Multiply transformation matrix **M = [[0, -1], [1, 0]]** on the left of each position-vector column **(x, y)ᵀ**: note each output coordinate follows **(x', y') = (-y, x)**! Computing each vertex: **M · [1, 2]ᵀ = [-2, 1]ᵀ → A₁(-2, 1)**; **M · [3, 2]ᵀ = [-2, 3]ᵀ → B₁(-2, 3)**; and **M · [3, 5]ᵀ = [-5, 3]ᵀ → C₁(-5, 3)** [3 marks].\n\n**(b) Complete Geometric Description of Transformation M [2 marks]:** Compare original triangle A(1,2) in Quadrant I against image A₁(-2,1) in Quadrant II: distances from origin O remain unchanged (**√(1²+2²) = √(2²+1²) = √5**, proving rigid congruence—an **isometry**!), while positive x-axis unit vector **(1, 0)** maps onto **(0, 1)** and positive y-axis unit vector **(0, 1)** maps onto **(-1, 0)**. Therefore **M** represents an exact **Rotation through 90° anticlockwise (equivalently 270° clockwise) about the origin O(0, 0)**!\n\n**Three Mandatory Elements Always Required for Rotation Marks:** When ZIMSEC asks you to *\"describe fully\"* a single geometric transformation, partial answers like *\"90° rotation\"* drop half the marks—always specify ALL essential identifiers: for **Rotation**, state **(1) Name (\"Rotation\"), (2) Exact Angle + Direction (\"90° anticlockwise\"), and (3) Centre of Rotation (\"about origin (0,0)\")**!",
       "answerConfidence": "high",
       "topic": "Transformations",
       "questionNumber": 21
@@ -225,7 +225,7 @@
       "questionText": "Given O is the origin, OA = a, OB = b, point M is the midpoint of AB, and point P lies on OB such that OP : PB = 2 : 1.\nExpress in terms of a and b:\n(a) AB [1 mark]\n(b) OM [2 marks]\n(c) MP [2 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) AB = AO + OB = b - a [1 mark].\n(b) OM = OA + ½AB = a + ½(b - a) = ½a + ½b [2 marks].\n(c) OP = (2/3)b, so MP = MO + OP = -½a - ½b + (2/3)b = -½a + (1/6)b [2 marks].",
+      "explanation": "**(a) Vector AB & (b) Position Vector OM [3 marks]:** Navigate carefully along vector triangles using head-to-tail vector addition (**reverse sign whenever stepping backwards along an arrow!**). **(a) AB = AO + OB = -OA + OB = -a + b = b - a** [1 mark]. **(b)** Because **M is the exact midpoint of AB**, **AM = ½AB = ½(b - a)**. Travelling from origin O via A gives **OM = OA + AM = a + ½(b - a) = a + ½b - ½a = ½a + ½b** (compactly **½(a + b)**) [2 marks].\n\n**(c) Finding Vector MP Using Ratio Splitting [2 marks]:** Since **P lies on OB such that OP : PB = 2 : 1**, segment OB splits into **2 + 1 = 3 equal parts**, placing **OP = (2/3)OB = (2/3)b**. Now trace path **MP = MO + OP = -OM + OP = -(½a + ½b) + (2/3)b = -½a + (2/3 - 1/2)b**. Combining fractions over denominator 6 (**4/6 - 3/6 = +1/6**) yields exact vector **MP = -½a + (1/6)b** (equivalently **(1/6)(b - 3a)**).\n\n**Vector Arithmetic Sanity Check Along Opposite Route:** Verify **MP** via alternate route **MP = MB + BP**: **MB = ½(b - a)** and **BP = -(1/3)b**; adding **½b - ½a - (1/3)b = -½a + (3/6 - 2/6)b = -½a + (1/6)b** matches identically! Checking an alternate path takes 15 seconds and guarantees flawless vector signs.",
       "answerConfidence": "high",
       "topic": "Vectors",
       "questionNumber": 22
@@ -235,7 +235,7 @@
       "questionText": "The cost C of producing n textbooks consists of a fixed cost k plus a variable cost proportional to n (C = k + mn). When 100 books are printed, C = $700; when 250 books are printed, C = $1,450.\n(a) Find k and m. [3 marks]\n(b) Calculate the cost of printing 400 textbooks. [2 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) 700 = k + 100m; 1450 = k + 250m. Subtract: 750 = 150m -> m = 5 [2 marks]. k = 700 - 500 = 200 [1 mark].\n(b) C = 200 + 5(400) = $2,200 [2 marks].",
+      "explanation": "**(a) Solving Simultaneous Linear Equations for Fixed Cost k & Unit Cost m [3 marks]:** Translate both cost observations into two clean linear equations in **C = k + mn**: for 100 textbooks (**n = 100, C = 700**), write **k + 100m = 700** *(Eq. 1)*; for 250 textbooks (**n = 250, C = 1,450**), write **k + 250m = 1,450** *(Eq. 2)*. Eliminate **k** smoothly by subtracting **Eq. 1 from Eq. 2**: **(k - k) + (250m - 100m) = 1,450 - 700 → 150m = 750**, solving to **m = $5 per book** (marginal printing cost!) [2 marks]. Substitute **m = 5** into Eq. 1: **k + 100(5) = 700 → k = 700 - 500 = $200** (fixed typesetting/setup fee!) [1 mark].\n\n**(b) Predicting Total Production Cost for 400 Textbooks [2 marks]:** Substitute solved parameters (**k = 200, m = 5**) into the validated partial-variation cost formula **C = 200 + 5n**: for **n = 400 textbooks**, **C = 200 + 5(400) = 200 + 2,000 = $2,200**!\n\n**Partial Variation Interpretation in Business Contexts:** Notice why printing 400 books ($2,200 = $5.50/book) enjoys lower unit cost than printing 100 books ($700 = $7.00/book): fixed setup **k = $200** spreads thinly across larger print runs (**economies of scale**), whereas **direct variation** (**C = mn**) would pass cleanly through (0, 0) with zero setup fee!",
       "answerConfidence": "high",
       "topic": "Variation",
       "questionNumber": 23
@@ -245,7 +245,7 @@
       "questionText": "A ship sails 18 km from port P on a bearing of 040° to Q, and then 24 km due East from Q to R.\n(a) Show that ∠PQR = 130°. [1 mark]\n(b) Calculate distance PR correct to 1 decimal place. [3 marks]\n(c) Calculate the bearing of R from P to the nearest degree. [3 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) North line at Q gives alternate interior 40° south-of-Q-to-P? Wait: North at P makes 040° with PQ, so interior angle between South at Q and QP is 40°; angle between South and East is 90°, hence ∠PQR = 40° + 90° = 130° [1 mark].\n(b) PR² = 18² + 24² - 2(18)(24)cos 130° = 324 + 576 - 864(-0.6428) = 900 + 555.37 = 1455.37 -> PR = 38.1 km [3 marks].\n(c) sin(∠QPR)/24 = sin 130°/38.15 -> sin(∠QPR) = 0.4819 -> ∠QPR = 28.8°. Bearing = 040° + 29° = 069° [3 marks].",
+      "explanation": "**(a) Establishing Interior Angle ∠PQR = 130° Cleanly via Parallel North Lines [1 mark]:** Sketch North arrows vertically upward at **both P and Q** (*all North lines run strictly parallel!*). Walking from P toward Q on 3-figure bearing **040°** creates a **40° angle clockwise from North at P to PQ**. Because North-at-P and North-at-Q run parallel, **alternate interior angles** place **40° directly between the South line at Q and segment QP** (equivalently co-interior angle North-to-QP at Q = 180° - 40° = 140°, leaving reflex/eastward split cleanly!). Adding the exact **90° angle between South and due East (QR)** produces **∠PQR = 40° + 90° = 130°** [1 mark]!\n\n**(b) Finding Distance PR via Cosine Rule [3 marks]:** In ΔPQR with known **PQ = 18 km, QR = 24 km**, and included **∠PQR = 130°**, apply **PR² = 18² + 24² - 2(18)(24)cos(130°)**. Note carefully that **cos(130°) = -cos(50°) = -0.64279 is NEGATIVE**! Thus **PR² = 324 + 576 - 864(-0.64279) = 900 + 555.37 = 1,455.37**, giving **PR = √1,455.37 = 38.149 km → 38.1 km (to 1 d.p.)** [3 marks].\n\n**(c) Finding Bearing of R From P via Sine Rule [3 marks]:** Calculate interior acute angle **∠QPR** using the **Sine Rule (sin(∠QPR) / 24 = sin(130°) / 38.149)**: **sin(∠QPR) = (24 × 0.76604) ÷ 38.149 = 0.48193**, yielding **∠QPR = sin⁻¹(0.48193) = 28.81°**. Since ray PR swings clockwise **past PQ (040°)** toward the East, add **∠QPR** onto PQ’s bearing: **Bearing of R from P = 040° + 28.81° = 068.81° → 069°** (written cleanly as a **three-figure bearing with leading zero**!).",
       "answerConfidence": "high",
       "topic": "Bearings & Trig",
       "questionNumber": 24
@@ -255,7 +255,7 @@
       "questionText": "Solve the inequality system and list the integer values of x satisfying: 2x - 1 > 5 and x + 3 ≤ 10. [4 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "2x - 1 > 5 -> 2x > 6 -> x > 3 [1.5 marks]. x + 3 ≤ 10 -> x ≤ 7 [1.5 marks]. Integers satisfying 3 < x ≤ 7: {4, 5, 6, 7} [1 mark].",
+      "explanation": "**Step 1 — Solving Both Linear Inequalities Separately [3 marks]:** First solve **2x - 1 > 5**: add **1** to both sides (**2x > 6**), then divide cleanly by positive **2** (direction stays unchanged!) to obtain **x > 3** [1.5 marks]. Second solve **x + 3 ≤ 10**: subtract **3** from both sides cleanly to obtain **x ≤ 7** [1.5 marks].\n\n**Step 2 — Combining Bounds & Listing Strict Integer Solution Set [1 mark]:** Combining **x > 3** (strictly greater than 3—so **3 itself is EXCLUDED**!) together with **x ≤ 7** (less than or equal to 7—so **7 IS INCLUDED**!) forms the compound range **3 < x ≤ 7**. Listing every integer strictly satisfying both conditions yields **{4, 5, 6, 7}**!\n\n**Inequality Sign Reversal & Number-Line Trap Warning:** Watch both strict-versus-inclusive boundary rules closely (**hollow circle **○** on 3**, **solid dot **●** on 7**!) because including 3 or omitting 7 loses the final accuracy mark instantly—and remember whenever future ZIMSEC inequalities force multiplying/dividing across by a **NEGATIVE number** (e.g. -2x > 6), you MUST **flip the inequality sign** (**x < -3**)!",
       "answerConfidence": "high",
       "topic": "Inequalities",
       "questionNumber": 25

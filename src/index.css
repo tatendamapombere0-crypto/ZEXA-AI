@@ -11,13 +11,22 @@
     --accent-indigo: #6366f1;
   }
 
+  html {
+    overscroll-behavior: none;
+  }
+
   body {
+    overscroll-behavior: none;
+    overflow-x: hidden;
     background-color: #080d1a;
     color: #f1f5f9;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+  }
+
+  .font-display-classic {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
   }
 
   code, pre, .font-mono {
@@ -127,4 +136,65 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(6, 182, 212, 0.4);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  body > *:not(.sbp-print-overlay) {
+    display: none !important;
+  }
+
+  .sbp-print-overlay {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .sbp-print-toolbar {
+    display: none !important;
+  }
+
+  .sbp-print-sheet {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .sbp-print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

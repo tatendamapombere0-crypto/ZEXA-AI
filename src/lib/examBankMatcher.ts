@@ -1,6 +1,9 @@
 import highYieldData from '../data/exam_bank_high_yield_qa.json';
 import { BOTSWANA_HIGH_YIELD_ITEMS } from '../data/botswanaExamBank';
 import { SOUTH_AFRICA_HIGH_YIELD_ITEMS } from '../data/southAfricaExamBank';
+import { NIGERIA_HIGH_YIELD_ITEMS } from '../data/nigeriaPack';
+import { KENYA_HIGH_YIELD_ITEMS } from '../data/kenyaPack';
+import { ZAMBIA_HIGH_YIELD_ITEMS } from '../data/zambiaPack';
 import { ExamStore } from './examStore';
 import { StorageManager } from './storage';
 
@@ -129,6 +132,42 @@ export class ExamBankMatcher {
     );
   }
 
+  private static isNigeriaHighYieldItem(item: HighYieldItem): boolean {
+    const combined = `${item.s || ''} ${item.p || ''} ${item.c || ''} ${item.f || ''} ${item.topic || ''} ${item.q || ''}`.toLowerCase();
+    return (
+      item.f?.startsWith('ng_') ||
+      item.c?.startsWith('WAEC-') ||
+      item.c?.startsWith('BECE-') ||
+      item.c?.startsWith('UBE-') ||
+      combined.includes('nigeria') ||
+      combined.includes('waec') ||
+      combined.includes('jamb')
+    );
+  }
+
+  private static isKenyaHighYieldItem(item: HighYieldItem): boolean {
+    const combined = `${item.s || ''} ${item.p || ''} ${item.c || ''} ${item.f || ''} ${item.topic || ''} ${item.q || ''}`.toLowerCase();
+    return (
+      item.f?.startsWith('ke_') ||
+      item.c?.startsWith('KCSE-') ||
+      item.c?.startsWith('KPSEA-') ||
+      item.c?.startsWith('KJSEA-') ||
+      combined.includes('kenya') ||
+      combined.includes('kcse') ||
+      combined.includes('kpsea')
+    );
+  }
+
+  private static isZambiaHighYieldItem(item: HighYieldItem): boolean {
+    const combined = `${item.s || ''} ${item.p || ''} ${item.c || ''} ${item.f || ''} ${item.topic || ''} ${item.q || ''}`.toLowerCase();
+    return (
+      item.f?.startsWith('zm_') ||
+      item.c?.startsWith('ECZ-') ||
+      combined.includes('zambia') ||
+      combined.includes('ecz ')
+    );
+  }
+
   /**
    * Matches a student query against official past exam bank questions scoped to account country.
    * Returns authoritative marking scheme if similarity threshold is met.
@@ -147,11 +186,19 @@ export class ExamBankMatcher {
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
     const qTokens = this.tokenize(trimmed);
     if (qTokens.size === 0) return null;
 
-    const normLevel = (preferredLevel || '').toLowerCase();
+    const normLevel = (preferredLevel || '').toLowerCase().replace(/[-\s]/g, '');
     const queryLower = trimmed.toLowerCase();
+    const isBroadConceptualPrompt =
+      /\b(explain|describe|discuss|analyze|analyse|compare|contrast|derive|in detail|stages|mechanisms|properties|principles|how do|how does|how is|how are|why do|why does|why is|why are|what is|what are|process of|uses of|functions of|importance of)\b/i.test(
+        queryLower
+      ) && qTokens.size >= 2;
+    const requestedIasMatch = queryLower.match(/\bias\s*(\d+)\b/i);
 
     // Guard: Civic, presidential, and governance queries are handled with 100% precision by the dedicated governance handler
     const isCivicQuery =
@@ -182,6 +229,12 @@ export class ExamBankMatcher {
       ? [...BOTSWANA_HIGH_YIELD_ITEMS, ...this.highYieldItems]
       : isZa
       ? [...SOUTH_AFRICA_HIGH_YIELD_ITEMS, ...this.highYieldItems]
+      : isNg
+      ? [...NIGERIA_HIGH_YIELD_ITEMS, ...this.highYieldItems]
+      : isKe
+      ? [...KENYA_HIGH_YIELD_ITEMS, ...this.highYieldItems]
+      : isZm
+      ? [...ZAMBIA_HIGH_YIELD_ITEMS, ...this.highYieldItems]
       : this.highYieldItems;
 
     // 1. Scan high-yield pre-indexed questions (0ms synchronous lookup)
@@ -195,8 +248,36 @@ export class ExamBankMatcher {
       if (!isZa && this.isSouthAfricaHighYieldItem(item)) {
         continue;
       }
+      if (!isNg && this.isNigeriaHighYieldItem(item)) {
+        continue;
+      }
+      if (!isKe && this.isKenyaHighYieldItem(item)) {
+        continue;
+      }
+      if (!isZm && this.isZambiaHighYieldItem(item)) {
+        continue;
+      }
       // If civic query, never match unrelated exam questions
       if (isCivicQuery && !item.q.toLowerCase().includes('president') && !item.q.toLowerCase().includes('head of state')) {
+        continue;
+      }
+
+      const itemAnswerTrim = (item.a || '').trim();
+      const itemQLower = (item.q || '').toLowerCase();
+
+      // Never let shallow MCQs or placeholder entries hijack broad conceptual study queries
+      if (isBroadConceptualPrompt && (item.isMcq || itemAnswerTrim.length < 480)) {
+        continue;
+      }
+      // Guard specific accounting standards (e.g. IAS 7 vs IAS 10)
+      if (requestedIasMatch) {
+        const candIasMatch = `${itemQLower} ${itemAnswerTrim.toLowerCase()}`.match(/\bias\s*(\d+)\b/i);
+        if (candIasMatch && candIasMatch[1] !== requestedIasMatch[1]) {
+          continue;
+        }
+      }
+      // Guard specific integration/calculus sub-formulas
+      if (queryLower.includes('integration by parts') && !itemAnswerTrim.toLowerCase().includes('uv')) {
         continue;
       }
 
@@ -222,11 +303,14 @@ export class ExamBankMatcher {
         continue;
       }
 
-      // Token overlap ratio
-      let score = intersectionCount / Math.max(qTokens.size, 1);
+      // Token overlap ratios (check both query coverage and candidate specificity)
+      const qRatio = intersectionCount / Math.max(qTokens.size, 1);
+      const cRatio = intersectionCount / Math.max(cTokens.size, 1);
+      if (qRatio < 0.50 || cRatio < 0.30) {
+        continue;
+      }
 
-      // Bonus for exact key phrase matches
-      const itemQLower = item.q.toLowerCase();
+      let score = qRatio;
 
       if (
         (queryLower.includes('first world war') || queryLower.includes('ww1')) &&
@@ -251,7 +335,7 @@ export class ExamBankMatcher {
       }
 
       // Level affinity bonus
-      if (normLevel && item.l && item.l.toLowerCase().includes(normLevel)) {
+      if (normLevel && item.l && item.l.toLowerCase().replace(/[-\s]/g, '').includes(normLevel)) {
         score += 0.05;
       }
 
@@ -263,7 +347,7 @@ export class ExamBankMatcher {
 
     // Require high threshold (>= 0.60)
     if (bestItem && bestScore >= 0.60) {
-      return this.buildResult(bestItem, bestScore, isBw, isZa);
+      return this.buildResult(bestItem, bestScore, isBw, isZa, isNg, isKe, isZm);
     }
 
     // 3. Fallback: Search dynamic paper banks scoped by account country
@@ -274,11 +358,20 @@ export class ExamBankMatcher {
         ? [...(await ExamStore.getPapers(preferredLevel || 'all', undefined, 'Botswana')), ...(await ExamStore.loadManifest())]
         : isZa
         ? [...(await ExamStore.getPapers(preferredLevel || 'all', undefined, 'South Africa')), ...(await ExamStore.loadManifest())]
+        : isNg
+        ? [...(await ExamStore.getPapers(preferredLevel || 'all', undefined, 'Nigeria')), ...(await ExamStore.loadManifest())]
+        : isKe
+        ? [...(await ExamStore.getPapers(preferredLevel || 'all', undefined, 'Kenya')), ...(await ExamStore.loadManifest())]
+        : isZm
+        ? [...(await ExamStore.getPapers(preferredLevel || 'all', undefined, 'Zambia')), ...(await ExamStore.loadManifest())]
         : await ExamStore.loadManifest();
       const targetManifestItems = manifest.filter((m) => {
         if (!isZim && ExamStore.isZimbabweSpecificPaper(m)) return false;
         if (!isBw && ExamStore.isBotswanaSpecificPaper(m)) return false;
         if (!isZa && ExamStore.isSouthAfricaSpecificPaper(m)) return false;
+        if (!isNg && ExamStore.isNigeriaSpecificPaper(m)) return false;
+        if (!isKe && ExamStore.isKenyaSpecificPaper(m)) return false;
+        if (!isZm && ExamStore.isZambiaSpecificPaper(m)) return false;
 
         const fileLower = (m.file || '').toLowerCase();
         const subLower = (m.subject || '').toLowerCase();
@@ -335,7 +428,20 @@ export class ExamBankMatcher {
           let dynamicBestScore = 0;
 
           for (const q of paper.questions) {
+            const isCandMcq = Array.isArray(q.options) && q.options.length > 0;
+            const expTrim = (q.explanation || '').trim();
+            if (isBroadConceptualPrompt && (isCandMcq || expTrim.length < 480)) continue;
+
+            if (requestedIasMatch) {
+              const candIasMatch = `${(q.questionText || '').toLowerCase()} ${expTrim.toLowerCase()}`.match(/\bias\s*(\d+)\b/i);
+              if (candIasMatch && candIasMatch[1] !== requestedIasMatch[1]) continue;
+            }
+            if (queryLower.includes('integration by parts') && !expTrim.toLowerCase().includes('uv')) {
+              continue;
+            }
+
             const qTokensCand = this.tokenize(q.questionText || '');
+            if (qTokensCand.size === 0) continue;
             let inter = 0;
             for (const tk of qTokens) {
               if (qTokensCand.has(tk)) inter++;
@@ -344,6 +450,9 @@ export class ExamBankMatcher {
             if (inter < 2 && !queryLower.includes('ww1') && !queryLower.includes('ww2')) continue;
 
             const s = inter / Math.max(qTokens.size, 1);
+            const cRatio = inter / Math.max(qTokensCand.size, 1);
+            if (s < 0.55 || cRatio < 0.30) continue;
+
             if (s > dynamicBestScore) {
               dynamicBestScore = s;
               dynamicBestQ = q;
@@ -364,7 +473,7 @@ export class ExamBankMatcher {
               correctAnswer: dynamicBestQ.correctAnswer
             };
             bestDynScore = dynamicBestScore;
-            bestDynResult = this.buildResult(dynItem, dynamicBestScore, isBw, isZa);
+            bestDynResult = this.buildResult(dynItem, dynamicBestScore, isBw, isZa, isNg, isKe, isZm);
           }
         }
       }
@@ -386,9 +495,12 @@ export class ExamBankMatcher {
     item: HighYieldItem,
     score: number,
     isBw: boolean = false,
-    isZa: boolean = false
+    isZa: boolean = false,
+    isNg: boolean = false,
+    isKe: boolean = false,
+    isZm: boolean = false
   ): ExamMatchResult {
-    const formatted = this.formatExamAnswer(item, isBw, isZa);
+    const formatted = this.formatExamAnswer(item, isBw, isZa, isNg, isKe, isZm);
     return {
       questionText: item.q,
       explanation: item.a,
@@ -407,13 +519,33 @@ export class ExamBankMatcher {
   /**
    * Turns raw exam bank explanations into polished, structured, multi-section markdown
    */
-  private static formatExamAnswer(item: HighYieldItem, isBw: boolean = false, isZa: boolean = false): string {
+  private static formatExamAnswer(
+    item: HighYieldItem,
+    isBw: boolean = false,
+    isZa: boolean = false,
+    isNg: boolean = false,
+    isKe: boolean = false,
+    isZm: boolean = false
+  ): string {
     const subjectTitle = item.s ? `${item.s}` : 'Curriculum';
     const paperLabel = item.c ? `(${item.c})` : item.p ? `• ${item.p}` : '';
-    const boardTag = isBw ? 'BEC' : isZa ? 'CAPS / NSC' : 'ZIMSEC';
+    const boardTag = isBw
+      ? 'BEC'
+      : isZa
+      ? 'CAPS / NSC'
+      : isNg
+      ? 'WAEC / NECO'
+      : isKe
+      ? 'KNEC / KCSE'
+      : isZm
+      ? 'ECZ'
+      : 'ZIMSEC';
     const levelLabel = item.l ? `${boardTag} ${item.l}` : boardTag;
 
-    let body = item.a.trim();
+    let body = item.a
+      .replace(/\*\*Correct Answer\s*\([A-D]\):\*\*\s*Standard curriculum concept\s*[A-D]\.?\s*/gi, '')
+      .replace(/Standard curriculum concept\s*[A-D]\.?/gi, '')
+      .trim();
 
     // If body already has markdown headers (###), preserve clean structure
     if (body.includes('### ') || body.includes('#### ')) {

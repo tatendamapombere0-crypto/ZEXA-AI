@@ -79,8 +79,14 @@ const {
   getCountryEducationSystem,
   getTierForContentLevel
 } = await import('../src/data/countryEducationLevels');
+const { formatMathNotation } = await import('../src/lib/mathFormatter');
+const { BOTSWANA_EXAM_PAPERS } = await import('../src/data/botswanaExamBank');
+const { SOUTH_AFRICA_EXAM_PAPERS } = await import('../src/data/southAfricaExamBank');
+const { NIGERIA_EXAM_PAPERS } = await import('../src/data/nigeriaPack');
+const { KENYA_EXAM_PAPERS } = await import('../src/data/kenyaPack');
+const { ZAMBIA_EXAM_PAPERS } = await import('../src/data/zambiaPack');
 
-test('WORLD_COUNTRIES contains the full world directory and marks Botswana, South Africa, and Zimbabwe as curriculum-loaded', () => {
+test('WORLD_COUNTRIES contains the full world directory and marks loaded African curriculum packs accurately', () => {
   assert.ok(WORLD_COUNTRIES.length >= 190, `Expected full world list (>=190 countries), got ${WORLD_COUNTRIES.length}`);
 
   for (const name of ['Zimbabwe', 'South Africa', 'Botswana', 'Zambia', 'Nigeria', 'Kenya', 'United Kingdom', 'United States', 'Japan', 'Brazil']) {
@@ -90,15 +96,18 @@ test('WORLD_COUNTRIES contains the full world directory and marks Botswana, Sout
   assert.equal(hasCountryCurriculumPack('Zimbabwe'), true);
   assert.equal(hasCountryCurriculumPack('Botswana'), true);
   assert.equal(hasCountryCurriculumPack('South Africa'), true);
-  assert.equal(hasCountryCurriculumPack('Nigeria'), false);
+  assert.equal(hasCountryCurriculumPack('Nigeria'), true);
+  assert.equal(hasCountryCurriculumPack('Kenya'), true);
+  assert.equal(hasCountryCurriculumPack('Zambia'), true);
+  assert.equal(hasCountryCurriculumPack('Ghana'), false);
   assert.equal(hasCountryCurriculumPack('United Kingdom'), false);
   assert.equal(hasCountryCurriculumPack('Japan'), false);
 
   const loadedPacks = WORLD_COUNTRIES.filter((c) => c.hasCurriculumPack);
   assert.deepEqual(
     loadedPacks.map((c) => c.name).sort(),
-    ['Botswana', 'South Africa', 'Zimbabwe'],
-    'Only Botswana, South Africa, and Zimbabwe should currently report offline curriculum packs loaded'
+    ['Botswana', 'Kenya', 'Nigeria', 'South Africa', 'Zambia', 'Zimbabwe'],
+    'Botswana, Kenya, Nigeria, South Africa, Zambia, and Zimbabwe should report offline curriculum packs loaded'
   );
 });
 
@@ -122,7 +131,8 @@ test('StorageManager persists per-account countries and resets residual session 
   assert.equal(StorageManager.hasSelectedCountry(), true);
   assert.equal(StorageManager.getUserCountry(), 'Nigeria');
   assert.equal(StorageManager.isZimbabweAccount(), false);
-  assert.equal(StorageManager.hasCountryCurriculumPack(), false);
+  assert.equal(StorageManager.isNigeriaAccount(), true);
+  assert.equal(StorageManager.hasCountryCurriculumPack(), true);
   assert.equal(StorageManager.getSavedCountryForEmail('chidi@school.ng'), 'Nigeria');
   assert.equal(StorageManager.getSavedCountryForEmail('tendai@school.co.zw'), 'Zimbabwe');
   assert.equal(StorageManager.getPreferredLanguage(), 'en');
@@ -132,17 +142,17 @@ test('StorageManager persists per-account countries and resets residual session 
   StorageManager.logout();
   assert.equal(StorageManager.hasSelectedCountry(), false, 'Logout must clear selected country so next session selects again');
 
-  StorageManager.initNewSession('Offline Student', 'Nigeria');
+  StorageManager.initNewSession('Offline Student', 'Ghana');
   assert.equal(StorageManager.hasSelectedCountry(), true);
-  assert.equal(StorageManager.getUserCountry(), 'Nigeria');
+  assert.equal(StorageManager.getUserCountry(), 'Ghana');
   assert.equal(StorageManager.hasCountryCurriculumPack(), false);
 });
 
-test('KnowledgeStore remains completely blank for countries without loaded curriculum packs while keeping Zimbabwe intact', async () => {
+test('KnowledgeStore remains completely blank for countries without loaded curriculum packs while keeping all 6 regional packs intact', async () => {
   localStorage.clear();
   await KnowledgeStore.load();
 
-  for (const country of ['Nigeria', 'United Kingdom', 'Japan']) {
+  for (const country of ['Ghana', 'United Kingdom', 'Japan']) {
     for (const level of ['Primary', 'O-Level', 'A-Level']) {
       const subjects = await KnowledgeStore.getSubjects(level, country);
       assert.deepEqual(subjects, [], `Expected 0 subjects for ${country} ${level} until data pack is loaded`);
@@ -171,12 +181,24 @@ test('KnowledgeStore remains completely blank for countries without loaded curri
     zimSearch.results.some((r) => String(r.chunk.id).startsWith('zw_')),
     'Zimbabwe account search should surface verified Zimbabwe Encyclopedia chunks'
   );
+
+  const ngSearch = await KnowledgeStore.searchScored('CBN monetary policy inflation', 'A-Level', 'Nigeria');
+  assert.ok(ngSearch.results.some((r) => String(r.chunk.id).startsWith('ng_')), 'Nigeria search must hit ng_ pack');
+  assert.equal(ngSearch.results.some((r) => String(r.chunk.id).startsWith('zw_')), false, 'Nigeria must exclude zw_');
+
+  const keSearch = await KnowledgeStore.searchScored('Kiswahili ngeli CBC', 'Primary', 'Kenya');
+  assert.ok(keSearch.results.some((r) => String(r.chunk.id).startsWith('ke_')), 'Kenya search must hit ke_ pack');
+  assert.equal(keSearch.results.some((r) => String(r.chunk.id).startsWith('zw_')), false, 'Kenya must exclude zw_');
+
+  const zmSearch = await KnowledgeStore.searchScored('Copperbelt mining ZEMA', 'A-Level', 'Zambia');
+  assert.ok(zmSearch.results.some((r) => String(r.chunk.id).startsWith('zm_')), 'Zambia search must hit zm_ pack');
+  assert.equal(zmSearch.results.some((r) => String(r.chunk.id).startsWith('zw_')), false, 'Zambia must exclude zw_');
 });
 
-test('ExamStore and ExamBankMatcher remain empty for countries without loaded packs while serving Zimbabwe, Botswana, and South Africa separately', async () => {
+test('ExamStore and ExamBankMatcher remain empty for unpacked countries while serving each regional African pack in isolation', async () => {
   localStorage.clear();
 
-  for (const country of ['Nigeria', 'United Kingdom', 'Kenya']) {
+  for (const country of ['Ghana', 'United Kingdom', 'Japan']) {
     for (const level of ['Primary', 'O-Level', 'A-Level']) {
       const subjects = await ExamStore.getSubjects(level, country);
       assert.deepEqual(subjects, [], `Expected 0 exam subjects for ${country} ${level}`);
@@ -195,9 +217,9 @@ test('ExamStore and ExamBankMatcher remain empty for countries without loaded pa
     'Zimbabwe A-Level account should retain Zimbabwe History/Literature papers'
   );
   assert.equal(
-    zimALevelPapers.some((p) => p.id.startsWith('bw_') || p.id.startsWith('za_')),
+    zimALevelPapers.some((p) => p.id.startsWith('bw_') || p.id.startsWith('za_') || p.id.startsWith('ng_') || p.id.startsWith('ke_') || p.id.startsWith('zm_')),
     false,
-    'Zimbabwe A-Level account must never include Botswana BEC or South Africa CAPS/NSC exam papers'
+    'Zimbabwe A-Level account must never include non-Zimbabwe regional papers'
   );
 
   const bwALevelPapers = await ExamStore.getPapers('A-Level', undefined, 'Botswana');
@@ -221,6 +243,18 @@ test('ExamStore and ExamBankMatcher remain empty for countries without loaded pa
     false,
     'South Africa NSC Matric account must never include ZIMSEC Zimbabwe or Botswana BEC papers'
   );
+
+  const ngALevelPapers = await ExamStore.getPapers('A-Level', undefined, 'Nigeria');
+  assert.ok(ngALevelPapers.some((p) => p.id.startsWith('ng_') && p.paperCode.startsWith('WAEC')), 'Nigeria must load WAEC papers');
+  assert.equal(ngALevelPapers.some((p) => p.id.startsWith('ke_') || p.id.startsWith('zm_') || p.id.startsWith('bw_')), false);
+
+  const keALevelPapers = await ExamStore.getPapers('A-Level', undefined, 'Kenya');
+  assert.ok(keALevelPapers.some((p) => p.id.startsWith('ke_') && p.paperCode.startsWith('KCSE')), 'Kenya must load KCSE papers');
+  assert.equal(keALevelPapers.some((p) => p.id.startsWith('ng_') || p.id.startsWith('zm_') || p.id.startsWith('za_')), false);
+
+  const zmALevelPapers = await ExamStore.getPapers('A-Level', undefined, 'Zambia');
+  assert.ok(zmALevelPapers.some((p) => p.id.startsWith('zm_') && p.paperCode.startsWith('ECZ')), 'Zambia must load ECZ papers');
+  assert.equal(zmALevelPapers.some((p) => p.id.startsWith('ng_') || p.id.startsWith('ke_') || p.id.startsWith('bw_')), false);
 });
 
 test('NotificationManager omits Harare and ZIMSEC hints for non-Zimbabwe accounts', () => {
@@ -262,33 +296,33 @@ test('AIEngine routes Zimbabwe RAG truth only for Zimbabwe and answers universal
     'Explain photosynthesis',
     'What is 25 * 4?'
   ]) {
-    const ngBundle = await AIEngine.retrieveGroundedBundle(prompt, {
+    const ghBundle = await AIEngine.retrieveGroundedBundle(prompt, {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       ...noopCallbacks
     });
-    assert.equal(ngBundle.lockToVerifiedTruth, false, `Nigeria must stay unlocked for "${prompt}"`);
-    assert.equal(ngBundle.contextSnippet, '', `Nigeria must receive empty Zimbabwe RAG context for "${prompt}"`);
-    assert.equal(/\bZIMSEC\b|Nyatsimba Mutota|Harare/i.test(ngBundle.rawResult.text), false);
-    assert.equal(/\bZIMSEC\b/i.test(ngBundle.rawResult.sourceTag), false);
-    assert.deepEqual(ngBundle.rawResult.suggestions, []);
+    assert.equal(ghBundle.lockToVerifiedTruth, false, `Ghana must stay unlocked for "${prompt}"`);
+    assert.equal(ghBundle.contextSnippet, '', `Ghana must receive empty Zimbabwe RAG context for "${prompt}"`);
+    assert.equal(/\bZIMSEC\b|Nyatsimba Mutota|Harare/i.test(ghBundle.rawResult.text), false);
+    assert.equal(/\bZIMSEC\b/i.test(ghBundle.rawResult.sourceTag), false);
+    assert.deepEqual(ghBundle.rawResult.suggestions, []);
   }
 
-  const ngMath = await AIEngine.retrieveGroundedBundle('What is 25 * 4?', {
+  const ghMath = await AIEngine.retrieveGroundedBundle('What is 25 * 4?', {
     level: 'O-Level',
-    country: 'Nigeria',
+    country: 'Ghana',
     ...noopCallbacks
   });
-  assert.equal(ngMath.hasDeterministicFallback, true);
-  assert.match(ngMath.rawResult.text, /\b100\b/);
+  assert.equal(ghMath.hasDeterministicFallback, true);
+  assert.match(ghMath.rawResult.text, /\b100\b/);
 
-  const ngBio = await AIEngine.retrieveGroundedBundle('Explain photosynthesis', {
+  const ghBio = await AIEngine.retrieveGroundedBundle('Explain photosynthesis', {
     level: 'O-Level',
-    country: 'Nigeria',
+    country: 'Ghana',
     ...noopCallbacks
   });
-  assert.equal(ngBio.hasDeterministicFallback, true);
-  assert.match(ngBio.rawResult.text, /chlorophyll|carbon dioxide|glucose/i);
+  assert.equal(ghBio.hasDeterministicFallback, true);
+  assert.match(ghBio.rawResult.text, /chlorophyll|carbon dioxide|glucose/i);
 });
 
 test('AIEngine streams ZEXA AI neural responses when connected and recovers cleanly on inference failure', async () => {
@@ -300,7 +334,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     AndroidNativeAI: {
       generate: (rawPayload: string) => {
         const payload = JSON.parse(rawPayload);
-        assert.equal(payload.country, 'Nigeria');
+        assert.equal(payload.country, 'Ghana');
         assert.equal(payload.context, '');
         assert.equal(payload.enableThinking, false);
         assert.equal(payload.maxTokens, 130);
@@ -323,7 +357,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     let completed = false;
     await AIEngine.generate('How does photosynthesis work?', {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       onToken: (t) => {
         streamed += t;
       },
@@ -349,7 +383,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     let failCompleted = false;
     await AIEngine.generate('Analyze agrarian reform impacts in West Africa', {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       onToken: (t) => {
         failStreamed += t;
       },
@@ -383,7 +417,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     let blankFailCompleted = false;
     await AIEngine.generate('What is gravity?', {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       onToken: (t) => {
         blankFailStreamed += t;
       },
@@ -405,7 +439,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     let syncCompleted = false;
     await AIEngine.generate('What is gravity?', {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       onToken: (t) => {
         syncStreamed += t;
       },
@@ -435,7 +469,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     let thinkStripCompleted = false;
     await AIEngine.generate('What is gravity?', {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       onToken: (t) => {
         thinkStripStreamed += t;
       },
@@ -462,7 +496,7 @@ test('AIEngine streams ZEXA AI neural responses when connected and recovers clea
     let thinkOnlyCompleted = false;
     await AIEngine.generate('Analyze agrarian reform impacts in West Africa', {
       level: 'O-Level',
-      country: 'Nigeria',
+      country: 'Ghana',
       onToken: (t) => {
         thinkOnlyStreamed += t;
       },
@@ -635,20 +669,23 @@ test('African exam board profiles and non-curriculum-pack starter prompts isolat
   assert.equal(getExamBoardProfile('Zambia').boardShort, 'ECZ');
   assert.equal(getExamBoardProfile('Botswana').boardShort, 'BGCSE · JCE');
 
-  // Zimbabwe, Botswana & South Africa use their local starter packs in ChatView
+  // Packed African countries use their dedicated local starter packs
   assert.deepEqual(getUniversalStarterPrompts('Zimbabwe', 'O-Level'), []);
   assert.deepEqual(getUniversalStarterPrompts('Botswana', 'O-Level'), []);
   assert.deepEqual(getUniversalStarterPrompts('South Africa', 'O-Level'), []);
+  assert.deepEqual(getUniversalStarterPrompts('Nigeria', 'O-Level'), []);
+  assert.deepEqual(getUniversalStarterPrompts('Kenya', 'O-Level'), []);
+  assert.deepEqual(getUniversalStarterPrompts('Zambia', 'O-Level'), []);
 
-  // Non-pack countries receive board-aware starters with zero ZIMSEC/BEC/CAPS leakage
-  for (const country of ['Nigeria', 'Kenya', 'Ghana', 'United Kingdom']) {
+  // Unpacked countries receive board-aware universal starters with zero regional leakage
+  for (const country of ['Ghana', 'United Kingdom', 'Japan', 'Albania']) {
     const starters = getUniversalStarterPrompts(country, 'O-Level');
     assert.ok(starters.length >= 4, `Expected universal starters for ${country}`);
     for (const s of starters) {
       assert.equal(
-        /zimsec|harare|zimbabwe|shona|chimurenga/i.test(`${s.label} ${s.prompt}`),
+        /zimsec|harare|zimbabwe|shona|chimurenga/i.test(`${s.subject} ${s.text}`),
         false,
-        `Leaked Zimbabwe term in starter for ${country}: ${s.label}`
+        `Leaked Zimbabwe term in starter for ${country}: ${s.subject}`
       );
     }
   }
@@ -1078,8 +1115,9 @@ test('Every ZIMSEC curriculum level and subject has substantive explanations wit
 
   // Unpacked world accounts remain strictly isolated across all 4 levels including Tertiary
   for (const lvl of ['Primary', 'O-Level', 'A-Level', 'Tertiary']) {
-    assert.deepEqual(await KnowledgeStore.getSubjects(lvl, 'Nigeria'), []);
-    assert.deepEqual(await KnowledgeStore.getTopics(lvl, 'Business Administration', 'Nigeria'), []);
+    assert.deepEqual(await KnowledgeStore.getSubjects(lvl, 'Ghana'), []);
+    assert.deepEqual(await KnowledgeStore.getTopics(lvl, 'Business Administration', 'Ghana'), []);
+    assert.deepEqual(await KnowledgeStore.getSubjects(lvl, 'United Kingdom'), []);
   }
 });
 
@@ -1584,7 +1622,265 @@ test('South Africa local curriculum (GET, Senior Phase, FET NSC Matric, Tertiary
   }
 });
 
+test('formatMathNotation converts LaTeX expressions into clean Unicode while preserving currency notation', () => {
+  const rawMag = '((\\text{Magnification} = \\frac{\\text{Image Size}}{\\text{Actual Size}} \\quad (M = \\frac{I}{A}) ))';
+  const cleanedMag = formatMathNotation(rawMag);
+  assert.doesNotMatch(cleanedMag, /\\text|\\frac|\\quad|\(\(/);
+  assert.match(cleanedMag, /Magnification = Image Size \/ Actual Size/i);
+  assert.match(cleanedMag, /M = I \/ A/);
 
+  // Must preserve currency tokens without mangling into math mode
+  const currencySample = 'Total cost = $500 + $120 = $620; Pula P30.00; Rand R6.50.';
+  assert.equal(formatMathNotation(currencySample), currencySample);
+});
 
+test('All Paper 2 / structured questions across Botswana, South Africa, and Zimbabwe provide >= 3 deep paragraphs without boilerplate or unadapted MCQ stems', () => {
+  const boilerplateRe = /Accept equivalent|State key definitions|ZIMSEC terminology|technically correct response|award marks for relevant/i;
+  const latexRe = /\\(frac|text|sqrt|times|div|le|ge|approx|neq|pm)\b/;
+  const mcqStemRe = /^(Which of the following|Which statement|Which one of the following)/i;
 
+  const verifyPaper = (label: string, qs: any[]) => {
+    assert.ok(qs.length > 0, `${label} must have at least 1 question`);
+    for (let i = 0; i < qs.length; i++) {
+      const q = qs[i];
+      const qNum = q.questionNumber || i + 1;
+      const qText = formatMathNotation(q.questionText || q.question || '');
+      const expRaw = (q.explanation || q.expectedAnswer || q.modelAnswer || '').trim();
+      const exp = formatMathNotation(expRaw);
+      const paras = exp.split(/\n\s*\n/).map((p: string) => p.trim()).filter(Boolean);
 
+      assert.ok(paras.length >= 3, `${label} Q${qNum} expected >= 3 paragraphs, got ${paras.length}`);
+      assert.ok(exp.length >= 500, `${label} Q${qNum} expected >= 500 chars, got ${exp.length}`);
+      assert.equal(boilerplateRe.test(expRaw), false, `${label} Q${qNum} matched boilerplate string`);
+      assert.equal(latexRe.test(exp) || latexRe.test(qText), false, `${label} Q${qNum} leaked raw LaTeX`);
+      assert.equal(mcqStemRe.test(qText.trim()), false, `${label} Q${qNum} leaked unadapted MCQ stem`);
+    }
+  };
+
+  const isStructuredPaper2 = (p: any) =>
+    /paper 2/i.test(p.paperName || '') ||
+    /(?:P2|[-_]0?2|[A-Z]2)$/i.test(p.paperCode || '') ||
+    (Array.isArray(p.questions?.[0]?.options) && p.questions[0].options.length === 0);
+
+  for (const p of BOTSWANA_EXAM_PAPERS) {
+    if (isStructuredPaper2(p)) {
+      verifyPaper(`BW:${p.id}`, p.questions);
+    }
+  }
+
+  for (const p of SOUTH_AFRICA_EXAM_PAPERS) {
+    if (isStructuredPaper2(p)) {
+      verifyPaper(`ZA:${p.id}`, p.questions);
+    }
+  }
+
+  for (const p of NIGERIA_EXAM_PAPERS) {
+    if (isStructuredPaper2(p)) {
+      verifyPaper(`NG:${p.id}`, p.questions);
+    }
+  }
+
+  for (const p of KENYA_EXAM_PAPERS) {
+    if (isStructuredPaper2(p)) {
+      verifyPaper(`KE:${p.id}`, p.questions);
+    }
+  }
+
+  for (const p of ZAMBIA_EXAM_PAPERS) {
+    if (isStructuredPaper2(p)) {
+      verifyPaper(`ZM:${p.id}`, p.questions);
+    }
+  }
+
+  const manifestRaw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/assets/exam_manifest.json'), 'utf-8'));
+  const papersList = Array.isArray(manifestRaw) ? manifestRaw : (manifestRaw.papers || []);
+  const zwP2Files = papersList.filter((item: any) => {
+    const f = (item.file || '').toLowerCase();
+    const n = (item.paperName || '').toLowerCase();
+    const c = (item.paperCode || '').toLowerCase();
+    if (f.includes('paper3') || n.includes('paper 3') || c.includes('/3')) return false;
+    return (
+      n.includes('paper 2') ||
+      f.includes('paper2') ||
+      f.includes('_p2') ||
+      f.includes('7040_2') ||
+      f.includes('7010_2') ||
+      f.includes('general_paper_grade7_2') ||
+      f.includes('7130_2') ||
+      f.includes('705_2') ||
+      f.endsWith('_02.json') ||
+      c.endsWith('/2') ||
+      c.endsWith('/02')
+    );
+  });
+
+  assert.equal(zwP2Files.length, 48, `Expected 48 Zimbabwe Paper 2 banks in manifest, found ${zwP2Files.length}`);
+  for (const item of zwP2Files) {
+    const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/assets', item.file), 'utf-8'));
+    const qs = raw.questions || raw.paper2Questions || [];
+    verifyPaper(`ZW:${item.file}`, qs);
+  }
+});
+
+test('Zimbabwe Heritage-Based Curriculum (2024–2030), ZIMSEC Grading/SBP, 4006/6087 Heritage Studies, NASS, Grade 7 HBC & Shrines work offline with strict isolation', async () => {
+  localStorage.clear();
+  await KnowledgeStore.load();
+
+  const noop = { onToken: () => {}, onComplete: () => {}, onError: () => {} };
+
+  // 1. ZIMSEC HBC Grading, 20%/80% SBP & Subject Rules
+  const sbpQuery = await AIEngine.retrieveGroundedBundle(
+    'Explain ZIMSEC grading scale, A-Level 15 points, 5 compulsory O-Level subjects, and 20 percent SBP Circular 9 of 2024',
+    { level: 'O-Level', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(sbpQuery.lockToVerifiedTruth, true);
+  assert.match(sbpQuery.rawResult.text, /Circular No\. 9 of 2024|20%/i);
+  assert.match(sbpQuery.rawResult.text, /Heritage Studies \(4006\)/i);
+  assert.match(sbpQuery.rawResult.text, /15 points/i);
+
+  // 2. O-Level Heritage Studies (4006)
+  const oHeritageQuery = await AIEngine.retrieveGroundedBundle(
+    'Explain O-Level Heritage Studies 4006 agents of socialisation, Nhimbe, Kurova Guva, and NMMZ conservation',
+    { level: 'O-Level', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(oHeritageQuery.lockToVerifiedTruth, true);
+  assert.match(oHeritageQuery.rawResult.text, /4006/);
+  assert.match(oHeritageQuery.rawResult.text, /Nhimbe|Ilima/);
+  assert.match(oHeritageQuery.rawResult.text, /Kurova Guva|Umbuyiso/);
+
+  // 3. A-Level Heritage Studies (6087)
+  const aHeritageQuery = await AIEngine.retrieveGroundedBundle(
+    'Evaluate IKS, biopiracy protection, 5 UNESCO World Heritage Sites, and Land Apportionment Act 1930 in Heritage Studies 6087',
+    { level: 'A-Level', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(aHeritageQuery.lockToVerifiedTruth, true);
+  assert.match(aHeritageQuery.rawResult.text, /6087/);
+  assert.match(aHeritageQuery.rawResult.text, /Biopiracy/i);
+  assert.match(aHeritageQuery.rawResult.text, /Land Apportionment Act/i);
+
+  // 4. Tertiary NASS & Education 5.0
+  const nassQuery = await AIEngine.retrieveGroundedBundle(
+    'Explain NASS Three Cs of international relations, SADC electoral guidelines, and Education 5.0 Nyika inovakwa nevene vayo',
+    { level: 'Tertiary', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(nassQuery.lockToVerifiedTruth, true);
+  assert.match(nassQuery.rawResult.text, /Education 5\.0/);
+  assert.match(nassQuery.rawResult.text, /Conflict, Co-operation, and Competition|Three Cs/i);
+  assert.match(nassQuery.rawResult.text, /SADC Principles/i);
+
+  // 5. Grade 7 HBC Social Science (7050) & Science & Technology
+  const g7Query = await AIEngine.retrieveGroundedBundle(
+    'Grade 7 Social Science 7050 provinces, natural farming regions, and indigenous food preservation mufushwa',
+    { level: 'Primary', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(g7Query.lockToVerifiedTruth, true);
+  assert.match(g7Query.rawResult.text, /mufushwa/i);
+  assert.match(g7Query.rawResult.text, /Natural Farming Regions/i);
+
+  // 6. National Heroes, Heroines & Liberation Shrines
+  const shrineQuery = await AIEngine.retrieveGroundedBundle(
+    'Describe Zimbabwe national heroes, heroines, and liberation shrines Chimoio, Nyadzonia, and Freedom Camp',
+    { level: 'O-Level', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(shrineQuery.lockToVerifiedTruth, true);
+  assert.match(shrineQuery.rawResult.text, /Mbuya Nehanda/);
+  assert.match(shrineQuery.rawResult.text, /Chimoio Shrine/);
+  assert.match(shrineQuery.rawResult.text, /Queen Lozikeyi/);
+
+  // 7. Study Pack Subjects & Topics include Heritage Studies at O-Level and A-Level for Zimbabwe ONLY
+  const zwOLevelSubjects = await KnowledgeStore.getSubjects('O-Level', 'Zimbabwe');
+  const zwALevelSubjects = await KnowledgeStore.getSubjects('A-Level', 'Zimbabwe');
+  assert.ok(zwOLevelSubjects.includes('Heritage Studies'));
+  assert.ok(zwALevelSubjects.includes('Heritage Studies'));
+
+  const zwOHeritageTopics = await KnowledgeStore.getTopics('O-Level', 'Heritage Studies', 'Zimbabwe');
+  const zwAHeritageTopics = await KnowledgeStore.getTopics('A-Level', 'Heritage Studies', 'Zimbabwe');
+  const zwTertiarySocTopics = await KnowledgeStore.getTopics('Tertiary', 'Social Sciences', 'Zimbabwe');
+  assert.ok(zwOHeritageTopics.some((t) => String(t.id).includes('zw_olevel_heritage_4006')));
+  assert.ok(zwAHeritageTopics.some((t) => String(t.id).includes('zw_alevel_heritage_6087')));
+  assert.ok(zwTertiarySocTopics.some((t) => String(t.id).includes('zw_tertiary_nass_education_50')));
+
+  // 8. Exam Mode includes 4006/1, 4006/2, 6087/1, 6087/2 for Zimbabwe ONLY
+  const zw4006Papers = await ExamStore.getPapers('O-Level', 'Heritage Studies', 'Zimbabwe');
+  const zw6087Papers = await ExamStore.getPapers('A-Level', 'Heritage Studies', 'Zimbabwe');
+  assert.ok(zw4006Papers.some((p) => p.paperCode === '4006/01'));
+  assert.ok(zw4006Papers.some((p) => p.paperCode === '4006/02'));
+  assert.ok(zw6087Papers.some((p) => p.paperCode === '6087/01'));
+  assert.ok(zw6087Papers.some((p) => p.paperCode === '6087/02'));
+
+  // 9. Mutual Isolation Checks across Botswana, South Africa, and non-pack countries
+  for (const foreignCountry of ['Botswana', 'South Africa', 'Albania']) {
+    assert.equal((await KnowledgeStore.getSubjects('A-Level', foreignCountry)).includes('Heritage Studies'), false);
+    assert.equal((await ExamStore.getPapers('O-Level', 'Heritage Studies', foreignCountry)).length, 0);
+    assert.equal((await ExamStore.getPapers('A-Level', 'Heritage Studies', foreignCountry)).length, 0);
+    const searchLeaks = await KnowledgeStore.searchScored('Heritage Studies 4006 6087 Biopiracy Chimoio NASS', 'A-Level', foreignCountry);
+    assert.equal(searchLeaks.results.some((r) => String(r.chunk.id).startsWith('zw_')), false);
+  }
+});
+
+test('Zimbabwe Primary Heritage-Based Curriculum (Infant ECD–Gr 2 & Junior Gr 3–7), Primary SBP, 7130/7150/7060, Study Packs, and Exam Mode work with zero LaTeX and strict isolation', async () => {
+  localStorage.clear();
+  await KnowledgeStore.load();
+
+  const noop = { onToken: () => {}, onComplete: () => {}, onError: () => {} };
+
+  // 1. Infant vs Junior HBC Framework & 6 Core Learning Areas
+  const primHbcQuery = await AIEngine.retrieveGroundedBundle(
+    'Explain Zimbabwe Primary Heritage-Based Curriculum Infant ECD A to Grade 2 vs Junior Grades 3 to 7 and the 6 learning areas',
+    { level: 'Primary', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(primHbcQuery.lockToVerifiedTruth, true);
+  assert.match(primHbcQuery.rawResult.text, /Infant School Module.*ECD A.*Grade 2/i);
+  assert.match(primHbcQuery.rawResult.text, /Junior School Module.*Grades 3 to 7/i);
+  assert.match(primHbcQuery.rawResult.text, /Science and Technology.*7150/i);
+  assert.match(primHbcQuery.rawResult.text, /Physical Education and Arts.*7130/i);
+  assert.doesNotMatch(primHbcQuery.rawResult.text, /\$\$|\\text\{|\\times|\\frac/);
+
+  // 2. Primary School-Based Projects (SBP) Practical Guide
+  const primSbpQuery = await AIEngine.retrieveGroundedBundle(
+    'How do Primary School-Based Projects SBP work for Grade 3 to Grade 7 with examples?',
+    { level: 'Primary', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(primSbpQuery.lockToVerifiedTruth, true);
+  assert.match(primSbpQuery.rawResult.text, /Circular No\. 9 of 2024/);
+  assert.match(primSbpQuery.rawResult.text, /chikweshe|mauyu|mugoti|drip-irrigation/i);
+
+  // 3. Grade 7 Grading System & Subject List — zero raw LaTeX
+  const g7GradeQuery = await AIEngine.retrieveGroundedBundle(
+    'Explain Grade 7 grading system units 1 to 9 and aggregate calculation',
+    { level: 'Primary', country: 'Zimbabwe', ...noop }
+  );
+  assert.equal(g7GradeQuery.lockToVerifiedTruth, true);
+  assert.match(g7GradeQuery.rawResult.text, /Unit 1.*Distinction/i);
+  assert.match(g7GradeQuery.rawResult.text, /6 Units.*54 Units|20% School-Based Projects/i);
+  assert.doesNotMatch(g7GradeQuery.rawResult.text, /\$\$|\\text\{|\\times/);
+
+  // 4. Primary Study Packs cover all subjects including IsiNdebele, Physical Edu & Arts, Maths, English, and Social Science
+  const zwSocTopics = await KnowledgeStore.getTopics('Primary', 'Social Science', 'Zimbabwe');
+  const zwNdebeleTopics = await KnowledgeStore.getTopics('Primary', 'IsiNdebele', 'Zimbabwe');
+  const zwPeaTopics = await KnowledgeStore.getTopics('Primary', 'Physical Edu & Arts', 'Zimbabwe');
+  const zwMathTopics = await KnowledgeStore.getTopics('Primary', 'Mathematics', 'Zimbabwe');
+  const zwEngTopics = await KnowledgeStore.getTopics('Primary', 'English', 'Zimbabwe');
+
+  assert.ok(zwSocTopics.some((t) => String(t.id) === 'zw_primary_hbc_infant_junior_sbp_guide'));
+  assert.ok(zwNdebeleTopics.some((t) => String(t.id) === 'zw_primary_isindebele_hbc_mastery'));
+  assert.ok(zwPeaTopics.some((t) => String(t.id) === 'zw_primary_hbc_pea_7130_heritage_games'));
+  assert.ok(zwMathTopics.some((t) => String(t.id) === 'zw_primary_hbc_maths_financial_sbp'));
+  assert.ok(zwEngTopics.some((t) => String(t.id) === 'zw_primary_hbc_english_7010_composition_sbp'));
+
+  // 5. Primary Exam Mode exposes IsiNdebele 7060/1 & 7060/2 for Zimbabwe ONLY
+  const zwExamPrimSubjects = await ExamStore.getSubjects('Primary', 'Zimbabwe');
+  assert.ok(zwExamPrimSubjects.includes('IsiNdebele'));
+  const zw7060Papers = await ExamStore.getPapers('Primary', 'IsiNdebele', 'Zimbabwe');
+  assert.ok(zw7060Papers.some((p) => p.paperCode === '7060/1'));
+  assert.ok(zw7060Papers.some((p) => p.paperCode === '7060/2'));
+
+  // 6. Strict mutual isolation for Botswana, South Africa, and Albania
+  for (const foreignCountry of ['Botswana', 'South Africa', 'Albania']) {
+    const fExamSubs = await ExamStore.getSubjects('Primary', foreignCountry);
+    assert.equal(fExamSubs.includes('IsiNdebele'), false);
+    assert.equal((await ExamStore.getPapers('Primary', 'IsiNdebele', foreignCountry)).length, 0);
+    const fStudyTopics = await KnowledgeStore.getTopics('Primary', 'Social Science', foreignCountry);
+    assert.equal(fStudyTopics.some((t) => String(t.id).startsWith('zw_primary_')), false);
+  }
+});

@@ -120,6 +120,63 @@ const SOUTH_AFRICA_STUDY_HINTS = [
   }
 ];
 
+const NIGERIA_STUDY_HINTS = [
+  {
+    subject: 'WAEC & JAMB Biology',
+    question: 'Explain ultrafiltration and ADH osmoregulation in the mammalian kidney nephron'
+  },
+  {
+    subject: 'WAEC Economics',
+    question: 'Explain four instruments used by the Central Bank of Nigeria (CBN) to control inflation'
+  },
+  {
+    subject: 'NECO BECE Civic Education',
+    question: 'What are the three ways to acquire Nigerian citizenship and the meaning of the Coat of Arms?'
+  },
+  {
+    subject: 'WAEC Chemistry',
+    question: 'State Faraday first law of electrolysis and calculate mass deposited'
+  }
+];
+
+const KENYA_STUDY_HINTS = [
+  {
+    subject: 'KNEC KCSE Biology',
+    question: 'Explain why counter-current flow makes bony fish gill gaseous exchange efficient'
+  },
+  {
+    subject: 'CBC Kiswahili',
+    question: 'Eleza ngeli za A-WA na KI-VI na utunge sentensi sahihi kwa wingi'
+  },
+  {
+    subject: 'KCSE Chemistry',
+    question: 'Compare catalyst, temperature, and pressure in the Haber Process and Contact Process'
+  },
+  {
+    subject: 'KCSE Business Studies',
+    question: 'Explain five benefits of mobile money (M-PESA) to small-scale traders in Kenya'
+  }
+];
+
+const ZAMBIA_STUDY_HINTS = [
+  {
+    subject: 'ECZ Social Studies',
+    question: 'Explain the three arms of Zambian government, 10 provinces, and Independence 1964'
+  },
+  {
+    subject: 'ECZ Grade 12 Civic Education',
+    question: 'Outline Fundamental Human Rights under Part III of the Constitution of Zambia and the role of the ACC'
+  },
+  {
+    subject: 'ECZ Grade 12 Geography',
+    question: 'Explain economic benefits and ZEMA environmental safeguards of Copperbelt mining'
+  },
+  {
+    subject: 'ECZ Integrated Science',
+    question: 'State Ohm Law and explain why household wiring uses parallel circuits'
+  }
+];
+
 const INTERNATIONAL_STUDY_HINTS = [
   {
     subject: 'Biology',
@@ -168,12 +225,16 @@ export class NotificationManager {
     const isZim = StorageManager.isZimbabweAccount(countryOverride);
     const isBw = StorageManager.isBotswanaAccount(countryOverride);
     const isZa = StorageManager.isSouthAfricaAccount(countryOverride);
-    const usesCatOrSast = isZim || isBw || isZa;
+    const isNg = StorageManager.isNigeriaAccount(countryOverride);
+    const isKe = StorageManager.isKenyaAccount(countryOverride);
+    const isZm = StorageManager.isZambiaAccount(countryOverride);
+    const offsetHours =
+      isZim || isBw || isZa || isZm ? 2 : isNg ? 1 : isKe ? 3 : null;
     const now = new Date();
-    // Zimbabwe (CAT), Botswana (CAT), and South Africa (SAST) all run on UTC+2
-    const effectiveNow = usesCatOrSast
-      ? new Date(now.getTime() + (2 * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000))
-      : now;
+    const effectiveNow =
+      offsetHours !== null
+        ? new Date(now.getTime() + (offsetHours * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000))
+        : now;
 
     const h = effectiveNow.getHours();
     const m = effectiveNow.getMinutes();
@@ -220,6 +281,12 @@ export class NotificationManager {
         ? `${timeString} CAT (Gaborone)`
         : isZa
         ? `${timeString} SAST (Johannesburg)`
+        : isNg
+        ? `${timeString} WAT (Lagos)`
+        : isKe
+        ? `${timeString} EAT (Nairobi)`
+        : isZm
+        ? `${timeString} CAT (Lusaka)`
         : `${timeString} Local Time`,
       harareDateString: dateString,
       nextSlotName,
@@ -245,6 +312,9 @@ export class NotificationManager {
     const isZim = StorageManager.isZimbabweAccount(countryOverride);
     const isBw = StorageManager.isBotswanaAccount(countryOverride);
     const isZa = StorageManager.isSouthAfricaAccount(countryOverride);
+    const isNg = StorageManager.isNigeriaAccount(countryOverride);
+    const isKe = StorageManager.isKenyaAccount(countryOverride);
+    const isZm = StorageManager.isZambiaAccount(countryOverride);
     const activeCountry = countryOverride || StorageManager.getUserCountry();
     const clock = this.getHarareClockInfo(countryOverride);
     const slot = slotName || clock.nextSlotName;
@@ -260,6 +330,12 @@ export class NotificationManager {
           ? 'Activate premium for offline access. Start now to unlock all BEC (PSLE, JCE & BGCSE) syllabuses, Setswana, practice papers, and offline AI answers!'
           : isZa
           ? 'Activate premium for offline access. Start now to unlock all South Africa DBE CAPS & NSC Matric syllabuses, practice papers, and offline AI answers!'
+          : isNg
+          ? 'Activate premium for offline access. Start now to unlock all Nigeria BECE, WAEC SSCE & JAMB UTME syllabuses, practice papers, and offline AI answers!'
+          : isKe
+          ? 'Activate premium for offline access. Start now to unlock all Kenya CBC (KPSEA & KJSEA) & KNEC KCSE syllabuses, Kiswahili, practice papers, and offline AI answers!'
+          : isZm
+          ? 'Activate premium for offline access. Start now to unlock all Zambia ECZ Grade 7, Grade 9 & Grade 12 syllabuses, practice papers, and offline AI answers!'
           : hasPack
           ? `Activate premium for offline access. Start now to unlock all ${activeCountry} syllabuses, practice papers, and offline AI answers!`
           : `Activate premium for unlimited offline ZEXA AI chat tutoring in ${activeCountry}!`,
@@ -277,6 +353,12 @@ export class NotificationManager {
       ? BOTSWANA_STUDY_HINTS
       : isZa
       ? SOUTH_AFRICA_STUDY_HINTS
+      : isNg
+      ? NIGERIA_STUDY_HINTS
+      : isKe
+      ? KENYA_STUDY_HINTS
+      : isZm
+      ? ZAMBIA_STUDY_HINTS
       : INTERNATIONAL_STUDY_HINTS;
     const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
     const slotOffset = slot === '6:00 AM' ? 0 : slot === '12:00 PM' ? 1 : 2;
@@ -300,6 +382,24 @@ export class NotificationManager {
         : slot === '12:00 PM'
         ? '☀️ Midday NSC Matric Revision (12:00 PM SAST)'
         : '🌙 Evening CAPS & Matric Mastery (6:00 PM SAST)'
+      : isNg
+      ? slot === '6:00 AM'
+        ? '🌅 Morning WAEC & JAMB Kickoff (6:00 AM Lagos)'
+        : slot === '12:00 PM'
+        ? '☀️ Midday BECE & WAEC Revision (12:00 PM Lagos)'
+        : '🌙 Evening WAEC · NECO · UTME Mastery (6:00 PM Lagos)'
+      : isKe
+      ? slot === '6:00 AM'
+        ? '🌅 Morning CBC & KCSE Kickoff (6:00 AM Nairobi)'
+        : slot === '12:00 PM'
+        ? '☀️ Midday KNEC Revision (12:00 PM Nairobi)'
+        : '🌙 Evening CBC & KCSE Mastery (6:00 PM Nairobi)'
+      : isZm
+      ? slot === '6:00 AM'
+        ? '🌅 Morning ECZ Study Kickoff (6:00 AM Lusaka)'
+        : slot === '12:00 PM'
+        ? '☀️ Midday ECZ Revision (12:00 PM Lusaka)'
+        : '🌙 Evening ECZ Grade 7–12 Mastery (6:00 PM Lusaka)'
       : slot === '6:00 AM'
       ? `🌅 Morning ${activeCountry} Study Kickoff (6:00 AM)`
       : slot === '12:00 PM'
@@ -490,6 +590,9 @@ export class NotificationManager {
     const isZim = StorageManager.isZimbabweAccount(countryOverride);
     const isBw = StorageManager.isBotswanaAccount(countryOverride);
     const isZa = StorageManager.isSouthAfricaAccount(countryOverride);
+    const isNg = StorageManager.isNigeriaAccount(countryOverride);
+    const isKe = StorageManager.isKenyaAccount(countryOverride);
+    const isZm = StorageManager.isZambiaAccount(countryOverride);
     const activeCountry = countryOverride || StorageManager.getUserCountry();
     const payload = this.buildNotificationPayload(undefined, countryOverride);
     if (overrideType) {
@@ -502,6 +605,12 @@ export class NotificationManager {
           ? 'Activate premium for offline access. Start now to unlock all BEC (PSLE, JCE & BGCSE) syllabuses, Setswana, practice papers, and offline AI answers!'
           : isZa
           ? 'Activate premium for offline access. Start now to unlock all South Africa DBE CAPS & NSC Matric syllabuses, practice papers, and offline AI answers!'
+          : isNg
+          ? 'Activate premium for offline access. Start now to unlock all Nigeria BECE, WAEC SSCE & JAMB UTME syllabuses, practice papers, and offline AI answers!'
+          : isKe
+          ? 'Activate premium for offline access. Start now to unlock all Kenya CBC (KPSEA & KJSEA) & KNEC KCSE syllabuses, Kiswahili, practice papers, and offline AI answers!'
+          : isZm
+          ? 'Activate premium for offline access. Start now to unlock all Zambia ECZ Grade 7, Grade 9 & Grade 12 syllabuses, practice papers, and offline AI answers!'
           : `Activate premium for offline access. Start now to unlock all ${activeCountry} syllabuses, practice papers, and offline AI answers!`;
         payload.question = undefined;
       } else {
@@ -511,6 +620,12 @@ export class NotificationManager {
           ? BOTSWANA_STUDY_HINTS[0].question
           : isZa
           ? SOUTH_AFRICA_STUDY_HINTS[0].question
+          : isNg
+          ? NIGERIA_STUDY_HINTS[0].question
+          : isKe
+          ? KENYA_STUDY_HINTS[0].question
+          : isZm
+          ? ZAMBIA_STUDY_HINTS[0].question
           : INTERNATIONAL_STUDY_HINTS[0].question;
         payload.title = '📚 ZEXA Study Reminder (Test)';
         payload.body = `Have you done your study today? Let's begin! 💡 Study Question: "${sampleQuestion}". Tap to explore answer offline.`;

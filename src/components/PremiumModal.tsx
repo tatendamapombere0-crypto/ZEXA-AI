@@ -181,7 +181,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                   setActivationCode(e.target.value);
                   setCodeError(null);
                 }}
-                placeholder="e.g. 272026031001161996 or ZEXA-PREMIUM"
+                placeholder="Enter activation code"
                 className="w-full bg-slate-900/90 border border-white/[0.08] focus:border-cyan-400 focus:outline-none text-slate-100 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-mono placeholder:text-slate-600 transition-colors"
               />
               {codeError && (

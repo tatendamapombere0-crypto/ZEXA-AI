@@ -5,6 +5,9 @@ import bundledBiologyOLevel from '../data/exam_bank_biology_o_level_cambridge_pa
 import bundledAgric4001 from '../data/exam_bank_agriculture_4001_1.json';
 import { BOTSWANA_EXAM_MANIFEST, BOTSWANA_EXAM_PAPERS } from '../data/botswanaExamBank';
 import { SOUTH_AFRICA_EXAM_MANIFEST, SOUTH_AFRICA_EXAM_PAPERS } from '../data/southAfricaExamBank';
+import { NIGERIA_EXAM_MANIFEST, NIGERIA_EXAM_PAPERS } from '../data/nigeriaPack';
+import { KENYA_EXAM_MANIFEST, KENYA_EXAM_PAPERS } from '../data/kenyaPack';
+import { ZAMBIA_EXAM_MANIFEST, ZAMBIA_EXAM_PAPERS } from '../data/zambiaPack';
 
 export class ExamStore {
   private static manifest: ExamManifestItem[] = Array.isArray(bundledExamManifest)
@@ -94,7 +97,9 @@ export class ExamStore {
     paperName?: string,
     fileName?: string,
     isBw: boolean = false,
-    isZa: boolean = false
+    isZa: boolean = false,
+    isKe: boolean = false,
+    isZm: boolean = false
   ): string {
     const s = (subject || '').toLowerCase();
     const n = (paperName || '').toLowerCase();
@@ -103,6 +108,14 @@ export class ExamStore {
 
     if (s.includes('setswana') || f.includes('setswana') || n.includes('setswana')) {
       return 'Setswana';
+    }
+
+    if (isKe && (s.includes('kiswahili') || f.includes('kiswahili'))) {
+      return 'Kiswahili';
+    }
+
+    if (isZm && s === 'integrated science') {
+      return 'Integrated Science';
     }
 
     if (isZa && (s.includes('natural') || f.includes('natsci'))) {
@@ -123,15 +136,11 @@ export class ExamStore {
       return 'Mathematics';
     }
 
-    // 3. Shona / Indigenous Language
-    if (
-      s.includes('shona') ||
-      f.includes('shona') ||
-      n.includes('shona') ||
-      s.includes('ndebele') ||
-      f.includes('ndebele') ||
-      n.includes('ndebele')
-    ) {
+    // 3. Indigenous Languages (Shona vs IsiNdebele)
+    if (s.includes('ndebele') || f.includes('ndebele') || n.includes('ndebele') || f.includes('7060')) {
+      return 'IsiNdebele';
+    }
+    if (s.includes('shona') || f.includes('shona') || n.includes('shona')) {
       return 'Shona';
     }
 
@@ -184,6 +193,16 @@ export class ExamStore {
    * examinations so non-Zimbabwe accounts only see universal/international papers.
    */
   public static isZimbabweSpecificPaper(item: ExamManifestItem): boolean {
+    const id = (item.id || '').toLowerCase();
+    if (
+      id.startsWith('bw_') ||
+      id.startsWith('za_') ||
+      id.startsWith('ng_') ||
+      id.startsWith('ke_') ||
+      id.startsWith('zm_')
+    ) {
+      return false;
+    }
     const s = (item.subject || '').toLowerCase();
     const n = (item.paperName || '').toLowerCase();
     const f = (item.file || '').toLowerCase();
@@ -257,13 +276,102 @@ export class ExamStore {
     );
   }
 
+  public static isNigeriaSpecificPaper(item: ExamManifestItem): boolean {
+    const id = (item.id || '').toLowerCase();
+    const f = (item.file || '').toLowerCase();
+    const c = (item.paperCode || '').toLowerCase();
+    const combined = `${id} ${item.subject || ''} ${item.paperName || ''} ${f} ${c}`.toLowerCase();
+    return (
+      id.startsWith('ng_') ||
+      f.startsWith('ng_') ||
+      c.startsWith('waec-') ||
+      c.startsWith('bece-') ||
+      c.startsWith('ube-') ||
+      combined.includes('nigeria') ||
+      combined.includes('waec') ||
+      combined.includes('neco') ||
+      combined.includes('jamb')
+    );
+  }
+
+  public static isKenyaSpecificPaper(item: ExamManifestItem): boolean {
+    const id = (item.id || '').toLowerCase();
+    const f = (item.file || '').toLowerCase();
+    const c = (item.paperCode || '').toLowerCase();
+    const combined = `${id} ${item.subject || ''} ${item.paperName || ''} ${f} ${c}`.toLowerCase();
+    return (
+      id.startsWith('ke_') ||
+      f.startsWith('ke_') ||
+      c.startsWith('kpsea-') ||
+      c.startsWith('kjsea-') ||
+      c.startsWith('kcse-') ||
+      combined.includes('kenya') ||
+      combined.includes('kcse') ||
+      combined.includes('knec') ||
+      combined.includes('kiswahili')
+    );
+  }
+
+  public static isZambiaSpecificPaper(item: ExamManifestItem): boolean {
+    const id = (item.id || '').toLowerCase();
+    const f = (item.file || '').toLowerCase();
+    const c = (item.paperCode || '').toLowerCase();
+    const combined = `${id} ${item.subject || ''} ${item.paperName || ''} ${f} ${c}`.toLowerCase();
+    return (
+      id.startsWith('zm_') ||
+      f.startsWith('zm_') ||
+      c.startsWith('ecz-') ||
+      combined.includes('zambia') ||
+      combined.includes('ecz ')
+    );
+  }
+
   public static formatPaperLabelForCountry(
     text: string,
     isZim: boolean,
     isBw: boolean = false,
-    isZa: boolean = false
+    isZa: boolean = false,
+    isNg: boolean = false,
+    isKe: boolean = false,
+    isZm: boolean = false
   ): string {
     if (!text || isZim) return text;
+    if (isNg) {
+      return text
+        .replace(/Cambridge\s*&\s*ZIMSEC\s*/gi, 'WAEC / NECO ')
+        .replace(/Ministry\/ZIMSEC-style/gi, 'WAEC-aligned')
+        .replace(/ZIMSEC-style/gi, 'WAEC-style')
+        .replace(/ZIMSEC-syllabus-aligned/gi, 'WAEC syllabus-aligned')
+        .replace(/ZIMSEC-aligned/gi, 'WAEC-aligned')
+        .replace(/ZIMSEC-format/gi, 'WAEC-format')
+        .replace(/\bZIMSEC\b\s*/gi, 'WAEC ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+    if (isKe) {
+      return text
+        .replace(/Cambridge\s*&\s*ZIMSEC\s*/gi, 'KNEC / KCSE ')
+        .replace(/Ministry\/ZIMSEC-style/gi, 'KCSE-aligned')
+        .replace(/ZIMSEC-style/gi, 'KCSE-style')
+        .replace(/ZIMSEC-syllabus-aligned/gi, 'KCSE syllabus-aligned')
+        .replace(/ZIMSEC-aligned/gi, 'KCSE-aligned')
+        .replace(/ZIMSEC-format/gi, 'KCSE-format')
+        .replace(/\bZIMSEC\b\s*/gi, 'KNEC ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+    if (isZm) {
+      return text
+        .replace(/Cambridge\s*&\s*ZIMSEC\s*/gi, 'ECZ ')
+        .replace(/Ministry\/ZIMSEC-style/gi, 'ECZ-aligned')
+        .replace(/ZIMSEC-style/gi, 'ECZ-style')
+        .replace(/ZIMSEC-syllabus-aligned/gi, 'ECZ syllabus-aligned')
+        .replace(/ZIMSEC-aligned/gi, 'ECZ-aligned')
+        .replace(/ZIMSEC-format/gi, 'ECZ-format')
+        .replace(/\bZIMSEC\b\s*/gi, 'ECZ ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
     if (isBw) {
       return text
         .replace(/Cambridge\s*&\s*ZIMSEC\s*/gi, 'Cambridge / BEC ')
@@ -316,10 +424,19 @@ export class ExamStore {
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
     const combinedManifest = isBw
       ? [...BOTSWANA_EXAM_MANIFEST, ...baseManifest]
       : isZa
       ? [...SOUTH_AFRICA_EXAM_MANIFEST, ...baseManifest]
+      : isNg
+      ? [...NIGERIA_EXAM_MANIFEST, ...baseManifest]
+      : isKe
+      ? [...KENYA_EXAM_MANIFEST, ...baseManifest]
+      : isZm
+      ? [...ZAMBIA_EXAM_MANIFEST, ...baseManifest]
       : baseManifest;
 
     if (normLevel === 'primary') {
@@ -329,6 +446,7 @@ export class ExamStore {
             'Mathematics',
             'Agric, Science & Tech',
             'Shona',
+            'IsiNdebele',
             'Social Science',
             'Physical Edu & Arts'
           ]
@@ -349,6 +467,22 @@ export class ExamStore {
             'Social Sciences',
             'Physical Edu & Arts'
           ]
+        : isKe
+        ? [
+            'English',
+            'Kiswahili',
+            'Mathematics',
+            'Agric, Science & Tech',
+            'Physical Edu & Arts'
+          ]
+        : isZm
+        ? [
+            'English',
+            'Mathematics',
+            'Integrated Science',
+            'Agric, Science & Tech',
+            'Physical Edu & Arts'
+          ]
         : [
             'English',
             'Mathematics',
@@ -366,6 +500,9 @@ export class ExamStore {
       if (!isZim && this.isZimbabweSpecificPaper(item)) return false;
       if (!isBw && this.isBotswanaSpecificPaper(item)) return false;
       if (!isZa && this.isSouthAfricaSpecificPaper(item)) return false;
+      if (!isNg && this.isNigeriaSpecificPaper(item)) return false;
+      if (!isKe && this.isKenyaSpecificPaper(item)) return false;
+      if (!isZm && this.isZambiaSpecificPaper(item)) return false;
       return true;
     });
     return Array.from(new Set(papersForLevel.map((i) => i.subject))).sort();
@@ -384,10 +521,19 @@ export class ExamStore {
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
     const combinedManifest = isBw
       ? [...BOTSWANA_EXAM_MANIFEST, ...baseManifest]
       : isZa
       ? [...SOUTH_AFRICA_EXAM_MANIFEST, ...baseManifest]
+      : isNg
+      ? [...NIGERIA_EXAM_MANIFEST, ...baseManifest]
+      : isKe
+      ? [...KENYA_EXAM_MANIFEST, ...baseManifest]
+      : isZm
+      ? [...ZAMBIA_EXAM_MANIFEST, ...baseManifest]
       : baseManifest;
 
     let papersForLevel = combinedManifest.filter((item) => {
@@ -395,21 +541,24 @@ export class ExamStore {
       if (!isZim && this.isZimbabweSpecificPaper(item)) return false;
       if (!isBw && this.isBotswanaSpecificPaper(item)) return false;
       if (!isZa && this.isSouthAfricaSpecificPaper(item)) return false;
+      if (!isNg && this.isNigeriaSpecificPaper(item)) return false;
+      if (!isKe && this.isKenyaSpecificPaper(item)) return false;
+      if (!isZm && this.isZambiaSpecificPaper(item)) return false;
       return true;
     });
 
     if (normLevel === 'primary') {
       papersForLevel = papersForLevel.map((item) => ({
         ...item,
-        subject: this.standardizePrimarySubject(item.subject, item.paperName, item.file, isBw, isZa)
+        subject: this.standardizePrimarySubject(item.subject, item.paperName, item.file, isBw, isZa, isKe, isZm)
       }));
     }
 
     if (!isZim) {
       papersForLevel = papersForLevel.map((item) => ({
         ...item,
-        paperName: this.formatPaperLabelForCountry(item.paperName, false, isBw, isZa),
-        paperType: this.formatPaperLabelForCountry(item.paperType, false, isBw, isZa)
+        paperName: this.formatPaperLabelForCountry(item.paperName, false, isBw, isZa, isNg, isKe, isZm),
+        paperType: this.formatPaperLabelForCountry(item.paperType, false, isBw, isZa, isNg, isKe, isZm)
       }));
     }
 
@@ -426,23 +575,23 @@ export class ExamStore {
 
   static async loadPaperDetails(itemOrId: ExamManifestItem | string): Promise<ExamPaper | null> {
     if (typeof itemOrId === 'string') {
-      const bwDirect = BOTSWANA_EXAM_PAPERS.find(
-        (p) => p.id === itemOrId || p.sourceFile === itemOrId
-      );
-      if (bwDirect) {
-        this.papersCache.set(`${bwDirect.sourceFile || bwDirect.id}#${bwDirect.id}`, bwDirect);
-        return bwDirect;
-      }
-      const zaDirect = SOUTH_AFRICA_EXAM_PAPERS.find(
-        (p) => p.id === itemOrId || p.sourceFile === itemOrId
-      );
-      if (zaDirect) {
-        this.papersCache.set(`${zaDirect.sourceFile || zaDirect.id}#${zaDirect.id}`, zaDirect);
-        return zaDirect;
+      const localPackPaper = [
+        ...BOTSWANA_EXAM_PAPERS,
+        ...SOUTH_AFRICA_EXAM_PAPERS,
+        ...NIGERIA_EXAM_PAPERS,
+        ...KENYA_EXAM_PAPERS,
+        ...ZAMBIA_EXAM_PAPERS
+      ].find((p) => p.id === itemOrId || p.sourceFile === itemOrId);
+      if (localPackPaper) {
+        this.papersCache.set(`${localPackPaper.sourceFile || localPackPaper.id}#${localPackPaper.id}`, localPackPaper);
+        return localPackPaper;
       }
       const manifestItem = [
         ...BOTSWANA_EXAM_MANIFEST,
         ...SOUTH_AFRICA_EXAM_MANIFEST,
+        ...NIGERIA_EXAM_MANIFEST,
+        ...KENYA_EXAM_MANIFEST,
+        ...ZAMBIA_EXAM_MANIFEST,
         ...(await this.loadManifest())
       ].find((m) => m.id === itemOrId || m.file === itemOrId);
       if (!manifestItem) return null;
@@ -451,39 +600,45 @@ export class ExamStore {
 
     const item = itemOrId;
     const cacheKey = `${item.file}#${item.id || item.paperCode || ''}`;
+
+    const alignWithManifestItem = (paper: ExamPaper): ExamPaper => ({
+      ...paper,
+      subject: item.subject || paper.subject,
+      level: item.level || paper.level,
+      paperCode: item.paperCode || paper.paperCode,
+      paperName: item.paperName || paper.paperName,
+      paperType: item.paperType || paper.paperType
+    });
     
     // 1. In-memory cache hit
     if (this.papersCache.has(cacheKey)) {
-      return this.papersCache.get(cacheKey)!;
+      return alignWithManifestItem(this.papersCache.get(cacheKey)!);
     }
 
-    // 1b. Bundled Botswana BEC Exam Bank (0ms instant offline)
-    const bwPaper = BOTSWANA_EXAM_PAPERS.find(
-      (p) => p.id === item.id || p.sourceFile === item.file
-    );
-    if (bwPaper) {
-      this.papersCache.set(cacheKey, bwPaper);
-      return bwPaper;
+    // 1b. Bundled Pan-African Exam Banks (Botswana BEC, South Africa CAPS, Nigeria WAEC, Kenya KNEC, Zambia ECZ)
+    const panAfricanDirectPaper = [
+      ...BOTSWANA_EXAM_PAPERS,
+      ...SOUTH_AFRICA_EXAM_PAPERS,
+      ...NIGERIA_EXAM_PAPERS,
+      ...KENYA_EXAM_PAPERS,
+      ...ZAMBIA_EXAM_PAPERS
+    ].find((p) => p.id === item.id || p.sourceFile === item.file);
+    if (panAfricanDirectPaper) {
+      const aligned = alignWithManifestItem(panAfricanDirectPaper);
+      this.papersCache.set(cacheKey, aligned);
+      return aligned;
     }
 
-    // 1c. Bundled South Africa CAPS & NSC Exam Bank (0ms instant offline)
-    const zaPaper = SOUTH_AFRICA_EXAM_PAPERS.find(
-      (p) => p.id === item.id || p.sourceFile === item.file
-    );
-    if (zaPaper) {
-      this.papersCache.set(cacheKey, zaPaper);
-      return zaPaper;
-    }
-
-    // 2. Check localStorage offline persistent cache (v5 for official subject headlines & verified banks)
+    // 2. Check localStorage offline persistent cache (v6 for expanded Paper 2 3-paragraph model answers)
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        const localCached = window.localStorage.getItem(`zexa_exam_paper_v5_${cacheKey}`);
+        const localCached = window.localStorage.getItem(`zexa_exam_paper_v6_${cacheKey}`);
         if (localCached) {
           const parsed = JSON.parse(localCached);
           if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-            this.papersCache.set(cacheKey, parsed);
-            return parsed;
+            const aligned = alignWithManifestItem(parsed);
+            this.papersCache.set(cacheKey, aligned);
+            return aligned;
           }
         }
       }
@@ -582,7 +737,7 @@ export class ExamStore {
       this.papersCache.set(cacheKey, paper);
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.setItem(`zexa_exam_paper_v5_${cacheKey}`, JSON.stringify(paper));
+          window.localStorage.setItem(`zexa_exam_paper_v6_${cacheKey}`, JSON.stringify(paper));
         }
       } catch {
         // LocalStorage quota fallback

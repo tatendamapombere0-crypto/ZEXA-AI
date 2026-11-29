@@ -317,4 +317,46 @@ export interface StudyActivityStats {
   examQACount: number;
 }
 
+export type SbpStageKey =
+  | 'stage1'
+  | 'stage2'
+  | 'stage3'
+  | 'stage4'
+  | 'stage5'
+  | 'stage6';
+
+export interface SbpProjectStages {
+  stage1Problem: string;
+  stage1Intent: string;
+  stage1Specs: string;
+  stage2Existing: string;
+  stage2Indigenous: string;
+  stage2FieldData: string;
+  stage3Idea1: string;
+  stage3Idea2: string;
+  stage3Idea3: string;
+  stage4SelectedReason: string;
+  stage4MaterialsBudget: string;
+  stage4BuildAndTest: string;
+  stage5DeliverableFormat: string;
+  stage5DemoSummary: string;
+  stage6Achievement: string;
+  stage6Challenges: string;
+  stage6Recommendations: string;
+}
+
+export interface SbpProjectDraft {
+  id: string;
+  country: string;
+  level: ContentLevel;
+  subject: string;
+  title: string;
+  templateId?: string;
+  activeStage: SbpStageKey;
+  stages: SbpProjectStages;
+  rubricChecks: Record<string, boolean>;
+  createdAt: number;
+  updatedAt: number;
+}
+
 

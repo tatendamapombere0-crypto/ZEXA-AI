@@ -1409,8 +1409,361 @@ Used around evening fires (*padare*) to sharpen children's observation, logic, a
 - **Jerusarema Mbende Festival (Murehwa)**, **Shoko Festival** (Harare urban youth culture/hip-hop/comedy), **Jacaranda Music Festival**, and **Culture Month (May)**. `,
     suggestions: [
       'Give me ChiShona greetings, kinship terms (Ukama), and Tsumo proverbs',
-      'Explain Unhu / Ubuntu and totems (Mitupo)',
+      'Explain Unhu / Ubuntu philosophy and totems (Mitupo)',
       'What are the traditional dances and musical instruments of Zimbabwe?'
+    ]
+  },
+  {
+    id: 'zw_zimsec_grading_exams_specimen_hbc',
+    subject: 'Heritage Studies',
+    topic: 'ZIMSEC Heritage-Based Curriculum (2024–2030) Grading Scales, Subject Rules, SBP 20%/80% Weighting, Specimen Papers & Command Words',
+    levels: ['Primary', 'O-Level', 'A-Level', 'Tertiary'],
+    keywords: [
+      'zimsec grading', 'zimsec grading scale', 'grade 7 units', 'o level grading', 'a level points',
+      '15 points', 'principal pass', 'zimsec pass mark', 'sbp weighting', '20 percent sbp',
+      '80 percent exam', 'circular 9 of 2024', 'circular number 9', 'compulsory subjects o level',
+      '5 compulsory subjects', '8 subjects o level', 'a level pathways', '5 pathways',
+      'specimen papers', 'zimsec specimen', 'june november exams', 'command words', 'evaluate to what extent',
+      'sbp examples', 'school based project example', 'outsourcing sbp', 'ban on outsourcing',
+      'hbc subjects', 'pass requirements zimsec', '5 o levels'
+    ],
+    content: `### ZIMSEC Heritage-Based Curriculum (2024–2030): Subjects, Grading, SBP Weighting & Exam Guide
+
+Under the **Ministry of Primary and Secondary Education (MoPSE)** **2024–2030 Heritage-Based Curriculum (HBC)** framework and **ZIMSEC** assessment regulations, every Zimbabwean learner is assessed using a unified continuous and national exam structure:
+
+1. Official Learning Areas & Subject Ceilings (HBC 2024–2030):
+- **Junior Primary (Grades 3–7 — 6 ZIMSEC Examined Learning Areas):** **English Language**, **Mathematics**, **Indigenous Language** (ChiShona, IsiNdebele, Tonga, Kalanga, Venda, Xichangana, Nambya, Sotho), **Social Science** (incorporating Heritage & FAREME), **Science and Technology** (integrating Agriculture, ICT, and Environmental Science), and **Physical Education and Arts**.
+- **Ordinary Level (Forms 1–4 — Maximum 8 Subjects):** Every O-Level candidate takes **5 Compulsory Core Subjects** plus at least **3 Electives**:
+  * **5 Compulsory Core Subjects:** **(1) Mathematics**, **(2) English Language**, **(3) Indigenous Language and Literature**, **(4) Combined Science (4003)** (or pure sciences), and **(5) Heritage Studies (4006)**.
+  * **Elective Clusters:** *Sciences* (Biology 4025, Chemistry 4024, Physics 4023, Computer Science 4021), *Humanities* (History 2167, Geography 4022, Family & Religious Studies 4047, Literature in English), *Commercials* (Commerce 4049, Principles of Accounting 4051, Business Enterprise, Economics), *TVET* (Agriculture 4001, Building, Metalwork, Woodwork, Food Technology, Textile Technology & Design 4058), and *Visual & Performing Arts / PE*.
+- **Advanced Level (Forms 5–6 — 3 to Maximum 4 Subjects Across 5 Career Pathways):**
+  * **STEM Pathway:** Mathematics, Physics, Chemistry, Biology, Computer Science, Agriculture, Geography, Technical Graphics.
+  * **Humanities Pathway:** Heritage Studies (6087), History (9155), Literature in English (6039), Indigenous Literature, Sociology, Divinity (9154), Foreign Languages.
+  * **Commercials Pathway:** Accounting (6001), Business Studies (6025), Economics (6073), Mathematics/Statistics (6046), Computer Science.
+  * **TVET Pathway** & **Visual & Performing Arts Pathway** (Film, Music, Theatre Arts, Fine Art, PE).
+
+2. Official ZIMSEC Grading Scales & Pass Criteria:
+- **Grade 7 (Units 1–9 Scale):** Lower numbers mean higher marks (**Unit 1** = highest distinction ~80–100%; **Unit 6** = standard pass ~50–54%; **Unit 9** = ungraded/fail <40%). On the official Provisional Results Slip, all **6 subjects** are totalled into an aggregate from **6 Units** (perfect straight Unit 1s) to **54 Units**, while traditional Form 1 scholarship/top-4 screening evaluates a candidate's **best 4 subjects** (**4 to 24 units**).
+- **O-Level (Grades A–U):** **A, B, C** are recognised **Credit Passes** (**Grade C** = minimum standard credit pass). **D** and **E** are below standard pass threshold; **U** = Ungraded. A full O-Level certificate for employment/A-Level/college requires **5 or more O-Levels at Grade C or better, including English Language and Mathematics**.
+- **A-Level (15-Point Scale):** **A = 5 pts** (Distinction), **B = 4 pts** (Merit), **C = 3 pts** (Credit), **D = 2 pts** (Pass), **E = 1 pt** (Marginal Principal Pass), **O = 0 pts** (Subsidiary/O-Level equivalent), **F/U = 0 pts** (Fail). Points are summed from the **best 3 Principal subjects** (max **15 points**); university degree entry requires at least **2 Principal Passes (A–E)**.
+
+3. School-Based Projects (SBP) Rules, Weighting & Worked Examples (Secretary's Circular No. 9 of 2024):
+- **20% / 80% Composite Weighting (2025–2026+):** Replacing CALA, **School-Based Projects (SBPs)** contribute **20%** of the final ZIMSEC mark (10% per project cycle across exam years) while terminal ZIMSEC written exams contribute **80%**.
+- **Strict Integrity Rules:** Each student completes **1 practical SBP per learning area per year** across **6 stages**: *(1) Problem Identification -> (2) Investigation of Related Ideas -> (3) Generation of Ideas -> (4) Development/Refinement -> (5) Presentation of Results -> (6) Evaluation & Recommendations*. Hiring paid third-party vendors/adults to write SBPs is strictly forbidden and leads to **disqualification**.
+- **Worked SBP Examples:** *Primary:* Graphing wild fruit/tuckshop prices (Maths), drip-bottle *Pfumvudza* garden & *mufushwa* (Science & Tech), elders' *tsumo/izaga* booklet (Indigenous Language), recycled-plastic soccer balls (PE & Arts), or clay *dura/mugoti* models (Social Science). *O-Level:* Conservation display for an NMMZ monument or microbial soil bio-energy cell. *A-Level:* Wild-fruit value addition (*mazhanje/hacha* jam) or digital crop-yield inventory.
+
+4. ZIMSEC Exam Preparation, Specimen Papers & Command Words:
+- **Sittings & Specimen Papers:** ZIMSEC holds **June** (supplementary/private & retake) and **November** (main national sitting) exams. Official **HBC Specimen Papers** are published at \`zimsec.co.zw\`.
+- **Mastering Command Words in ZIMSEC Papers:**
+  * *State / List / Name / Identify:* Brief, direct factual answers (1 line per mark; no essay padding).
+  * *Outline / Describe:* Clear sequence of facts or steps.
+  * *Explain / Account for:* State the point **plus** the causal reason ("why" or "how" — *point + elaboration*).
+  * *Evaluate / Discuss / To what extent:* Balanced essay with introduction, **both sides** (strengths/positive vs limitations/negative impacts), grounded Zimbabwean examples, and a reasoned concluding judgment.`,
+    suggestions: [
+      'Explain O-Level Heritage Studies (4006) exam structure and core topics',
+      'Explain A-Level Heritage Studies (6087) essay topics and structure',
+      'What are the 6 stages of a School-Based Project (SBP)?'
+    ]
+  },
+  {
+    id: 'zw_heritage_studies_4006_olevel_mastery',
+    subject: 'Heritage Studies',
+    topic: 'ZIMSEC O-Level Heritage Studies (Syllabus 4006): Complete Revision Notes, Paper 1 & Paper 2 Essay Guide',
+    levels: ['O-Level', 'A-Level'],
+    keywords: [
+      'heritage studies 4006', '4006', 'o level heritage studies', 'olevel heritage', 'syllabus 4006',
+      'agents of socialisation', 'agents of socialization', 'rural urban socialisation', 'nhimbe', 'ilima',
+      'mukwerera', 'bira', 'kurova guva', 'umbuyiso', 'zunde ramambo', 'pre-colonial tools',
+      'indigenous ceremonies', 'nmmz conservation', 'threats to heritage sites', 'heritage enterprise',
+      '4006/1', '4006/2', 'heritage paper 2', 'essay questions heritage studies'
+    ],
+    content: `### ZIMSEC O-Level Heritage Studies (Syllabus 4006) — Complete Exam Mastery
+
+Made **compulsory for every O-Level learner** under the 2024–2030 HBC, **Heritage Studies (4006)** builds national consciousness, *Unhu/Ubuntu*, historical grounding, constitutional literacy, and enterprise skills.
+
+1. Examination Structure (4006/1 & 4006/2):
+- **Paper 1 (4006/1 — Multiple Choice):** **40 compulsory MCQs** (**40 marks**) testing rapid factual mastery across all syllabus themes.
+- **Paper 2 (4006/2 — Structured & Essays):** **Section A** contains **compulsory structured questions** (worth **60 marks**, divided into sub-parts *a, b, c*); **Section B** offers **5 essay questions** of which candidates answer **2** (**20 marks each**).
+
+2. Core Examined Topics & High-Scoring Points:
+- **Identity, Family & Socialisation:**
+  * **Agents of Socialisation:** **Family** (primary agent: language, *Unhu*, kinship duties), **School** (academic skills, National School Pledge, rules), **Peer Groups** (shared trends, slang, conformity or cyberbullying/substance abuse risks), **Religious Institutions** (moral ethics), **Mass Media & Social Media** (WhatsApp/TikTok exposure — positive knowledge vs foreign cultural erosion), and **Community / Traditional Leadership** (Chiefs, Village Heads).
+  * **Rural vs High-Density vs Low-Density Socialisation:** Rural settings emphasize extended family, *nhimbe*, herding, and communal discipline; high-density suburbs foster dense multi-ethnic peer exposure and informal trade resilience; low-density areas lean toward nuclear households and digital media.
+- **Indigenous Ceremonies, Gatherings & Traditional Tools:**
+  * ***Nhimbe / Ilima*:** Communal cooperative labour party sharing *maheu*/traditional beer while weeding, harvesting, or threshing — builds solidarity and food security.
+  * ***Zunde raMambo / Isiphala seNkosi*:** Chief's communal granary cultivated by villagers to feed orphans, widows, elders, and famine victims.
+  * ***Mukwerera / Ukucela izulu*:** Sacred annual rain-asking ceremony held under sacred *muchakata* trees led by elders and spirit mediums.
+  * ***Kurova Guva / Umbuyiso* & *Bira*:** Homecoming ceremony (~1 year after burial) bringing the deceased elder's spirit back to protect the living family; *Bira* all-night mbira ritual for ancestral consultation.
+  * **Indigenous Pre-Colonial Tools:** Iron hoe (*badza*), axe (*demo*), grinding stones (*guyo nehuyo*), wooden mortar/pestle (*duri nemutswi*), winnowing basket (*rusero*), clay pots (*hari/pfuko*), and hunting spear (*pfumo*) — proving pre-colonial metallurgical mastery.
+- **Colonisation, Chimurenga Wars & Liberation Heritage:**
+  * From **Rudd Concession (1888)**, **BSAC Royal Charter (1889)**, **Pioneer Column (1890)**, and **1893 Anglo-Ndebele War** -> cattle/land looting, forced labour (*chibharo*), and hut taxes sparking the **First Chimurenga (1896–97)** (*Mbuya Nehanda, Sekuru Kaguvi, Mkwati, Queen Lozikeyi*) -> oppressive colonial statutes (**Land Apportionment Act 1930, Land Tenure Act 1969**) -> **Second Chimurenga (1966–79)** (**ZANLA & ZIPRA**) -> **Lancaster House Agreement (1979)** & **18 April 1980 Independence**.
+- **NMMZ Conservation, Threats & Cultural Enterprise:**
+  * Managed by **National Museums and Monuments of Zimbabwe (NMMZ)** (Great Zimbabwe, Khami, Matobo, Ziwa, Domboshava, Chinhoyi Caves, Heroes' Acre).
+  * *Threats:* Weathering/climate change, veld fires, vandalism/graffiti, illegal trafficking of artefacts, and funding shortages. *Enterprise:* Stone carving (*Guruve/Tengenenge* serpentine sculpture), *baskets (Binga)*, beadwork, herbal value addition, and eco-cultural tourism creating youth jobs.
+- **Constitution (2013) & Marriages Act [Chapter 5:17]:**
+  * Supremacy of the **2013 Constitution**, **Bill of Rights (Chapter 4)**, citizenship duties, gender equality, and **Marriages Act [Chapter 5:17]** (strict **18-year minimum marriage age**, ban on child pledging, unifying Civil, Registered Customary, and Unregistered Customary Law Unions).`,
+    suggestions: [
+      'Explain Zimbabwe Marriages Act Chapter 5:17 rules and lobola',
+      'Explain A-Level Heritage Studies (6087) essay structure and topics',
+      'Tell me about Great Zimbabwe and NMMZ heritage conservation'
+    ]
+  },
+  {
+    id: 'zw_heritage_studies_6087_alevel_mastery',
+    subject: 'Heritage Studies',
+    topic: 'ZIMSEC A-Level Heritage Studies (Syllabus 6087): Complete Analytical Guide, IKS, Constitutionalism, Land & Paper 2 Essays',
+    levels: ['A-Level', 'Tertiary'],
+    keywords: [
+      'heritage studies 6087', '6087', 'a level heritage studies', 'alevel heritage', 'syllabus 6087',
+      'biopiracy', 'intangible cultural heritage', 'mbende jerusarema', 'unesco world heritage zimbabwe',
+      'constitutionalism', 'separation of powers', 'judicial independence', 'economic heritage',
+      'land dispossession', 'land reform zimbabwe', 'liberation heritage', '6087/1', '6087/2',
+      'unhu ethics', 'african humanism', 'cultural diplomacy'
+    ],
+    content: `### ZIMSEC A-Level Heritage Studies (Syllabus 6087) — Advanced Analytical Mastery
+
+Built for Forms 5–6 under the Humanities pathway, **A-Level Heritage Studies (6087)** moves beyond descriptive recall into critical philosophical, legal, ecological, and political evaluation.
+
+1. Examination Format (6087/1 & 6087/2):
+- **Paper 1 (6087/1):** Structured, short-answer, and source-based analysis questions testing deep syllabus comprehension and contextual evidence.
+- **Paper 2 (6087/2 — 3 Hours Essay Paper):** Candidates answer **4 analytical essays** (**25 marks each = 100 marks** total). Examiners reward sustained thesis-driven arguments, balanced historiographical/policy evaluation (*"To what extent...", "Critically evaluate..."*), legal citations, and Zimbabwean case evidence.
+
+2. Seven Core A-Level Thematic Modules:
+- **Module 1 — Heritage, Culture & Indigenous Knowledge Systems (IKS):**
+  * Practical epistemology of IKS in **agriculture** (drought-resistant small grains *rukweza/mhunga*, seed ash storage, intercropping), **meteorology** (bio-indicators, fruiting phenology), **ethno-medicine** (*Zumbani, Gavakava, Mubvamaropa*), and **ecology** (totemic protection & sacred *rambotemwa* groves).
+  * **Biopiracy Protection:** Legal & ethical safeguards against foreign corporations patenting indigenous Zimbabwean botanical/genetic resources without community prior informed consent or benefit-sharing (Nagoya Protocol & ZIPO alignment).
+- **Module 2 — Tangible & Intangible Heritage Conservation:**
+  * Deep management audit of all **5 UNESCO World Heritage Sites** in Zimbabwe (**Great Zimbabwe, Khami Ruins, Matobo Hills, Mana Pools, Mosi-oa-Tunya / Victoria Falls**) plus **UNESCO Intangible Cultural Heritage** masterpieces (**Mbende-Jerusarema Dance** of Murehwa/Uzumba and the **Art of Crafting & Playing Mbira/Sansi**).
+  * Balancing tourism revenue with carrying-capacity conservation, community co-ownership (CAMPFIRE model), and NMMZ Act compliance.
+- **Module 3 — *Unhu / Ubuntu / Vumunhu* Philosophy & Leadership Ethics:**
+  * Critical comparison of communal African humanism (*"Munhu munhu nevanhu"*) against Western hyper-individualism: anti-corruption accountability (*nduramo*), restorative *Dare / Inkundla* justice over purely punitive litigation, and servant leadership.
+- **Module 4 — Constitutionalism, Rule of Law & Separation of Powers:**
+  * Evaluating **Checks and Balances** across the **Executive, Legislature (National Assembly & Senate), and Judiciary (Constitutional Court, Supreme Court, High Court)** under the **2013 Constitution**; judicial independence; Chapter 12 Independent Commissions (**ZEC, ZHRC, ZACC, NPRC, ZMC, ZGC**); and balancing individual Bill of Rights freedoms with cultural duties.
+- **Module 5 — Economic Heritage: Land, Mineral Sovereignty & Empowerment:**
+  * Land as spiritual anchor (*Ivhu/Umhlabathi* housing ancestral umbilical roots *rukuvhute*), colonial legislative theft (**Lippert/Rudd Concessions**, **1930 Land Apportionment Act**, **1951 Native Land Husbandry Act**, **1969 Land Tenure Act** creating overcrowded Tribal Trust Lands), vs **Lancaster House 10-year willing-buyer restriction**, **2000 Fast-Track Land Reform (A1 smallholder & A2 commercial)**, beneficiation of **lithium/platinum/steel (Manhize)**, and creative-sector enterprise.
+- **Module 6 — Liberation Heritage, Shrines & Nation-Building:**
+  * How liberation war songs (*chimurenga* choirs — *Thomas Mapfumo, Dickson Chingaira / Cde Chinx*), literature (*Solomon Mutswairo, Charles Mungoshi, Tsitsi Dangarembga*), and sacred shrines (**National/Provincial Heroes' Acres, Chimoio, Nyadzonia, Freedom Camp**) construct shared civic patriotism.
+- **Module 7 — Globalisation, Regional Integration & Cultural Diplomacy:**
+  * Evaluating Zimbabwe's engagement with **SADC, AU, UN, AfCFTA**, diaspora remittances, and countering cultural imperialism/digital dependency while projecting Zimbabwean heritage globally.`,
+    suggestions: [
+      'Compare colonial land laws (1930 & 1969) with post-2000 Land Reform',
+      'What are the ZIMSEC A-Level 15-point grading rules?',
+      'Tell me about Zimbabwe’s National Heroes and Liberation Shrines'
+    ]
+  },
+  {
+    id: 'zw_national_strategic_studies_nass_tertiary',
+    subject: 'Social Sciences',
+    topic: 'National and Strategic Studies (NASS) & Education 5.0: Complete Polytechnic, Teachers’ College & University Guide',
+    levels: ['A-Level', 'Tertiary'],
+    keywords: [
+      'nass', 'national and strategic studies', 'nass notes', 'nass syllabus', 'polytechnic nass',
+      'teachers college nass', 'three cs', 'conflict cooperation competition', 'sadc electoral guidelines',
+      'education 5.0', 'five pillars of education 5.0', 'innovation and industrialisation', 'innovation hubs',
+      'nyika inovakwa nevene vayo', 'neo-colonialism', 'civic responsibilities nass', 'hexco nass'
+    ],
+    content: `### National and Strategic Studies (NASS) & Education 5.0 — Tertiary Guide
+
+Administered across Zimbabwe's **Polytechnics (HEXCO), Teachers' Colleges, Industrial Training Centres, and Universities** under the **Ministry of Higher and Tertiary Education, Innovation, Science and Technology Development (MHTEISTD)**, **NASS** and **Education 5.0** anchor national development toward **Vision 2030**.
+
+1. Education 5.0 vs Legacy Education 3.0:
+- **Old Education 3.0:** Teaching + Research + Community Service (often produced job-seekers without domestic factories).
+- **Zimbabwe's Heritage-Based Education 5.0 (5 Missions):** Adds **(4) Innovation** and **(5) Industrialisation**! Guided by the philosophy **"Nyika inovakwa nevene vayo / Ilizwe lakhiwa ngabanikazi balo"**, universities (**UZ, NUST, MSU, HIT, CUT, BUSE, GZU, LSU, MUAST**) operate **Innovation Hubs and Industrial Parks** producing medicines, oxygen/medical gases, lithium chemicals, solar systems, software, and processed indigenous foods (*mabuyu/baobab, mazhanje, sorghum*).
+
+2. All 7 Compulsory NASS Syllabus Modules:
+- **Module 1 — Cultural Heritage & *Unhu/Ubuntu* Identity:** Tangible vs intangible heritage; conserving monuments and IKS; moral integrity against corruption and cultural alienation.
+- **Module 2 — Pre-Colonial to Post-Colonial Zimbabwean History:** State formation and governance in **Great Zimbabwe, Mutapa, Rozvi, and Ndebele** states; **First & Second Chimurenga**; post-1980 reconciliation, social-sector expansion, and land reform.
+- **Module 3 — Colonialism, Imperialism & Neo-Colonialism:** Extractive mechanisms (*chibharo*, hut tax, land alienation, racial wage structure); contemporary **neo-colonialism** (unequal trade, conditional aid, economic sanctions like ZDERA) and strategies for economic self-reliance.
+- **Module 4 — Legal, Constitutional & Parliamentary Affairs:** Supremacy of the **2013 Constitution**; Separation of Powers (**Executive, Parliament, Judiciary**); civil vs criminal law hierarchy; electoral democracy and **SADC Principles and Guidelines Governing Democratic Elections** (periodic free elections, ZEC impartiality, observer access).
+- **Module 5 — Peace, Conflict Management & National Security:** Causes of interpersonal, ethnic, resource, and regional conflicts; indigenous (*Dare*) and modern mediation/reconciliation; mandate of **ZDF, ZRP, and ZPCS** in safeguarding sovereignty and disaster relief.
+- **Module 6 — Civic Responsibilities & Nation-Building:** Voter participation, tax compliance, community service, work ethic (*Unhu* in professions), and youth participation in **NDS1 / NDS2** programmes.
+- **Module 7 — Regional & International Relations:** Sovereignty and foreign policy (*"Friend to all and enemy to none"*); the **"Three Cs" of International Relations** — **Conflict, Co-operation, and Competition**; multi-polar vs bi-polar world order; and Zimbabwe's role in **SADC, AU, UN**, and **NAM**.
+
+3. NASS Assessment Structure:
+- **Continuous Assessment (30%–40%):** Assignments, research presentations, and community-based practical projects.
+- **Final Written Examination (60%–70%):** Analytical essays and structured questions on NASS modules.`,
+    suggestions: [
+      'List all major Zimbabwean universities and Polytechnics under Education 5.0',
+      'What are the key developments in NDS1, NDS2, and Vision 2030?',
+      'Explain the three arms of government under the 2013 Constitution'
+    ]
+  },
+  {
+    id: 'zw_grade7_hbc_social_science_science_tech_guide',
+    subject: 'Social Science',
+    topic: 'ZIMSEC Grade 7 Heritage-Based Curriculum (HBC): Complete Social Science (7050) & Science and Technology Revision Notes',
+    levels: ['Primary'],
+    keywords: [
+      'grade 7 social science', 'grade 7 heritage', 'social science 7050', '7050',
+      'grade 7 science and technology', 'science and technology hbc', 'grade 7 hbc',
+      'indigenous food preservation', 'mufushwa', 'chimodho', 'ventures heritage',
+      'grade 7 notes zimbabwe', 'grade 7 past papers'
+    ],
+    content: `### ZIMSEC Grade 7 HBC Complete Revision Guide: Social Science & Science and Technology
+
+Designed directly for Zimbabwe **Grades 3–7 Heritage-Based Curriculum** learners preparing for ZIMSEC **Paper 1 (40 MCQs)** and **Paper 2 (Structured/Essay)**:
+
+1. Grade 7 Social Science (Heritage, Civics & Religion — 7050):
+- **Family, Unhu & Community Roles:** Nuclear vs extended vs single-parent vs child-headed families; lineage (*dzinza*), totems (*mitupo*), respecting elders, and supporting orphans/vulnerable children (*Zunde raMambo*).
+- **10 Provinces & Capitals:** Harare (Harare), Bulawayo (Bulawayo), Manicaland (Mutare), Mashonaland Central (Bindura), Mashonaland East (Marondera), Mashonaland West (Chinhoyi), Masvingo (Masvingo), Matabeleland North (Lupane), Matabeleland South (Gwanda), Midlands (Gweru).
+- **Zimbabwe's 5 Natural Farming Regions:** Region I (Eastern Highlands — tea, coffee, forestry, dairy); Region II (Highveld — intensive maize, tobacco, soya); Region III (Midlands/semi-intensive — maize, cotton, cattle); Region IV (drought-prone — sorghum, millet, beef cattle); Region V (Lowveld — sugarcane with irrigation at Chiredzi/Triangle, wildlife, extensive ranching).
+- **National Identity & Governance:** Meaning of the 5 colours + Hungwe Bird on the **Flag**, **Coat of Arms**, **National Anthem**, **School Pledge**, **Three Arms of Government**, **Children's Rights** (education, name, shelter, protection from child labour & early marriage under age **18**), and **Road Safety** (Highway Code, pedestrian crossing, reflector gear).
+- **Religions & Moral Values:** **African Traditional Religion (ATR)** (*Mwari / Musikavanhu / uNkulunkulu*, *Vadzimu*, sacred *Njelele* shrine), **Christianity**, **Islam**, and **Judaism** — promoting tolerance, honesty, and care for nature.
+
+2. Grade 7 Science and Technology (Integrating Agriculture & ICT):
+- **Human Body & Health:** Balanced diet (7 food nutrients + indigenous wholesome foods like *rapoko/zviyo sadza*, *nyimo/roundnuts*, *madora*, *derere*), teeth care, digestive & respiratory systems, waterborne diseases (cholera, bilharzia, typhoid — boiling/Aqua tablets & Blair VIP toilets), and HIV/drug-abuse prevention.
+- **Indigenous Food Preservation & Technology:** Sun-drying leafy vegetables (**mufushwa / umfushwa**), salting and drying meat (**chimukuyu / biltong**), roasting/salting termites (*ishwa*), souring milk (**hodzeko / amasi**), and underground grain pit / raised mud granary (**dura / isiphala**) protected with *mutsvairo/ash* against weevils.
+- **Soil, Crops & Livestock:** Sand, Clay, and **Loam** (best for farming) soils; **4 Soil Horizons** (Topsoil, Subsoil, Weathered Rock, Bedrock); preventing gullying via **contour ridges, mulching, terracing, and Pfumvudza/Intwasa**; caring for goats, cattle (*dipping against ticks/Heartwater*), and chickens.
+- **Energy, Weather & Digital ICT Literacy:** **Renewable energy** (Kariba/Tokwe-Mukosi hydro, **solar panels** for rural schools/clinics, biogas) vs non-renewable (Hwange coal); **weather tools** (Rain gauge, Wind vane, Cup anemometer, Thermometer); basic hardware/software, coding logic, and **Cyber Safety** (protecting passwords, reporting online strangers).`,
+    suggestions: [
+      'What are the ZIMSEC Grade 7 grading units (1 to 9)?',
+      'What are the 6 stages of a Grade 7 School-Based Project (SBP)?',
+      'List all 5 Natural Farming Regions of Zimbabwe'
+    ]
+  },
+  {
+    id: 'zw_liberation_shrines_heroes_heroines_complete',
+    subject: 'Heritage Studies',
+    topic: 'National Heroes, Heroines & Liberation War Heritage Shrines of Zimbabwe (First & Second Chimurenga)',
+    levels: ['Primary', 'O-Level', 'A-Level', 'Tertiary'],
+    keywords: [
+      'heroes of zimbabwe', 'national heroes', 'heroines of zimbabwe', 'mbuya nehanda', 'sekuru kaguvi',
+      'chaminuka', 'queen lozikeyi', 'chief chingaira', 'rekayi tangwena', 'herbert chitepo',
+      'josiah tongogara', 'joshua nkomo', 'jason moyo', 'nikita mangena', 'lookout masuku',
+      'leopold takawira', 'simon muzenda', 'sally mugabe', 'mama mafuyana', 'victoria chitepo',
+      'chimoio', 'nyadzonia', 'freedom camp', 'chinhoyi seven', 'kamungoma', 'liberation shrines'
+    ],
+    content: `### National Heroes, Heroines & Liberation War Shrines of Zimbabwe
+
+Studied extensively in Grade 7 Social Science, O-Level History (2167) / Heritage Studies (4006), and A-Level History (9155) / Heritage Studies (6087):
+
+1. First Chimurenga / Umvukela Spirit Leaders & Commanders (1896–1897):
+- **Mbuya Nehanda (Charwe Nyakasikana):** Foremost spiritual mobiliser in Mazowe/Mashonaland; famously declared *"Mapfupa angu achamuka"* ("My bones shall rise again") before her execution in **April 1898**. Her statue stands prominently in central Harare.
+- **Sekuru Kaguvi (Gumboreshumba):** Central spiritual organiser uniting Shona chiefdoms in Mashonaland against BSAC tax, forced labour (*chibharo*), and cattle seizure; executed alongside Nehanda in 1898.
+- **Queen Lozikeyi Dlodlo:** Senior Queen of King Lobengula who coordinated **Umvukela** supply lines and ammunition raids in Matabeleland (1896), refusing colonial subjugation.
+- **Mukwati, Chief Chingaira Makoni, Mapondera, and Chaminuka (Pasipamire):** Regional military and spiritual resistance pillars stretching from Matopo (*Njelele*) through Rusape to Mazowe.
+
+2. Key Second Chimurenga / Liberation Heroes & Heroines (1966–1980):
+- **Dr. Joshua Mqabuko Nyongolo Nkomo (*Father Zimbabwe / Umdala Wethu*):** Pioneer nationalist leader of **ZAPU & ZIPRA**, co-chair of the Patriotic Front at Lancaster House, architect of the **1987 Unity Accord**, and Vice President of Zimbabwe.
+- **Herbert Chitepo:** First black Zimbabwean advocate (lawyer) and charismatic **ZANU National Chairman** who transformed ZANLA's armed strategy inside Tanzania/Zambia before his assassination in Lusaka (18 March 1975).
+- **Gen. Josiah Magama Tongogara:** Iconic Commander of **ZANLA** who directed guerrilla expansion inside Rhodesia (**Operation Hurricane 1972–79**) and negotiated military ceasefire terms at Lancaster House before his tragic death in Mozambique (December 1979).
+- **Jason Ziyaphapha (JZ) Moyo, Alfred Nikita Mangena & Lt. Gen. Lookout Masuku:** Key ZIPRA military strategists and commanders building disciplined regular and guerrilla forces in Zambia.
+- **Leopold Takawira (*"The Lion of Chirumanzu"*), Cde Simon Vengayi Muzenda (*Soul of the Nation*), Chief Rekayi Tangwena** (resisted forced eviction in Nyanga & guided nationalists safely across Mozambican mountains), and **The Chinhoyi Seven** (**28 April 1966**, first pitched ZANLA battle of Second Chimurenga).
+- **National Heroines:** **Amai Sally Hayfron Mugabe** (*Mother of the Nation*, child welfare & women's empowerment), **Mama Johanna Mafuyana Nkomo**, **Cde Victoria Chitepo**, **Cde Julia Tukai Zvobgo**, and thousands of women *Chimbwido* scouts, ZANLA/ZIPRA female combatants, and nurses.
+
+3. Major Liberation War Shrines & Heritage Sites:
+- **National Heroes' Acre (Harare) & Provincial Heroes' Acres:** Sacred burial shrines honouring Zimbabwe's departed liberators; features the **Tomb of the Unknown Soldier** and **40m Eternal Flame**.
+- **External Mass-Burial Shrines:** **Chimoio Shrine** (Manica, Mozambique — Nov 1977 attack), **Nyadzonia Shrine** (Mozambique — Aug 1976 refugee camp massacre), **Freedom Camp & Mkushi Girls' Camp** (Zambia — Oct 1978), and **Tembwe**.
+- **Domestic Battle & Heritage Sites:** **Chinhoyi Battle Memorial** (1966), **Kamungoma Shrine** (Gutu, 1978), **Altena Farm** (Centenary, Dec 1972), and **Pupu Battlefield** (Shangani, 1893 Allan Wilson Patrol defeat).`,
+    suggestions: [
+      'Give me the complete history of the Second Chimurenga (1966–1979)',
+      'Explain the 1979 Lancaster House Agreement and 1980 Independence',
+      'What are all the national symbols and public holidays of Zimbabwe?'
+    ]
+  },
+  {
+    id: 'zw_primary_hbc_infant_junior_complete',
+    subject: 'Social Science',
+    topic: 'Zimbabwe Primary Heritage-Based Curriculum (2024–2030): Infant Module (ECD–Gr 2), Junior Module (Gr 3–7), 6 Core Learning Areas & Grade 7 Exams',
+    levels: ['Primary'],
+    keywords: [
+      'primary hbc', 'primary curriculum', 'infant school', 'infant module', 'ecd a', 'ecd b',
+      'grade 1', 'grade 2', 'junior module', 'grades 3 to 7', 'grade 3 to 7', '6 learning areas',
+      'six learning areas', '7010', '7020', '7040', '7060', '7130', '7150',
+      'physical education and arts', 'science and technology 7150', 'isindebele primary', 'primary subjects zimbabwe'
+    ],
+    content: `### Zimbabwe Primary Heritage-Based Curriculum (2024–2030): Complete Infant & Junior Guide
+
+Under the **Ministry of Primary and Secondary Education (MoPSE)** **Heritage-Based Curriculum (HBC 2024–2030)**, Zimbabwean primary education was streamlined to eliminate overload into **6 Core Learning Areas** across **two developmental modules** — anchored in *Unhu/Ubuntu*, local heritage, STEAM literacy, and hands-on skills:
+
+---
+
+1. Infant School Module (ECD A, ECD B, Grade 1 & Grade 2 — Ages 3–8):
+- **Core Philosophy:** Play-based, experiential, and culturally grounded learning designed around the child's home, school, and immediate community environment.
+- **Language Policy (Critical HBC Rule):** The learner's **Indigenous Language** (ChiShona, IsiNdebele, Tonga, Kalanga, Venda, Xichangana, Nambya, Sotho, etc.) serves both as a learning area **and as the primary medium of instruction** across Infant classes, building strong conceptual literacy before English transitions in upper grades.
+- **Infant 6 Core Learning Areas:**
+  1. **Indigenous Language:** Oral storytelling, rhymes, phonics, early listening/speaking, greetings, and respect for elders.
+  2. **English Language:** Foundational phonics, picture-word matching, simple greetings, and guided reading.
+  3. **Mathematics:** Sorting, matching, counting, addition/subtraction basics, local shapes, patterns, and telling time/money using concrete counters (*mabhururu*, bottle tops, stones).
+  4. **Science and Technology:** Body hygiene, safe water, plants/animals around the home, weather observations, simple everyday tools, and basic digital awareness.
+  5. **Social Science:** Identity (self, family, totems/*mitupo/izibongo*), National Anthem & Flag, classroom rules, *Unhu/Ubuntu* sharing, and community helpers.
+  6. **Physical Education and Arts:** Gross/fine motor balance, mass displays, traditional children's games (*nhodo, pada*), songs, colouring, and clay modelling.
+- **Infant Assessment:** **No national ZIMSEC written exam** at ECD A–Grade 2. Teachers use continuous observation checklists, oral questioning, practical portfolios, and phonics/numeracy milestone tracking.
+
+---
+
+2. Junior School Module (Grades 3 to 7 — Ages 9–13):
+Streamlined from the old 11+ subject timetable (and replacing the old General Paper & Agriculture split) into **6 ZIMSEC-Examined Core Learning Areas**:
+
+1. **English Language (ZIMSEC Code: 7010):**
+   - *Paper 1:* 40–50 MCQs testing comprehension, vocabulary in context, concord, prepositions, tenses, question tags, and punctuation.
+   - *Paper 2:* **Section A (Guided Composition)** — friendly/formal letters, incident reports, speeches, or picture narratives; **Section B (Comprehension & Summary)**.
+2. **Mathematics (ZIMSEC Code: 7020 / 002):**
+   - *Paper 1 (MCQs)* & *Paper 2 (Structured step-by-step working)*: Whole numbers, fractions, decimals, percentages, ratios, **financial literacy** (profit, loss, simple interest, household budgets), perimeter, area, volume, angles, time/speed, and tally/bar graphs.
+3. **Indigenous Language (ChiShona 7040 / IsiNdebele 7060 / Minority Languages):**
+   - *Paper 1 (MCQs)* & *Paper 2 (Rondedzero/Indaba Composition + Nzwisiso/Ukuzwisisa & Summary)*: *Tsumo/Izaga* (proverbs), *Madimikira/Izitsho* (idioms), *Ukama/Ubuhlobo* (kinship), *Mitupo/Izithakazelo* (totems), *Zviera* (taboos), and letter writing.
+4. **Science and Technology (ZIMSEC Code: 7150)** *(Merges former Agriculture 7030, Science & Tech, Environmental Science, and ICT)*:
+   - *Key HBC Topics:* **Indigenous Knowledge Systems (IKS)** food preservation (*mufushwa/umfushwa, chimukuyu, hodzeko/amasi, dura/isiphala*), soil horizons & **Pfumvudza/Intwasa** conservation farming, digestive/respiratory/reproductive health, waterborne diseases, solar/hydro energy, weather instruments, computer hardware, basic coding logic & cyber safety.
+5. **Social Science (ZIMSEC Code: 7050)** *(Merges former Heritage-Social Studies, FAREME, and Guidance & Counselling)*:
+   - *Key HBC Topics:* Family types, *Unhu/Ubuntu*, *Zunde raMambo / Isiphala seNkosi*, **10 Provinces & Capitals**, **5 Natural Farming Regions**, National Symbols, **3 Arms of Government**, **Children's Rights** (protection under age **18**), First & Second Chimurenga Heroes/Shrines, **ATR, Christianity, Islam, Judaism**, and disaster/road safety.
+6. **Physical Education and Arts (ZIMSEC Code: 7130)** *(Merges former PESMD and Visual & Performing Arts)*:
+   - *Key HBC Topics:* Health-related fitness, athletics (track & field), swimming safety, gymnastics, mass displays choreography, indigenous games (**nhodo, tsoro, pada, ingqathu**), traditional instruments (**mbira, hosho, ngoma, marimba**), tonic solfa & staff notation, traditional dances (**mbende/jerusarema, mbakumba, muchongoyo, isitshikitsha**), pottery (*hari*), Binga basketry (*tswanda*), and first aid.
+
+---
+
+3. Primary Assessment, School-Based Projects & Form 1 Selection:
+- **Composite Grade 7 Final Mark (Circular No. 9 of 2024):** **20% School-Based Projects (SBP)** (continuous practical projects) + **80% ZIMSEC Grade 7 National Examinations** (June/November).
+- **Units 1–9 Grading Scale:** **Unit 1** (Distinction ~80–100%) down to **Unit 6** (Standard Pass ~50–54%) and **Unit 9** (Ungraded <40%). All **6 subjects** appear on the Provisional Results Slip (**6 Units best** to **54 Units worst**; Top Mission & Government boarding schools typically select **6–10 units**, and historical best-4 benchmarks span **4–24 units**).`,
+    suggestions: [
+      'Give me Primary School-Based Project (SBP) examples for Grade 3 to Grade 7',
+      'What are the ZIMSEC Grade 7 grading units (1 to 9)?',
+      'Explain Grade 7 Science and Technology (7150) & Social Science (7050) notes'
+    ]
+  },
+  {
+    id: 'zw_primary_sbp_projects_guide',
+    subject: 'Social Science',
+    topic: 'Zimbabwe Primary School-Based Projects (SBP — Circular No. 9 of 2024): All 6 Stages & Worked Examples for Grades 3–7',
+    levels: ['Primary'],
+    keywords: [
+      'primary sbp', 'grade 7 sbp', 'grade 6 sbp', 'grade 5 sbp', 'grade 4 sbp', 'grade 3 sbp',
+      'sbp examples primary', 'primary school based project', '6 stages of sbp', 'six stages of sbp',
+      'mauyu', 'tsubvu', 'chikweshe', 'mugoti', 'matura', 'drip irrigation sbp', 'tsumo booklet'
+    ],
+    content: `### Primary School-Based Projects (SBP) Practical Guide (Grades 3–7)
+
+Issued under **Secretary's Circular No. 9 of 2024**, **School-Based Projects (SBPs)** replaced CALAs across Zimbabwe's **Primary Junior Module (Grades 3–7)** to measure real practical problem-solving using locally available heritage and recycled resources.
+
+---
+
+1. Key Primary SBP Policy Rules for Learners, Parents & Teachers:
+- **20% National Exam Contribution:** SBPs contribute **20%** of the final ZIMSEC Grade 7 grade (carried forward from upper-primary project cycles) while Paper 1 & Paper 2 exams contribute **80%**.
+- **One Project Per Learning Area Per Year:** Each pupil completes **1 SBP** per learning area (**6 SBPs total per year**), documented simply in a clear exercise book or portfolio folder without expensive typed bindings.
+- **No Paid Outsourcing Rule:** Parents may guide children verbally and help locate safe local materials, **but hiring tutors, cybercafes, or adults to do the child's SBP is strictly banned** and leads to ZIMSEC disqualification.
+
+---
+
+2. The 6 Mandatory SBP Stages (Adapted Simply for Primary Learners):
+1. **Stage 1 — Problem Identification (With Cover Title Page):** State who you are, the learning area, and a real school/community problem observed locally (1 short paragraph).
+2. **Stage 2 — Investigation of Related Ideas:** Ask elders, shopkeepers, or classmates and list **2 or 3 existing ways** people solve that problem, noting strengths and weaknesses.
+3. **Stage 3 — Generation of Possible Solutions:** Propose **2 or 3 new ideas** you could make or test using low-cost local/recycled materials and pick the best one.
+4. **Stage 4 — Development / Refining of Chosen Idea:** Build the model, conduct the survey, write the booklet, or test the garden plot — record steps clearly with sketches or tallies.
+5. **Stage 5 — Presentation of Results:** Display the finished chart, craft, booklet, or demonstration cleanly to the teacher and class.
+6. **Stage 6 — Evaluation & Recommendations:** Explain what worked well, what challenges you faced (e.g. pests, dry weather, glue failing), and how you can improve next time.
+
+---
+
+3. Worked Primary SBP Examples Across All 6 Core Learning Areas:
+- **Mathematics (7020):** Surveying classmates or local market vendors on popular indigenous fruits (*mauyu/baobab, mazhanje, tsubvu*), drawing tally tables & bar charts, and calculating profit/loss budgets for a school tuckshop item.
+- **Science and Technology (7150):** Building a low-cost **2-litre plastic bottle drip-irrigation system** for *Pfumvudza/Intwasa* vegetable beds, OR comparing sun-dried *mufushwa* shelf life vs fresh spinach, OR testing wood ash (*dota*) against maize weevils.
+- **Social Science (7050):** Interviewing grandparents to draw a **local community heritage & shrine map**, OR shaping small clay/wood replicas of traditional Zimbabwean household tools (*mugoti* stirring stick, *dura/matura* granary, *hari* clay pot) and explaining their social uses.
+- **Indigenous Language (ChiShona 7040 / IsiNdebele 7060):** Collecting and illustrating a 10-page mini-booklet of **10 elders' proverbs (*tsumo / izaga*)** and family praise names/totems (*mitupo / izithakazelo*) with their moral lessons for everyday *Unhu/Ubuntu*.
+- **Physical Education and Arts (7130):** Hand-tying durable soccer balls (**chikweshe**) from recycled carrier bags/strings to solve school sports equipment shortages, OR crafting a functional gourd shaker (**hosho**) or bottle-top rattle and performing a rhythmic accompaniment.
+- **English Language (7010):** Investigating littering or road-crossing hazards outside the school gate and writing an illustrated **School Safety Poster + 3-Paragraph Speech** delivered during assembly.`,
+    suggestions: [
+      'What are all 6 learning areas in Primary Infant (ECD–Gr 2) vs Junior (Gr 3–7)?',
+      'How does the ZIMSEC Grade 7 Units 1–9 grading system work?',
+      'Give me Grade 7 Social Science (7050) and Science & Technology (7150) notes'
     ]
   }
 ];

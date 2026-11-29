@@ -978,5 +978,65 @@
     "paperName": "Paper 2 – Structured Questions",
     "paperType": "structured",
     "questionCount": 20
+  },
+  {
+    "id": "exam_bank_zimsec_heritage_o_level_4006_paper1",
+    "file": "exam_bank_zimsec_heritage_o_level_4006_paper1.json",
+    "subject": "Heritage Studies",
+    "level": "O-Level",
+    "paperCode": "4006/01",
+    "paperName": "Heritage Studies Paper 1 – Multiple Choice (HBC 2024–2030)",
+    "paperType": "Multiple Choice",
+    "questionCount": 25
+  },
+  {
+    "id": "exam_bank_zimsec_heritage_o_level_4006_paper2",
+    "file": "exam_bank_zimsec_heritage_o_level_4006_paper2.json",
+    "subject": "Heritage Studies",
+    "level": "O-Level",
+    "paperCode": "4006/02",
+    "paperName": "Heritage Studies Paper 2 – Structured & Essays (HBC 2024–2030)",
+    "paperType": "Structured & Essays",
+    "questionCount": 15
+  },
+  {
+    "id": "exam_bank_zimsec_heritage_a_level_6087_paper1",
+    "file": "exam_bank_zimsec_heritage_a_level_6087_paper1.json",
+    "subject": "Heritage Studies",
+    "level": "A-Level",
+    "paperCode": "6087/01",
+    "paperName": "Heritage Studies Paper 1 – Objective & Source Analysis (HBC 6087)",
+    "paperType": "Multiple Choice",
+    "questionCount": 20
+  },
+  {
+    "id": "exam_bank_zimsec_heritage_a_level_6087_paper2",
+    "file": "exam_bank_zimsec_heritage_a_level_6087_paper2.json",
+    "subject": "Heritage Studies",
+    "level": "A-Level",
+    "paperCode": "6087/02",
+    "paperName": "Heritage Studies Paper 2 – Analytical Essays (HBC 6087)",
+    "paperType": "Essay",
+    "questionCount": 15
+  },
+  {
+    "id": "exam_bank_isindebele_7060_1_grade7",
+    "file": "exam_bank_isindebele_7060_1_grade7.json",
+    "subject": "IsiNdebele",
+    "level": "Primary",
+    "paperCode": "7060/1",
+    "paperName": "Grade 7 IsiNdebele — Paper 1 (HBC MCQ Bank)",
+    "paperType": "Multiple Choice",
+    "questionCount": 20
+  },
+  {
+    "id": "exam_bank_isindebele_7060_2_grade7",
+    "file": "exam_bank_isindebele_7060_2_grade7.json",
+    "subject": "IsiNdebele",
+    "level": "Primary",
+    "paperCode": "7060/2",
+    "paperName": "Grade 7 IsiNdebele — Paper 2 (HBC Structured & Composition Bank)",
+    "paperType": "Structured",
+    "questionCount": 10
   }
 ]

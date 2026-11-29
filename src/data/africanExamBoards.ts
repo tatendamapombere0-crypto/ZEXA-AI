@@ -187,7 +187,14 @@ export function getUniversalStarterPrompts(
   contentLevel: string
 ): StarterPromptItem[] {
   const cleanCountry = (countryName || '').trim().toLowerCase();
-  if (cleanCountry === 'zimbabwe' || cleanCountry === 'botswana' || cleanCountry === 'south africa') {
+  if (
+    cleanCountry === 'zimbabwe' ||
+    cleanCountry === 'botswana' ||
+    cleanCountry === 'south africa' ||
+    cleanCountry === 'nigeria' ||
+    cleanCountry === 'kenya' ||
+    cleanCountry === 'zambia'
+  ) {
     return [];
   }
 
@@ -197,61 +204,138 @@ export function getUniversalStarterPrompts(
     return [
       {
         subject: 'Mathematics',
-        text: 'Explain BODMAS order of operations with a worked example'
+        text: 'Explain BODMAS order of operations, fractions, and percentages with worked examples'
       },
       {
         subject: 'Science',
         text: 'How do green plants make food through photosynthesis?'
       },
       {
-        subject: 'Science & Health',
-        text: 'What causes malaria and how can communities prevent it?'
+        subject: 'English Language',
+        text: 'Explain the main parts of speech (noun, verb, adjective, adverb) and tenses'
       },
       {
-        subject: 'English Grammar',
-        text: 'Explain the main parts of speech (noun, verb, adjective, adverb)'
+        subject: 'Social Studies',
+        text: 'Explain continents, oceans, climate zones, and civic responsibilities'
+      },
+      {
+        subject: 'Science & Health',
+        text: 'What causes malaria and how can communities prevent waterborne diseases?'
+      },
+      {
+        subject: 'Creative & Physical Arts',
+        text: 'Why are physical fitness, nutrition, and creative arts important for growing learners?'
       }
     ];
   }
 
-  if (level.includes('a-level') || level.includes('tertiary')) {
+  if (level.includes('tertiary') || level.includes('university') || level.includes('higher')) {
     return [
       {
-        subject: 'Pure & Applied Math',
-        text: 'Solve 2x² - 5x - 3 = 0 step by step using quadratic formula'
+        subject: 'Mathematics',
+        text: 'Explain eigenvalues, linear transformations, and multivariable calculus applications'
       },
       {
-        subject: 'Biology',
-        text: 'Compare mitosis and meiosis in a structured exam table'
+        subject: 'Computer Science',
+        text: 'Explain object-oriented SOLID principles and algorithm time complexity (Big-O)'
+      },
+      {
+        subject: 'Economics & Commerce',
+        text: 'Compare fiscal policy vs monetary policy for inflation targeting and growth'
+      },
+      {
+        subject: 'Business Administration',
+        text: "Explain strategic management using SWOT, PESTLE, and Porter's Five Forces"
+      },
+      {
+        subject: 'Biology & Health Sciences',
+        text: 'Explain primary health care principles, epidemiology, and cellular homeostasis'
       },
       {
         subject: 'Chemistry',
-        text: 'Explain the mole concept, Avogadro constant and molar mass formula'
+        text: 'Explain thermodynamics, chemical kinetics, and acid-base buffer equilibria'
       },
       {
-        subject: 'Economics',
-        text: 'Explain consumer surplus, producer surplus and market equilibrium'
+        subject: 'Law & Governance',
+        text: 'Outline constitutionalism, separation of powers, and essential elements of a contract'
+      },
+      {
+        subject: 'Research Methodology',
+        text: 'Compare qualitative vs quantitative research designs and sampling methods'
       }
     ];
   }
 
-  // Secondary / O-Level / Matric / WASSCE / KCSE default
+  if (level.includes('a-level') || level.includes('senior') || level.includes('matric')) {
+    return [
+      {
+        subject: 'Pure & Applied Math',
+        text: 'Solve 2x² - 5x - 3 = 0 step by step and explain integration by parts'
+      },
+      {
+        subject: 'Biology',
+        text: 'Compare mitosis and meiosis and explain the Calvin cycle of photosynthesis'
+      },
+      {
+        subject: 'Chemistry',
+        text: 'Explain the mole concept, Born-Haber cycles, and chemical equilibrium (Kc, Kp)'
+      },
+      {
+        subject: 'Physics',
+        text: 'Derive equations for circular motion, simple harmonic motion, and gravity'
+      },
+      {
+        subject: 'Economics',
+        text: 'Explain consumer surplus, producer surplus, monopoly, and market equilibrium'
+      },
+      {
+        subject: 'Accounting',
+        text: 'Explain IAS 7 Cash Flow Statements and profitability ratio analysis'
+      },
+      {
+        subject: 'Geography',
+        text: 'Explain storm hydrographs, drainage basins, and sustainable flood management'
+      },
+      {
+        subject: 'Computer Science',
+        text: 'Explain logic gates, binary representation, and structured programming paradigms'
+      }
+    ];
+  }
+
+  // Secondary / O-Level / Junior High default
   return [
     {
       subject: 'Physics',
-      text: "State Ohm's Law and compare series vs parallel circuits"
+      text: "State Ohm's Law and compare series vs parallel electric circuits"
     },
     {
       subject: 'Mathematics',
-      text: 'Explain SOHCAHTOA trigonometry and Pythagoras theorem with example'
+      text: 'Explain SOHCAHTOA trigonometry and Pythagoras theorem with worked examples'
     },
     {
       subject: 'Biology',
-      text: 'Compare aerobic and anaerobic respiration with equations'
+      text: 'Compare aerobic and anaerobic respiration with word and symbol equations'
     },
     {
       subject: 'Chemistry',
-      text: 'Explain ionic vs covalent chemical bonding with examples'
+      text: 'Explain ionic, covalent, and metallic chemical bonding with examples'
+    },
+    {
+      subject: 'English Language',
+      text: 'How do you structure formal letters, reports, and summary writing?'
+    },
+    {
+      subject: 'Geography',
+      text: 'How do river erosion landforms like waterfalls, gorges, and meanders form?'
+    },
+    {
+      subject: 'History',
+      text: 'Explain the major causes and consequences of the Industrial Revolution and World War I'
+    },
+    {
+      subject: 'Commerce & Accounting',
+      text: 'Explain double-entry bookkeeping, Trial Balance, and basic business finance'
     }
   ];
 }
@@ -296,6 +380,9 @@ export function buildQuickFollowUps(
   const isZim = cleanCountry === 'zimbabwe';
   const isBw = cleanCountry === 'botswana';
   const isZa = cleanCountry === 'south africa';
+  const isNg = cleanCountry === 'nigeria';
+  const isKe = cleanCountry === 'kenya';
+  const isZm = cleanCountry === 'zambia';
   return [
     `Quiz me with 3 practice questions on: ${topicSnippet}`,
     `Explain this in simpler everyday language: ${topicSnippet}`,
@@ -305,6 +392,12 @@ export function buildQuickFollowUps(
       ? `List the key BEC (PSLE/JCE/BGCSE) exam marking points for: ${topicSnippet}`
       : isZa
       ? `List the key DBE CAPS / NSC Matric marking guideline points for: ${topicSnippet}`
+      : isNg
+      ? `List the key WAEC / NECO / JAMB exam marking points for: ${topicSnippet}`
+      : isKe
+      ? `List the key KNEC (KCSE / CBC) exam marking points for: ${topicSnippet}`
+      : isZm
+      ? `List the key ECZ (Grade 7 / 9 / 12) exam marking points for: ${topicSnippet}`
       : `List the key exam marking points for: ${topicSnippet}`
   ];
 }

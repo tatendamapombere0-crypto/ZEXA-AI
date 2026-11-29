@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ZoomIn, Info, CheckCircle2, Sparkles, Layers, Eye } from 'lucide-react';
+import React from 'react';
+import { Info } from 'lucide-react';
+import { formatMathNotation } from '../lib/mathFormatter';
 
 export type DiagramId =
   | 'plant_animal_cell'
@@ -35,11 +36,8 @@ interface StudyDiagramProps {
 export const StudyDiagram: React.FC<StudyDiagramProps> = ({
   diagramId,
   caption,
-  interactive = true,
   isZim = true
 }) => {
-  const [activePart, setActivePart] = useState<string | null>(null);
-  const [showLabels, setShowLabels] = useState(true);
 
   const renderDiagramSvg = () => {
     switch (diagramId) {
@@ -1192,39 +1190,15 @@ export const StudyDiagram: React.FC<StudyDiagramProps> = ({
   };
 
   return (
-    <div className="my-5 rounded-3xl bg-slate-950/80 border border-cyan-500/30 p-4 sm:p-6 shadow-2xl backdrop-blur-xl animate-fadeIn">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-white/[0.08]">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="text-sm sm:text-base font-bold text-white tracking-tight">
-              Interactive Visual Syllabus Diagram
-            </h4>
-            <p className="text-[11px] text-slate-400">
-              High-resolution vector study graphic • Labeled components for exam revision
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-300 font-semibold uppercase">
-            Vector Visual Aid
-          </span>
-        </div>
-      </div>
-
-      {/* SVG Container */}
-      <div className="rounded-2xl overflow-hidden bg-slate-900/90 border border-white/[0.06] p-2 sm:p-4 shadow-inner">
+    <div className="rounded-2xl bg-slate-950/70 border border-white/[0.08] p-3 sm:p-4 animate-fadeIn">
+      <div className="rounded-xl overflow-hidden bg-slate-900/80 border border-white/[0.05] p-2 sm:p-3">
         {renderDiagramSvg()}
       </div>
 
       {caption && (
-        <div className="mt-3.5 flex items-start gap-2 text-xs text-slate-300 font-sans leading-relaxed">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-          <span>{caption}</span>
-        </div>
+        <p className="mt-2.5 text-xs text-slate-400 leading-relaxed px-1">
+          {formatMathNotation(caption)}
+        </p>
       )}
     </div>
   );

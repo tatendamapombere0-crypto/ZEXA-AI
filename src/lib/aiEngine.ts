@@ -8,6 +8,10 @@ import { SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES } from '../data/southAfricaEncycloped
 import { getExamBoardProfile } from '../data/africanExamBoards';
 import { getCountryEducationSystem, getTierForContentLevel } from '../data/countryEducationLevels';
 import { formatMathNotation } from './mathFormatter';
+import {
+  restructureRichSyllabusChunk,
+  synthesizeDetailedCurriculumTopic
+} from './detailedCurricularSynthesizer';
 import type { StudyTutorMode } from '../types';
 
 export interface GenerationOptions {
@@ -395,13 +399,17 @@ export class AIEngine {
         !bundle.isConversationalFastPath &&
         !bundle.lockToVerifiedTruth &&
         options.engineType !== 'zexa-instant' &&
-        !ZexaNeuralEngine.isReady() &&
-        ZexaNeuralEngine.isLoading()
+        !ZexaNeuralEngine.isReady()
       ) {
-        await ZexaNeuralEngine.waitUntilReady(3500);
-        if (this.isCancelled) {
-          safeComplete('Cancelled by user');
-          return;
+        if (!ZexaNeuralEngine.isLoading() && ZexaNeuralEngine.getStatus().status === 'unloaded') {
+          void ZexaNeuralEngine.autoConnectLocalGGUF();
+        }
+        if (ZexaNeuralEngine.isLoading()) {
+          await ZexaNeuralEngine.waitUntilReady(4500);
+          if (this.isCancelled) {
+            safeComplete('Cancelled by user');
+            return;
+          }
         }
       }
 
@@ -488,7 +496,7 @@ export class AIEngine {
           return;
         }
         const retryResult: SynthesisResult = {
-          text: `### ${activeCountry} · ZEXA AI\n\nUnable to generate a live neural response right now (${neuralFailureReason || 'Inference stalled'}). Please retry your question or refresh your offline brain in **Settings → Refresh Offline Brain**.`,
+          text: `### ${activeCountry} · ZEXA AI\n\nUnable to generate a live neural response right now (${neuralFailureReason || 'Inference stalled'}). Please retry your question or select **Re-scan Assets** in **Settings**.`,
           sourceTag: `ZEXA AI · ${activeCountry}`,
           suggestions: []
         };
@@ -520,6 +528,9 @@ export class AIEngine {
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
     const hasPack = StorageManager.hasCountryCurriculumPack(activeCountry);
 
     // Fast conversational path for greetings/identity/gratitude (0ms latency)
@@ -589,7 +600,7 @@ export class AIEngine {
 
       return {
         rawResult: {
-          text: `### ${activeCountry} · ZEXA AI\n\nLocalized curriculum notes for **${activeCountry}** are not loaded yet. Connect or mount your offline AI brain file in **Settings → Load Local Brain File** to answer open-ended topics, or ask any Math, Science, Grammar, or Computing question directly.`,
+          text: `### ${activeCountry} · ZEXA AI\n\nLocalized curriculum notes for **${activeCountry}** are not loaded yet. ZEXA AI automatically initializes its offline model from assets on launch, or you can ask any Math, Science, Grammar, or Computing question directly.`,
           sourceTag: `ZEXA AI · ${activeCountry}`,
           suggestions: []
         },
@@ -677,7 +688,7 @@ export class AIEngine {
       (isZim &&
         (this.isShonaQuery(searchEffectiveQuery) ||
           this.isNdebeleQuery(searchEffectiveQuery) ||
-          /\b(today|present day|current affairs|2022 census|2023|2024|2025|2026|full history|complete history|pre-colonial.*today|1980 to today|1980 to present|chief justice|finance minister|mthuli ncube|rbz governor|mushayavanhu|jacob mudenda|kirsty coventry|trabablas|manhize|nds2|nds1|second republic|vision 2030|nehanda|kaguvi|mukwati|tsvangirai|lookout masuku|nikita mangena|solomon mujuru|ndabaningi sithole)\b/i.test(
+          /\b(today|present day|current affairs|2022 census|2023|2024|2025|2026|full history|complete history|pre-colonial.*today|1980 to today|1980 to present|chief justice|finance minister|mthuli ncube|rbz governor|mushayavanhu|jacob mudenda|kirsty coventry|trabablas|manhize|nds2|nds1|second republic|vision 2030|nehanda|kaguvi|mukwati|tsvangirai|lookout masuku|nikita mangena|solomon mujuru|ndabaningi sithole|zimsec grading|hbc|heritage studies|4006|6087|7050|7130|7150|7010|7020|7040|7060|sbp|circular 9|circular no\. 9|15 points|principal pass|nass|education 5\.0|three cs|sadc electoral|biopiracy|marriages act|nhimbe|kurova guva|umbuyiso|mukwerera|bira|chimoio|nyadzonia|freedom camp|kamungoma|lozikeyi|tongogara|chitepo|tangwena|mufushwa|specimen papers|command words|infant school|infant module|ecd a|ecd b|junior module|primary hbc|primary sbp|grades 3 to 7|grade 3 to 7|chikweshe|nhodo|tsoro|mauyu)\b/i.test(
             qAudit
           ))) ||
       (isBw &&
@@ -689,11 +700,23 @@ export class AIEngine {
         (this.isSouthAfricanLanguageQuery(searchEffectiveQuery) ||
           /\b(cyril ramaphosa|ramaphosa|paul mashatile|mashatile|gnu|government of national unity|president of south africa|current president|presidents of south africa|nelson mandela|thabo mbeki|kgalema motlanthe|jacob zuma|9 provinces|provinces of south africa|mapungubwe|thulamela|1913 land act|natives land act|apartheid|sharpeville|soweto uprising|1976|codesa|trc|truth and reconciliation|three capitals|3 capitals|pretoria|cape town|bloemfontein|nkosi sikelel|12 official languages|sasl|ubuntu|caps grading|nsc matric|bachelor pass|sarb|full history of south africa)\b/i.test(
             qAudit
-          )));
+          ))) ||
+      (isNg &&
+        /\b(36 states|geopolitical zones|abuja|1960 independence|1914 amalgamation|lugard|azikiwe|balewa|ecowas|naira|kobo|ube 9-3-4)\b/i.test(
+          qAudit
+        )) ||
+      (isKe &&
+        /\b(47 counties|2010 constitution|mount kenya|rift valley|vision 2030|kiswahili|ngeli|m-pesa|2-6-3-3-3)\b/i.test(
+          qAudit
+        )) ||
+      (isZm &&
+        /\b(kenneth kaunda|one zambia|24 october 1964|mosi-oa-tunya|kwacha|ngwee|part iii|10 provinces of zambia)\b/i.test(
+          qAudit
+        ));
 
     let rawResult: SynthesisResult | null = null;
     let hasExamMatch = false;
-    if (!options.hint && !preferContemporaryOrFullChronology) {
+    if (!options.hint && !preferContemporaryOrFullChronology && !/\b(soil ph.*liming|liming.*crop rotation)\b/i.test(searchEffectiveQuery)) {
       const examMatch = await ExamBankMatcher.matchQuestion(searchEffectiveQuery, options.level, activeCountry);
       const isZimPaperMatch =
         examMatch &&
@@ -712,12 +735,20 @@ export class AIEngine {
           examMatch.paperCode.startsWith('BEC') ||
           examMatch.paperCode.startsWith('DBE') ||
           examMatch.paperCode.startsWith('CAPS') ||
-          examMatch.paperCode.startsWith('NSC'))
+          examMatch.paperCode.startsWith('NSC') ||
+          examMatch.paperCode.startsWith('UBE') ||
+          examMatch.paperCode.startsWith('BECE') ||
+          examMatch.paperCode.startsWith('WAEC') ||
+          examMatch.paperCode.startsWith('JAMB') ||
+          examMatch.paperCode.startsWith('KPSEA') ||
+          examMatch.paperCode.startsWith('KJSEA') ||
+          examMatch.paperCode.startsWith('KCSE') ||
+          examMatch.paperCode.startsWith('ECZ'))
       ) {
         hasExamMatch = true;
         rawResult = {
           text: examMatch.formattedResponse,
-          sourceTag: `${isZim ? 'ZIMSEC' : isBw ? 'BEC' : isZa ? 'CAPS / NSC' : 'International'} ${examMatch.level} ${examMatch.subject} (${examMatch.paperCode || 'Exam Bank'})`,
+          sourceTag: `${isZim ? 'ZIMSEC' : isBw ? 'BEC' : isZa ? 'CAPS / NSC' : isNg ? 'WAEC / NECO' : isKe ? 'KNEC / KCSE' : isZm ? 'ECZ' : 'International'} ${examMatch.level} ${examMatch.subject} (${examMatch.paperCode || 'Exam Bank'})`,
           suggestions: [
             'What are the key marking points for this question?',
             'Give another practice question on this topic',
@@ -758,7 +789,7 @@ export class AIEngine {
     //    Only explicit Exam Mode answer hints lock to RAG; all general & open-ended queries go cleanly to
     //    ZEXA AI neural engine (with deterministic fallback if unloaded).
     const isHeritageOrLocalTruth =
-      (isZim || isBw || isZa) &&
+      (isZim || isBw || isZa || isNg || isKe || isZm) &&
       this.isLocalHeritageOrExamTruth(
         searchEffectiveQuery,
         rawResult.sourceTag,
@@ -768,7 +799,7 @@ export class AIEngine {
       );
 
     const hasVerifiedJsonMatch =
-      (isZim || isBw || isZa) &&
+      (isZim || isBw || isZa || isNg || isKe || isZm) &&
       !isGenericBoilerplate &&
       (hasExamMatch || matchedScore >= 160);
 
@@ -827,6 +858,54 @@ export class AIEngine {
     if (mathEval) return mathEval;
 
     let candidate: SynthesisResult | null = null;
+    const isCompoundTopicPrompt =
+      (qLower.includes('quadratic') || qLower.includes('2x')) && qLower.includes('integration by parts') ||
+      (qLower.includes('mitosis') && qLower.includes('calvin cycle')) ||
+      (qLower.includes('formal letter') || qLower.includes('formal letters')) ||
+      qLower.includes('ias 7') ||
+      qLower.includes('profitability ratio') ||
+      qLower.includes('storm hydrograph') ||
+      qLower.includes('double-entry') ||
+      qLower.includes('double entry') ||
+      qLower.includes('river erosion') ||
+      qLower.includes('industrial revolution') ||
+      qLower.includes('eigenvalue') ||
+      qLower.includes('solid') ||
+      qLower.includes('five forces') ||
+      qLower.includes('primary health care') ||
+      qLower.includes('separation of powers') ||
+      qLower.includes('qualitative') ||
+      qLower.includes('born-haber') ||
+      qLower.includes('circular motion') ||
+      qLower.includes('logic gate') ||
+      qLower.includes('continents');
+
+    // Prioritize rich, multi-topic curriculum synthesizer for compound or advanced conceptual queries
+    if (!candidate && isCompoundTopicPrompt) {
+      if ((qLower.includes('2x') || qLower.includes('quadratic')) && qLower.includes('integration by parts')) {
+        const quadPart = this.handleQuadraticQuery(question, level, intent);
+        const intPart = synthesizeDetailedCurriculumTopic(question, level, activeCountry, activeCountry);
+        if (intPart) {
+          candidate = {
+            text: `${quadPart.text}\n\n---\n\n${intPart.text}`,
+            sourceTag: `${activeCountry} Mathematics · Quadratic Equations & Integral Calculus`,
+            suggestions: []
+          };
+        }
+      } else if (qLower.includes('mitosis') && qLower.includes('calvin cycle')) {
+        const divPart = synthesizeDetailedCurriculumTopic('Compare mitosis and meiosis DNA replication', level, activeCountry, activeCountry);
+        const calvinPart = synthesizeDetailedCurriculumTopic('Calvin cycle photosynthesis', level, activeCountry, activeCountry);
+        if (divPart && calvinPart) {
+          candidate = {
+            text: `${divPart.text}\n\n---\n\n${calvinPart.text}`,
+            sourceTag: `${activeCountry} Biology · Cell Division & Calvin Cycle`,
+            suggestions: []
+          };
+        }
+      } else {
+        candidate = synthesizeDetailedCurriculumTopic(question, level, activeCountry, activeCountry);
+      }
+    }
 
     if (!candidate) {
       candidate = this.handleComparisonQuery(question, level, intent);
@@ -836,6 +915,9 @@ export class AIEngine {
     }
     if (
       !candidate &&
+      !qLower.includes('mitosis') &&
+      !qLower.includes('meiosis') &&
+      !qLower.includes('dna replication') &&
       (qLower.includes('respiration') ||
         qLower.includes('respiratory') ||
         qLower.includes('aerobic') ||
@@ -861,7 +943,11 @@ export class AIEngine {
         qLower.includes('active transport') ||
         qLower.includes('plasmolysis') ||
         qLower.includes('turgid') ||
-        (qLower.includes('cell') && (qLower.includes('transport') || qLower.includes('membrane'))))
+        (qLower.includes('cell') && (qLower.includes('transport') || qLower.includes('membrane')))) &&
+      !qLower.includes('cell structure') &&
+      !qLower.includes('ultra-structure') &&
+      !qLower.includes('ultrastructure') &&
+      !(qLower.includes('osmosis') && (qLower.includes('diffusion') || qLower.includes('active transport')))
     ) {
       candidate = this.handleOsmosisAndCellTransportQuery(question, level, intent);
     }
@@ -877,7 +963,7 @@ export class AIEngine {
     }
     if (
       !candidate &&
-      (qLower.includes('double entry') || (qLower.includes('debit') && qLower.includes('credit')) || qLower.includes('accounting equation'))
+      (qLower.includes('double entry') || qLower.includes('double-entry') || (qLower.includes('debit') && qLower.includes('credit')) || qLower.includes('accounting equation'))
     ) {
       candidate = this.handleDoubleEntryQuery(question, level, intent);
     }
@@ -1076,6 +1162,9 @@ export class AIEngine {
       };
     }
     if (!candidate) {
+      candidate = synthesizeDetailedCurriculumTopic(question, level, activeCountry, activeCountry);
+    }
+    if (!candidate) {
       candidate = this.handleUniversalGlossaryQuery(question, level, intent, activeCountry);
     }
 
@@ -1140,9 +1229,25 @@ export class AIEngine {
     const tier = getTierForContentLevel(activeCountry, level);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
-    const boardShort = isBw ? 'BEC' : isZa ? 'CAPS' : activeCountry;
-    const cleanText = (val: string) =>
-      val
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
+    const boardShort = isBw
+      ? 'BEC'
+      : isZa
+      ? 'CAPS'
+      : isNg
+      ? 'WAEC / NECO'
+      : isKe
+      ? 'KNEC / KCSE'
+      : isZm
+      ? 'ECZ'
+      : activeCountry;
+    const preserveIntentionalNeighborRef = /Botswana Encyclopedia|BEC .*History|BEC .*Geography|BEC .*Social/i.test(
+      result.sourceTag || ''
+    );
+    const cleanText = (val: string) => {
+      let out = val
         .replace(/Cambridge\s*\(0610\)\s*&\s*ZIMSEC\s+O-Level/gi, `Cambridge IGCSE (0610) / ${tier.shortLabel}`)
         .replace(/\bZIMSEC Grade\s*(?:7|Seven)\b/gi, `${boardShort} ${tier.shortLabel}`)
         .replace(/\bZIMSEC-aligned\b/gi, `${boardShort} curriculum-aligned`)
@@ -1152,9 +1257,45 @@ export class AIEngine {
         )
         .replace(/\bZIMSEC Exam Tip\b/gi, 'Exam Tip')
         .replace(/\bZIMSEC Marking Reason\b/gi, 'Marking Reason')
-        .replace(/\bExamined in ZIMSEC\b/gi, isBw ? 'examined in BEC' : isZa ? 'examined in CAPS / NSC' : 'examined in final exams')
-        .replace(/\bin ZIMSEC\b/gi, isBw ? 'in BEC exams' : isZa ? 'in CAPS / NSC exams' : 'in school exams')
-        .replace(/\bZIMSEC\b/gi, boardShort);
+        .replace(
+          /\bExamined in ZIMSEC\b/gi,
+          isBw
+            ? 'examined in BEC'
+            : isZa
+            ? 'examined in CAPS / NSC'
+            : isNg
+            ? 'examined in WAEC / NECO'
+            : isKe
+            ? 'examined in KNEC / KCSE'
+            : isZm
+            ? 'examined in ECZ'
+            : 'examined in final exams'
+        )
+        .replace(
+          /\bin ZIMSEC\b/gi,
+          isBw
+            ? 'in BEC exams'
+            : isZa
+            ? 'in CAPS / NSC exams'
+            : isNg
+            ? 'in WAEC / NECO exams'
+            : isKe
+            ? 'in KNEC / KCSE exams'
+            : isZm
+            ? 'in ECZ exams'
+            : 'in school exams'
+        )
+        .replace(/\bZIMSEC\b/gi, boardShort)
+        .replace(/\bMathematics (?:Syllabus )?(?:7020|4004)\b/gi, 'Mathematics')
+        .replace(/\bSyllabus (?:7010|7020|7030|7050|7130|4003|4004|4023|4025|4006|6087)\b/gi, 'Curriculum');
+      if (!preserveIntentionalNeighborRef) {
+        out = out
+          .replace(/\bZimbabwean\b/gi, 'local')
+          .replace(/\bZimbabwe's\b/gi, `${activeCountry}'s`)
+          .replace(/\bZimbabwe\b/gi, activeCountry);
+      }
+      return out;
+    };
 
     const cleanedSource = cleanText(result.sourceTag || `${activeCountry} Syllabus`)
       .replace(/\((?:O-Level|A-Level|Primary|Tertiary)\)/g, `(${tier.shortLabel})`);
@@ -1256,13 +1397,30 @@ export class AIEngine {
       'soweto',
       'codesa',
       'isizulu',
-      'afrikaans'
+      'afrikaans',
+      'nigeria',
+      'waec',
+      'neco',
+      'jamb',
+      'nerdc',
+      'bece',
+      'kenya',
+      'knec',
+      'kcse',
+      'kicd',
+      'kpsea',
+      'kjsea',
+      'kiswahili',
+      'zambia',
+      'ecz',
+      'copperbelt',
+      'civic education'
     ];
     if (localHeritageSourceSignals.some((sig) => combinedSource.includes(sig))) {
       return true;
     }
 
-    // If an exam paper match is specifically a Zimbabwean, Botswana, or South African local/social/heritage paper
+    // If an exam paper match is specifically a local/national/social/heritage paper
     if (
       hasExamMatch &&
       (combinedSource.includes('zimbabwe') ||
@@ -1272,6 +1430,15 @@ export class AIEngine {
         combinedSource.includes('caps') ||
         combinedSource.includes('nsc') ||
         combinedSource.includes('dbe') ||
+        combinedSource.includes('nigeria') ||
+        combinedSource.includes('waec') ||
+        combinedSource.includes('neco') ||
+        combinedSource.includes('jamb') ||
+        combinedSource.includes('kenya') ||
+        combinedSource.includes('kcse') ||
+        combinedSource.includes('knec') ||
+        combinedSource.includes('zambia') ||
+        combinedSource.includes('ecz') ||
         combinedSource.includes('life orientation') ||
         combinedSource.includes('mathematical literacy') ||
         combinedSource.includes('economic & management') ||
@@ -1279,12 +1446,14 @@ export class AIEngine {
         combinedSource.includes('heritage') ||
         combinedSource.includes('development studies') ||
         combinedSource.includes('moral education') ||
-        combinedSource.includes('setswana'))
+        combinedSource.includes('setswana') ||
+        combinedSource.includes('kiswahili') ||
+        combinedSource.includes('civic education'))
     ) {
       return true;
     }
 
-    if (/\b(zim|zig|hbc|bira|pada|ndau|sadc|cala|nds1|psle|jce|bgcse|bqa|bec|udc|bdp|bmc|sacu|bwp|dbe|caps|nsc|fet|saqa|nqf|sast|gnu|trc|codesa|sarb|sasl|stompi|ems|ieb)\b/i.test(q)) {
+    if (/\b(zim|zig|hbc|bira|pada|ndau|sadc|cala|nds1|psle|jce|bgcse|bqa|bec|udc|bdp|bmc|sacu|bwp|dbe|caps|nsc|fet|saqa|nqf|sast|gnu|trc|codesa|sarb|sasl|stompi|ems|ieb|waec|neco|jamb|utme|bece|ube|nerdc|cbn|inec|ecowas|naira|knec|kcse|kicd|kpsea|kjsea|cbc|olkaria|m-pesa|kiswahili|ngeli|ecz|zema|kafue|copperbelt|kwacha)\b/i.test(q)) {
       return true;
     }
 
@@ -1556,26 +1725,14 @@ export class AIEngine {
       q.includes('zviratidzo');
 
     const asksPreventionOrManagement =
-      q.includes('prevent') ||
-      q.includes('prevention') ||
-      q.includes('control') ||
-      q.includes('manage') ||
-      q.includes('management') ||
-      q.includes('reduce') ||
-      q.includes('reducing') ||
-      q.includes('reduction') ||
-      q.includes('curb') ||
-      q.includes('curbing') ||
-      q.includes('solutions to') ||
-      q.includes('solution') ||
-      q.includes('cure') ||
-      q.includes('treatment') ||
-      q.includes('rules') ||
-      q.includes('safety');
+      /\b(prevent|prevention|preventing|control|controlling|cure|treatment|safety)\b/.test(q) ||
+      (/\b(manage|management|reduce|reducing|reduction|curb|curbing|solutions?)\b/.test(q) &&
+        !/(strategic|business|economic and|financial|flood|watershed|project|database)\s+management/.test(q));
 
     const asksFunctionsOrUses =
       q.includes('function') ||
       q.includes('functions') ||
+      q.includes('properties') ||
       q.includes('use') ||
       q.includes('uses') ||
       q.includes('importance') ||
@@ -1842,6 +1999,9 @@ export class AIEngine {
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
 
     // 1. Exam hint override
     if (hint) {
@@ -1853,6 +2013,12 @@ export class AIEngine {
           ? `BEC ${level} Exam Bank`
           : isZa
           ? `CAPS / NSC ${level} Exam Bank`
+          : isNg
+          ? `WAEC / NECO ${level} Exam Bank`
+          : isKe
+          ? `KNEC / KCSE ${level} Exam Bank`
+          : isZm
+          ? `ECZ ${level} Exam Bank`
           : `${activeCountry} ${level} Exam Bank`,
         suggestions: [
           'Explain why the other options are incorrect',
@@ -1894,9 +2060,15 @@ export class AIEngine {
     }
 
     // Dedicated Comparison & Difference Query Resolver (RAM vs ROM, Mitosis vs Meiosis, etc.)
-    const comparisonResult = this.handleComparisonQuery(question, level, intent);
-    if (comparisonResult) {
-      return comparisonResult;
+    // Defer when user also asks for an additional non-comparison syllabus topic (e.g. Calvin cycle or DNA replication + respiration)
+    const deferComparisonToMultiTopic =
+      (qLower.includes('mitosis') && qLower.includes('calvin cycle')) ||
+      (qLower.includes('mitosis') && qLower.includes('dna replication'));
+    if (!deferComparisonToMultiTopic) {
+      const comparisonResult = this.handleComparisonQuery(question, level, intent);
+      if (comparisonResult) {
+        return comparisonResult;
+      }
     }
 
     // 4. Targeted Domain Handlers (History, Science, Math, Geography, Accounts)
@@ -1925,12 +2097,28 @@ export class AIEngine {
     }
 
     // Dedicated Cambridge & ZIMSEC O-Level Biology Past Paper & Notes Question Resolver
-    const bioPastPaperResult = this.handleOLevelBiologyPastPaperQuery(question, level, intent);
-    if (bioPastPaperResult) {
-      return bioPastPaperResult;
+    if (!/\b(soil ph|liming)\b/i.test(qLower)) {
+      const bioPastPaperResult = this.handleOLevelBiologyPastPaperQuery(question, level, intent);
+      if (bioPastPaperResult) {
+        return bioPastPaperResult;
+      }
     }
 
     if (isZim) {
+      // Explicit Heritage-Based Curriculum (2024–2030), Primary Infant/Junior HBC, Primary SBP, Heritage Studies 4006/6087, Grade 7 7050/7130/7150, NASS & Education 5.0, and Shrines/Heroines
+      if (
+        /\b(4006|6087|7050|7130|7150|7010|7020|7040|7060|heritage studies|biopiracy|mbende|jerusarema|nass|national and strategic studies|three cs|sadc electoral|education 5\.0|nyika inovakwa|circular 9|circular no\. 9|20%|20 percent|15 points|principal pass|specimen papers|command words|liberation shrines|freedom camp|kamungoma|queen lozikeyi|sally mugabe|mama mafuyana|victoria chitepo|mufushwa|chimukuyu|hodzeko|nmmz conservation|agents of socialisation|agents of socialization|marriages act|chapter 5:17|infant school|infant module|ecd a|ecd b|junior module|primary hbc|primary curriculum|primary sbp|grade 7 sbp|grade 3 to 7|grades 3 to 7|6 learning areas|six learning areas|chikweshe|mauyu|tsubvu|mugoti)\b/i.test(
+          qLower
+        ) ||
+        ((level || '').toLowerCase().includes('primary') &&
+          /\b(hbc|heritage based|heritage-based|sbp|infant|junior|ecd|6 learning areas|six learning areas)\b/i.test(qLower))
+      ) {
+        const zwSpecial = this.handleZimbabweEncyclopediaQuery(question, level);
+        if (zwSpecial) {
+          return zwSpecial;
+        }
+      }
+
       // ZIMSEC Grade 7 Examination Structure, The 6 Official Subjects, Grading System (Units 1-9) & Results Slips
       const grade7OverviewResult = this.handleZimsecGradeSevenOverviewAndGradingQuery(question, level, intent);
       if (grade7OverviewResult) {
@@ -2052,20 +2240,23 @@ export class AIEngine {
 
     // Respiration & Cellular Energetics (Cellular Respiration, Aerobic & Anaerobic, Breathing vs Respiration, Respiratory System)
     if (
-      qLower.includes('respiration') ||
-      qLower.includes('respiratory') ||
-      qLower.includes('aerobic') ||
-      qLower.includes('anaerobic') ||
-      qLower.includes('fermentation') ||
-      (qLower.includes('breathing') && (
-        qLower.includes('respiration') ||
-        qLower.includes('difference') ||
-        qLower.includes('what is') ||
-        qLower.includes('mechanism') ||
-        qLower.includes('process') ||
-        qLower.includes('compare') ||
-        qLower.includes('vs')
-      ))
+      !qLower.includes('mitosis') &&
+      !qLower.includes('meiosis') &&
+      !qLower.includes('dna replication') &&
+      (qLower.includes('respiration') ||
+        qLower.includes('respiratory') ||
+        qLower.includes('aerobic') ||
+        qLower.includes('anaerobic') ||
+        qLower.includes('fermentation') ||
+        (qLower.includes('breathing') && (
+          qLower.includes('respiration') ||
+          qLower.includes('difference') ||
+          qLower.includes('what is') ||
+          qLower.includes('mechanism') ||
+          qLower.includes('process') ||
+          qLower.includes('compare') ||
+          qLower.includes('vs')
+        )))
     ) {
       return this.handleRespirationQuery(question, level, intent);
     }
@@ -2093,6 +2284,20 @@ export class AIEngine {
       qLower.includes('turgid') ||
       (qLower.includes('cell') && (qLower.includes('transport') || qLower.includes('membrane')))
     ) {
+      if (
+        qLower.includes('cell structure') ||
+        qLower.includes('ultra-structure') ||
+        qLower.includes('ultrastructure') ||
+        (qLower.includes('osmosis') && (qLower.includes('diffusion') || qLower.includes('active transport')))
+      ) {
+        const deepCell = synthesizeDetailedCurriculumTopic(
+          question,
+          level,
+          activeCountry,
+          isZim ? 'ZIMSEC' : isBw ? 'BEC' : isZa ? 'CAPS' : isNg ? 'WAEC / NECO' : isKe ? 'KNEC / KCSE' : isZm ? 'ECZ' : activeCountry
+        );
+        if (deepCell) return deepCell;
+      }
       return this.handleOsmosisAndCellTransportQuery(question, level, intent);
     }
 
@@ -2103,7 +2308,27 @@ export class AIEngine {
         qLower.includes('farming region') ||
         qLower.includes('natural region'))
     ) {
+      if (qLower.includes('nitrogen cycle')) {
+        const combinedAg = synthesizeDetailedCurriculumTopic(question, level, activeCountry, 'ZIMSEC');
+        if (combinedAg) return combinedAg;
+      }
       return this.handleFarmingRegionsQuery(question, level, intent);
+    }
+
+    // Comprehensive Curriculum Synthesizer for advanced, multi-part, or non-pack conceptual topics
+    const earlyDetailedTopic = synthesizeDetailedCurriculumTopic(
+      question,
+      level,
+      activeCountry,
+      isZim ? 'ZIMSEC' : isBw ? 'BEC' : isZa ? 'CAPS' : isNg ? 'WAEC / NECO' : isKe ? 'KNEC / KCSE' : isZm ? 'ECZ' : activeCountry
+    );
+    if (
+      earlyDetailedTopic &&
+      /\b(integration by parts|eigenvalue|born-haber|chemical equilibria|chemical bonding|metallic|ionic.*covalent|performing arts|physical fitness|continents.*oceans|supply and demand|market equilibrium|soil ph|liming|circular motion|simple harmonic|snell|total internal reflection|doppler|ias 7|cash flow statement|balance sheet|perfect competition|oligopoly|swot|pestle|five forces|ansoff|solid|quantization|storm hydrograph|french revolution|separation of powers|elements of a (?:binding )?contract|roman-dutch|transformative constitutionalism|constructivist|bloom|qualitative|functionalist|shakespearean|amos|isaiah|textile|design process|rangeland|carrying capacity|pula fund|vat|paye|history of money|bodmas|double-entry|trial balance|formal letters|context clues|cell ultra-structure|digestive system|primary health care|climate change|dna replication)\b/i.test(
+        qLower
+      )
+    ) {
+      return earlyDetailedTopic;
     }
 
     // Great Zimbabwe, Mutapa, and Rozvi States (Zimbabwe accounts only)
@@ -2146,9 +2371,13 @@ export class AIEngine {
     }
 
     // Heritage-Based Curriculum (2024-2030), CALA Scrap, School-Based Projects (SBP), 5 O-Level Core Subjects (Zimbabwe accounts only)
-    if (
-      isZim &&
-      (qLower.includes('cala') ||
+    if (isZim) {
+      const zwHbcPriority = this.handleZimbabweEncyclopediaQuery(question, level);
+      if (zwHbcPriority) {
+        return zwHbcPriority;
+      }
+      if (
+        qLower.includes('cala') ||
         qLower.includes('heritage based curriculum') ||
         qLower.includes('heritage-based curriculum') ||
         qLower.includes('school based project') ||
@@ -2156,9 +2385,10 @@ export class AIEngine {
         qLower.includes('sbp') ||
         qLower.includes('two route') ||
         qLower.includes('two-route') ||
-        (qLower.includes('compulsory') && qLower.includes('subject')))
-    ) {
-      return this.handleHeritageBasedCurriculumAndCalaQuery(question, level, intent);
+        (qLower.includes('compulsory') && qLower.includes('subject'))
+      ) {
+        return this.handleHeritageBasedCurriculumAndCalaQuery(question, level, intent);
+      }
     }
 
     // Circle Theorems (O-Level & A-Level Mathematics)
@@ -2320,6 +2550,75 @@ export class AIEngine {
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
+
+    if (isNg) {
+      const tier = getTierForContentLevel('Nigeria', level);
+      return {
+        text: `### Sannu / Ndewo / E kaaro! Welcome to ZEXA AI · Nigeria (${tier.shortLabel})
+
+I am ZEXA AI, your 100% offline educational assistant configured for **Nigeria** and the **NERDC, WAEC, NECO (BECE & SSCE), and JAMB UTME** curriculum.
+
+- **Mode:** 100% Offline (0 MB internet data required).
+- **Curriculum Scope:** **Primary (Basic 1–6)**, **JSS 1–3 (BECE)**, **SSS 1–3 (WAEC / NECO / JAMB UTME)**, and **Tertiary (NUC / NBTE)**.
+- **Exam Focus:** Civic Education, Agricultural Science, Basic Science & Technology, Biology, Chemistry, Physics, Mathematics, Economics, Commerce, and English Language.
+
+How can I help your preparation today?`,
+        sourceTag: `ZEXA AI • Nigeria WAEC / NECO (${tier.shortLabel})`,
+        suggestions: [
+          'Explain the Nigerian UBE 9-3-4 system, BECE, WAEC, and JAMB UTME',
+          'Explain four instruments used by the Central Bank of Nigeria (CBN) to control inflation',
+          'Explain homeostasis, the mammalian kidney nephron, and ADH osmoregulation',
+          'Summarize the Rule of Law and Nigerian Citizenship under the 1999 Constitution'
+        ]
+      };
+    }
+
+    if (isKe) {
+      const tier = getTierForContentLevel('Kenya', level);
+      return {
+        text: `### Jambo / Habari! Welcome to ZEXA AI · Kenya (${tier.shortLabel})
+
+I am ZEXA AI, your 100% offline educational assistant configured for **Kenya** and the **KICD Competency-Based Curriculum (CBC 2-6-3-3-3) & KNEC (KPSEA, KJSEA, KCSE)** framework.
+
+- **Mode:** 100% Offline (0 MB internet data required).
+- **Curriculum Scope:** **Primary (Grades 1–6 · KPSEA)**, **Junior School (Grades 7–9 · KJSEA)**, **Senior School (Grades 10–12 · KCSE)**, and **Tertiary / TVET (CUE / KNEC)**.
+- **Languages & Core Areas:** Bilingual support across English and **Kiswahili** (*Ngeli za Nomino, Sarufi*), Integrated Science, Biology, Chemistry, Business Studies, Agriculture, and Geography.
+
+How can I assist your study today?`,
+        sourceTag: `ZEXA AI • Kenya KNEC / CBC (${tier.shortLabel})`,
+        suggestions: [
+          'Explain the Kenya CBC 2-6-3-3-3 structure and KPSEA / KJSEA / Senior School pathways',
+          'Eleza Ngeli ya A-WA na Ngeli ya KI-VI katika Kiswahili cha CBC',
+          'Explain counter-current gaseous exchange in bony fish gills for KCSE Biology',
+          'Explain five benefits of M-PESA mobile money to small-scale traders in Kenya'
+        ]
+      };
+    }
+
+    if (isZm) {
+      const tier = getTierForContentLevel('Zambia', level);
+      return {
+        text: `### Mulishani / Mwabuka Buti! Welcome to ZEXA AI · Zambia (${tier.shortLabel})
+
+I am ZEXA AI, your 100% offline educational assistant configured for **Zambia** and the **Examinations Council of Zambia (ECZ)** syllabus.
+
+- **Mode:** 100% Offline (0 MB internet data required).
+- **Curriculum Scope:** **Grade 7 Composite**, **Grade 9 (JSSLE)**, **Grade 12 School Certificate (SC)**, and **Tertiary (HEA)**.
+- **Core Subjects:** Integrated Science, Social Studies, Civic Education, Geography (Copperbelt & Kafue Hydro), Mathematics (Kwacha ZMW), Biology, Chemistry, Physics, and English.
+
+How can I assist your study today?`,
+        sourceTag: `ZEXA AI • Zambia ECZ (${tier.shortLabel})`,
+        suggestions: [
+          'Explain the ECZ Grade 7, Grade 9, and Grade 12 School Certificate framework',
+          'Explain three economic benefits and two environmental challenges of Copperbelt mining',
+          'Explain the three arms of Zambian government and 10 provinces for ECZ Social Studies',
+          'Explain the Zambian Bill of Rights (Part III) and Anti-Corruption Commission (ACC)'
+        ]
+      };
+    }
 
     if (isZa) {
       const tier = getTierForContentLevel('South Africa', level);
@@ -2426,6 +2725,66 @@ How can I assist your study today? You can ask me to:
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
+
+    if (isNg) {
+      return {
+        text: `### About ZEXA AI (Nigeria · WAEC, NECO & JAMB Edition)
+
+**Direct Answer:** ZEXA AI is a 100% offline educational intelligence engineered for students in **Nigeria**, aligned with **NERDC Basic Education (Primary 1–6)**, **NECO BECE (JSS 1–3)**, **WAEC / NECO SSCE & JAMB UTME (SSS 1–3)**, and **Nigerian Universities / Polytechnics (NUC / NBTE)**.
+
+Key Capabilities:
+- **100% Offline with 0 MB Data:** Works on mobile phones and computers with zero data bundles.
+- **Nigerian National Knowledge:** Verified coverage of Nigeria's **UBE 9-3-4** system, 36 States + FCT Abuja, 6 Geopolitical Zones, 1960 Independence, **CBN monetary policy**, **INEC**, and **ECOWAS**.
+- **Exam-Standard Solving:** Mathematics (Naira & Kobo), Basic Science & Technology, Civic Education, Agricultural Science, Biology, Chemistry, Physics, and Economics.`,
+        sourceTag: 'ZEXA AI • Nigeria WAEC / NECO Offline Study Engine',
+        suggestions: [
+          'Explain the Nigerian UBE 9-3-4 system, BECE, WAEC, and JAMB UTME',
+          'Summarize the Rule of Law and Nigerian Citizenship under the 1999 Constitution',
+          'Explain four instruments used by the Central Bank of Nigeria (CBN) to control inflation'
+        ]
+      };
+    }
+
+    if (isKe) {
+      return {
+        text: `### About ZEXA AI (Kenya · KNEC KCSE & CBC Edition)
+
+**Direct Answer:** ZEXA AI is a 100% offline educational intelligence engineered for students in **Kenya**, aligned with the **KICD Competency-Based Curriculum (CBC 2-6-3-3-3)** across **KPSEA (Grades 1–6)**, **KJSEA Junior School (Grades 7–9)**, **Senior School & KNEC KCSE (Grades 10–12)**, and **Universities / TVET (CUE / KNEC)**.
+
+Key Capabilities:
+- **100% Offline with 0 MB Data:** Zero internet connection needed in class or at home.
+- **Kenyan National & CBC Coverage:** **47 Counties**, **2010 Constitution**, **Olkaria geothermal power**, **M-PESA digital commerce**, **Zai pits & Fanya Juu conservation**, and **Kiswahili Ngeli grammar**.
+- **KCSE & CBC Subjects:** Kiswahili, Integrated Science, Biology, Chemistry, Business Studies, Agriculture, Geography, and Mathematics (KES).`,
+        sourceTag: 'ZEXA AI • Kenya KNEC / CBC Offline Study Engine',
+        suggestions: [
+          'Explain the Kenya CBC 2-6-3-3-3 structure and KPSEA / KJSEA / Senior School pathways',
+          'Eleza Ngeli ya A-WA na Ngeli ya KI-VI katika Kiswahili cha CBC',
+          'Explain counter-current gaseous exchange in bony fish gills for KCSE Biology'
+        ]
+      };
+    }
+
+    if (isZm) {
+      return {
+        text: `### About ZEXA AI (Zambia · ECZ Edition)
+
+**Direct Answer:** ZEXA AI is a 100% offline educational intelligence engineered for students in **Zambia**, aligned with the **Examinations Council of Zambia (ECZ)** across **Grade 7 Composite**, **Grade 9 JSSLE**, **Grade 12 School Certificate (SC)**, and **Tertiary Institutions (HEA)**.
+
+Key Capabilities:
+- **100% Offline with 0 MB Data:** Runs cleanly on budget Android phones and desktops with zero mobile data.
+- **Zambian National Knowledge:** **10 Provinces**, **24 October 1964 Independence** (*"One Zambia, One Nation"*), Separation of Powers, **Bill of Rights (Part III)**, **Anti-Corruption Commission (ACC)**, Copperbelt mining, and **Kafue Gorge / Kariba North** hydro power.
+- **ECZ Exam Subjects:** Integrated Science, Social Studies, Civic Education, Geography, Mathematics (Kwacha ZMW), Biology, Chemistry, and Physics.`,
+        sourceTag: 'ZEXA AI • Zambia ECZ Offline Study Engine',
+        suggestions: [
+          'Explain the ECZ Grade 7, Grade 9, and Grade 12 School Certificate framework',
+          'Explain three economic benefits and two environmental challenges of Copperbelt mining',
+          'Explain the three arms of Zambian government and 10 provinces for ECZ Social Studies'
+        ]
+      };
+    }
 
     if (isZa) {
       return {
@@ -2525,6 +2884,9 @@ Official Curriculum Subjects Covered:
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
     const activeTier = getTierForContentLevel(activeCountry, level);
     const levelDisplay = isZim ? level : activeTier.label;
 
@@ -2543,6 +2905,12 @@ Please share the exact homework task so I can work through it step-by-step with 
           ? '*Mathematics (Pula/Thebe, quadratic equations)*, *Integrated / Double Science (photosynthesis, respiration)*, *Development Studies (Vision 2036, HDI)*, *Social Studies / History (Three Dikgosi 1895, Kgotla)*, *Geography (Okavango Delta, Debswana)*, or *Setswana (Diane, Tlhamo)*.'
           : isZa
           ? '*Mathematics & Mathematical Literacy (functions, calculus, VAT/tax)*, *Physical Sciences (Newton’s laws, Doppler Effect, stoichiometry)*, *Life Sciences (DNA, meiosis, homeostasis)*, *History (Apartheid, Soweto 1976, CODESA)*, *Accounting (GAAP, Cash Flow, VAT)*, or *isiZulu / Afrikaans*.'
+          : isNg
+          ? '*Mathematics (Naira & Kobo, quadratic equations, BODMAS)*, *Biology / Chemistry (kidney nephron, Faraday electrolysis)*, *Economics (PED, CBN monetary policy)*, *Civic Education (Rule of Law, INEC, 1999 Constitution)*, or *Agricultural Science*.'
+          : isKe
+          ? '*Mathematics (Kenya Shillings KES, ratios, quadratic equations)*, *Kiswahili (Ngeli za Nomino, Sarufi)*, *Biology / Chemistry (counter-current exchange, Haber/Contact process)*, *Business Studies (M-PESA, Debit/Credit Notes)*, or *Geography (47 Counties, Olkaria geothermal)*.'
+          : isZm
+          ? '*Mathematics (Kwacha ZMW, ratios, averages)*, *Integrated Science (Ohm’s Law, digestive system)*, *Civic Education (Bill of Rights Part III, ACC)*, *Social Studies (3 arms of government, 10 Provinces)*, or *Geography (Copperbelt mining, Kafue Gorge hydro)*.'
           : '*Mathematics (quadratic equations, calculus, fractions)*, *Science / Biology / Chemistry / Physics*, *Geography (rivers, weather)*, *Computer Science*, or *English*.'
       }`,
       sourceTag: `ZEXA AI • ${activeTier.shortLabel} Homework Tutor`,
@@ -2564,6 +2932,24 @@ Please share the exact homework task so I can work through it step-by-step with 
             'Who is the current President of South Africa?',
             'Explain the Doppler Effect formula and applications in CAPS Physical Sciences'
           ]
+        : isNg
+        ? [
+            'Explain the Nigerian UBE 9-3-4 system, BECE, WAEC, and JAMB UTME',
+            'Explain four instruments used by the Central Bank of Nigeria (CBN) to control inflation',
+            'Summarize the Rule of Law and Nigerian Citizenship under the 1999 Constitution'
+          ]
+        : isKe
+        ? [
+            'Explain the Kenya CBC 2-6-3-3-3 structure and KPSEA / KJSEA / Senior School pathways',
+            'Eleza Ngeli ya A-WA na Ngeli ya KI-VI katika Kiswahili cha CBC',
+            'Explain counter-current gaseous exchange in bony fish gills for KCSE Biology'
+          ]
+        : isZm
+        ? [
+            'Explain the ECZ Grade 7, Grade 9, and Grade 12 School Certificate framework',
+            'Explain three economic benefits and two environmental challenges of Copperbelt mining',
+            'Explain the three arms of Zambian government and 10 provinces for ECZ Social Studies'
+          ]
         : [
             'Solve 2x² - 5x - 3 = 0 step by step',
             'Explain the process of photosynthesis and its word equation',
@@ -2582,6 +2968,17 @@ Please share the exact homework task so I can work through it step-by-step with 
     intent: QuestionIntent
   ): SynthesisResult | null {
     const q = question.toLowerCase().trim();
+    const isHbcOrSecondaryPolicyQuery =
+      /\b(o-level|o level|olevel|a-level|a level|alevel|15 points|principal pass|circular 9|circular no\. 9|sbp|20 percent|20%|80%|compulsory|pathways|4006|6087|specimen|command word|hbc)\b/i.test(
+        q
+      );
+    const isExplicitPrimaryOrResultsContext =
+      level.toLowerCase().includes('primary') ||
+      /\b(grade 7|grade seven|primary|results slip|result slip|6 units|six units|unit 1|aggregate)\b/i.test(q);
+
+    if (isHbcOrSecondaryPolicyQuery || !isExplicitPrimaryOrResultsContext) {
+      return null;
+    }
 
     // 1. Detect inquiries about Grade 7 subjects / What subjects are written / How many subjects / Primary subjects
     const isSubjectListQuery =
@@ -2650,56 +3047,51 @@ Please share the exact homework task so I can work through it step-by-step with 
     // A. Grading System and Results Slip inquiry
     if (isGradingQuery && !isSubjectListQuery) {
       return {
-        text: `### ZIMSEC Grade 7 Grading System & Results Slip Guide
+        text: `### ZIMSEC Grade 7 HBC Grading System & Results Slip Guide
 
-**Direct Answer:** ZIMSEC Grade 7 examinations are graded on a **Units scale ranging from 1 to 9** per subject. **Unit 1 is the highest distinction** and **Unit 9 is ungraded/fail**.
-The overall candidate result is determined by adding the units obtained across all 6 subjects to get an **Aggregate (Total Units)**. The **lower the aggregate score, the better the performance**, with **6 Units (6 straight ones)** representing the highest possible perfect score.
+**Direct Answer:** ZIMSEC Grade 7 examinations use a **Units scale ranging from 1 to 9** per subject, while final candidate marks under the **2024–2030 Heritage-Based Curriculum (HBC)** combine **20% School-Based Projects (SBP)** and **80% ZIMSEC Written Examinations**. **Unit 1 is the highest distinction** and **Unit 9 is ungraded/fail**.
 
 ---
 
 ### 1. The Official Units 1 to 9 Grading Scale
 On the official ZIMSEC Grade Seven scale:
-- **Unit 1 (ONE): Distinction** (Marks ~80% - 100%): Outstanding mastery of subject concepts and exam competencies.
-- **Unit 2 (TWO): Distinction** (Marks ~70% - 79%): Excellent performance.
-- **Unit 3 (THREE): Merit** (Marks ~65% - 69%): Very good grasp of syllabus material.
-- **Unit 4 (FOUR): Credit** (Marks ~60% - 64%): Good, competent understanding.
-- **Unit 5 (FIVE): Credit** (Marks ~55% - 59%): Satisfactory performance.
-- **Unit 6 (SIX): Pass** (Marks ~50% - 54%): Minimum standard pass mark required for general secondary school progression.
-- **Unit 7 (SEVEN): Weak Pass** (Marks ~45% - 49%): Borderline pass.
-- **Unit 8 (EIGHT): Weak** (Marks ~40% - 44%): Needs significant remediation.
-- **Unit 9 (NINE): Ungraded / Fail** (Marks below 40%): Unsatisfactory; did not meet examination pass benchmarks.
+- **Unit 1 (ONE): Distinction** (~80% – 100%): Outstanding mastery of subject concepts and exam competencies.
+- **Unit 2 (TWO): Distinction** (~70% – 79%): Excellent performance.
+- **Unit 3 (THREE): Merit** (~65% – 69%): Very good grasp of syllabus material.
+- **Unit 4 (FOUR): Credit** (~60% – 64%): Good, competent understanding.
+- **Unit 5 (FIVE): Credit** (~55% – 59%): Satisfactory performance.
+- **Unit 6 (SIX): Pass** (~50% – 54%): Minimum standard pass mark for secondary school progression.
+- **Unit 7 (SEVEN): Weak Pass** (~45% – 49%): Borderline pass.
+- **Unit 8 (EIGHT): Weak** (~40% – 44%): Needs significant remediation.
+- **Unit 9 (NINE): Ungraded / Fail** (Below 40%): Did not meet examination pass benchmarks.
 
 ---
 
 ### 2. How the Overall Aggregate is Calculated
-The overall result is the arithmetic sum of the units across all **6 subjects**:
-$$\\text{Total Aggregate} = U_{\\text{English}} + U_{\\text{Math}} + U_{\\text{AST}} + U_{\\text{Indigenous}} + U_{\\text{Social Science}} + U_{\\text{PEA}}$$
+The Provisional Results Slip totals the numerical units across all **6 Core Learning Areas**:
+**Total Aggregate = U(English) + U(Mathematics) + U(Science & Technology) + U(Indigenous Language) + U(Social Science) + U(Physical Education & Arts)**
 
-- **Best Possible Aggregate:** **6 Units** (Unit 1 in all 6 subjects: $1 + 1 + 1 + 1 + 1 + 1 = 6$).
-- **Weakest Possible Aggregate:** **54 Units** (Unit 9 in all 6 subjects: $9 \\times 6 = 54$).
-- *Note:* In primary education, a candidate with an aggregate of 6 to 12 is considered in the top tier nationally.
+- **Best Possible 6-Subject Aggregate:** **6 Units** (Unit 1 in all 6 subjects: 1 + 1 + 1 + 1 + 1 + 1 = 6).
+- **Weakest Possible Aggregate:** **54 Units** (Unit 9 in all 6 subjects: 9 × 6 = 54).
+- **Best-4 Benchmark:** Traditional Form 1 screening also looks at the candidate's **best 4 subjects** (**4 to 24 units**). Candidates scoring **6 to 12 total units** sit in the top tier nationally.
 
 ---
 
-### 3. Understanding the ZIMSEC Provisional Results Slip
-The official Provisional Results Slip for the November Examinations shows:
+### 3. Understanding the ZIMSEC Provisional Results Slip & SBP Composite
+The official Provisional Results Slip displays:
 1. **Candidate Identification:** Centre Name, Candidate Number, Candidate Name, and Candidate Type (School / Private).
-2. **Four-Column Subject Results Table:**
-   - **Subject:** Name of the subject (e.g., ENGLISH, MATHEMATICS, AGRIC, SCIENCE & TECH, SHONA, SOCIAL SCIENCE, PHYSICAL EDU & ARTS).
-   - **Result:** The numerical unit awarded (e.g., 6, 5, 6, 3, 5, 7).
-   - **Status:** Candidate completion status.
-   - **Explanation:** The word spelling of the unit inside parentheses, e.g., "(SIX)", "(FIVE)", "(THREE)", "(SEVEN)".
-3. **Number of Subjects:** Confirmed at the footer as **Number of subjects: 6**.
+2. **Four-Column Subject Table:** **Subject** (English, Mathematics, Science & Technology, Shona/IsiNdebele, Social Science, Physical Education & Arts), **Result** (unit 1–9), **Status**, and **Explanation** e.g. "(THREE)".
+3. **Number of Subjects:** Confirmed at the footer as **Number of subjects: 6**, reflecting **20% SBP + 80% Exam** weighting (Circular No. 9 of 2024).
 
 ---
 
 ### 4. Form 1 Secondary School Admission Standards
 - **Top Mission & Government Boarding Schools** (e.g., Goromonzi, Kutama College, St Ignatius, Marist Nyanga, St George's, Monte Cassino, Gokomere, Fletcher): Typically shortlist candidates with aggregates between **6 and 10 units**.
-- **Day Secondary & Provincial Schools:** Generally require **Unit 6 or better** in the core subjects, especially English Language and Mathematics.`,
-        sourceTag: 'ZIMSEC Grade 7 Examination Regulations & Grading System',
+- **Day Secondary & Provincial Schools:** Generally require **Unit 6 or better** in core subjects, especially English Language and Mathematics.`,
+        sourceTag: 'ZIMSEC Grade 7 HBC Regulations & Grading System',
         suggestions: [
-          'What are the 6 Grade 7 subjects?',
-          'How do Paper 1 and Paper 2 work?',
+          'What are the 6 learning areas in Infant (ECD–Gr 2) and Junior (Gr 3–7)?',
+          'How do Primary School-Based Projects (SBP) work in Grades 3–7?',
           'What is a good aggregate for boarding schools?'
         ]
       };
@@ -2707,61 +3099,51 @@ The official Provisional Results Slip for the November Examinations shows:
 
     // B. Subject List and Curriculum inquiry (or Combined Query)
     return {
-      text: `### Official ZIMSEC Grade 7 Subjects & Examination Structure
+      text: `### Official ZIMSEC Primary Heritage-Based Curriculum (2024–2030): Infant & Junior Subjects
 
-**Direct Answer:** Under the official ZIMSEC Competency-Based and Heritage-Based Primary School Curriculum, Grade 7 candidates write exactly **6 examinable subjects**:
-1. **ENGLISH LANGUAGE** (Syllabus Code: 7010)
-2. **MATHEMATICS** (Syllabus Code: 7020)
-3. **AGRICULTURE, SCIENCE & TECHNOLOGY - AST** (Syllabus Code: 7030)
-4. **INDIGENOUS LANGUAGE** (ChiShona 7040 / IsiNdebele 7041 / Tshivenḓa / Kalanga / Shangani / Tonga / Nambya)
-5. **SOCIAL SCIENCE** (Syllabus Code: 7050 - Heritage & Social Studies, FAREME, Guidance)
-6. **PHYSICAL EDUCATION & ARTS - PEA** (Syllabus Code: 7130 / 7060 - PE, Visual Arts, Performing Arts, Mass Displays)
+**Direct Answer:** Under MoPSE's **Heritage-Based Curriculum (HBC 2024–2030)**, Primary education is split into the **Infant Module (ECD A, ECD B, Grade 1–2)** and the **Junior Module (Grades 3–7)**, streamlined into **6 Core Learning Areas** examined at Grade 7:
+1. **ENGLISH LANGUAGE** (ZIMSEC Code: 7010)
+2. **MATHEMATICS** (ZIMSEC Code: 7020 / 002)
+3. **INDIGENOUS LANGUAGE** (ChiShona 7040 / IsiNdebele 7060 / Tonga / Kalanga / Venda / Xichangana / Nambya / Sotho)
+4. **SCIENCE AND TECHNOLOGY** (ZIMSEC Code: 7150 — integrates former Agriculture 7030, Natural Science & ICT)
+5. **SOCIAL SCIENCE** (ZIMSEC Code: 7050 — integrates former Heritage-Social Studies, FAREME & Guidance)
+6. **PHYSICAL EDUCATION AND ARTS** (ZIMSEC Code: 7130 — integrates former PESMD & Visual/Performing Arts)
+
+*(Note: At **Infant level ECD A–Grade 2**, there are no national ZIMSEC written exams; the child's Indigenous Language serves as both a subject and primary medium of instruction through play-based observation.)*
 
 ---
 
-### 1. In-Depth Subject Breakdown & Exam Format
+### 1. Grade 7 HBC Subject Breakdown & Exam Format (20% SBP + 80% Exam)
 
 #### 1. English Language (7010)
-- **Paper 1 (Multiple Choice, 50 questions):** Tests reading comprehension passages, vocabulary in context, grammar (nouns, verbs, adjectives, adverbs), concord rules, prepositions, tenses, question tags, direct/indirect speech, and punctuation.
-- **Paper 2 (Free Response):**
-  - *Section A (Guided Composition):* Informal/friendly letters, formal letters, incident reports, descriptive speech, or narrative essays.
-  - *Section B (Reading Comprehension & Summary):* Passage-based factual retrieval, inference, word contextual meanings, and main idea summary.
+- **Paper 1 (Multiple Choice):** Tests comprehension, vocabulary in context, concord, prepositions, tenses, question tags, direct/indirect speech, and punctuation.
+- **Paper 2 (Free Response):** *Section A (Guided Composition)* — friendly/formal letters, incident reports, speeches, or narratives; *Section B (Reading Comprehension & Summary)*.
 
-#### 2. Mathematics (7020)
-- **Paper 1 (Multiple Choice, 50 questions):** Whole numbers up to millions, rounding off, fractions, decimals, percentages, four basic operations, money (profit, loss, simple interest), measurement (length, perimeter, area, volume, mass, time, speed), 2D/3D shapes, and data handling (graphs and averages).
-- **Paper 2 (Structured Problem Solving):** Compulsory multi-step mathematical calculations where candidates must write full working steps and units.
+#### 2. Mathematics (7020 / 002)
+- **Paper 1 (Multiple Choice) & Paper 2 (Structured Calculations):** Whole numbers, fractions, decimals, percentages, ratios, **financial literacy** (profit, loss, simple interest, budgets), measurement (area, volume, mass, time, speed), geometry, and tally/bar graphs.
 
-#### 3. Agriculture, Science & Technology - AST (7030)
-- **Curriculum Integration:** Combines Agricultural Science, Natural Science, and Information & Communication Technology (ICT).
-- **Key Focus Areas:** Soil types, crop production, farm implements, animal care; human body systems (digestive, circulatory, respiratory), disease prevention (cholera, malaria, bilharzia, nutritional deficiencies), photosynthesis, water cycle, simple machines, weather instruments, and energy; computer hardware, software, internet safety, and file management.
-- **Papers:** Paper 1 (50 Multiple Choice) and Paper 2 (Structured theory, experimental interpretation, and diagrams).
+#### 3. Indigenous Language (ChiShona 7040 / IsiNdebele 7060)
+- **Paper 1 (Multiple Choice) & Paper 2 (Rondedzero / Indaba Composition + Nzwisiso / Ukuzwisisa):** *Tsumo / Izaga* (proverbs), *Madimikira / Izitsho* (idioms), *Ukama / Ubuhlobo* (kinship), *Mitupo / Izithakazelo* (totems), *Zviera*, and letter writing.
 
-#### 4. Indigenous Languages (ChiShona 7040 / IsiNdebele 7041)
-- **Curriculum Integration:** ChiShona, IsiNdebele, or other officially recognized indigenous Zimbabwean languages.
-- **Key Focus Areas:** Nzwisiso (reading comprehension), Tsumo (proverbs), Madimikira (idioms), Zviera (taboos), Ukama (kinship terms), Zvirahwe (riddles), and Tsika dzeUnhu/Ubuntu.
-- **Papers:** Paper 1 (Multiple Choice) and Paper 2 (Rondedzero / Composition and structured comprehension/summary).
+#### 4. Science and Technology (7150)
+- **Curriculum Integration:** Unifies Agriculture, Environmental Science, Health, and ICT under HBC.
+- **Key Focus Areas:** Indigenous food preservation (*mufushwa, chimukuyu, hodzeko, dura*), soil horizons & *Pfumvudza/Intwasa*, digestive/respiratory systems, waterborne disease prevention, renewable energy (solar/Kariba hydro), weather tools, hardware, coding & cyber safety.
+- **Papers:** Paper 1 (Multiple Choice) and Paper 2 (Structured theory, farm/experiment scenarios & ICT).
 
 #### 5. Social Science (7050)
-- **Curriculum Integration:** Heritage and Social Studies (HSS), Family and Religious Studies (FAREME), and Guidance & Counselling.
-- **Key Focus Areas:** Family dynamics, national identity, national symbols (Flag, Bird, Coat of Arms, National Anthem), the 3 arms of government (Executive, Legislature, Judiciary), Constitution of Zimbabwe, Liberation struggle (First and Second Chimurenga), pre-colonial states (Great Zimbabwe, Mutapa, Rozvi, Torwa, Zulu/Ndebele kingdoms under Mzilikazi and Lobengula), transport, communication, and environmental disaster management.
-- **Papers:** Paper 1 (50 Multiple Choice) and Paper 2 (Structured short answers and case studies).
+- **Curriculum Integration:** Unifies Heritage & Social Studies, FAREME, and Guidance & Counselling.
+- **Key Focus Areas:** *Unhu/Ubuntu*, *Zunde raMambo*, **10 Provinces & Capitals**, **5 Natural Farming Regions**, National Symbols, **3 Arms of Government**, **Children's Rights** (protection under 18), First/Second Chimurenga Heroes & Shrines, **ATR, Christianity, Islam, Judaism**, and road/disaster safety.
+- **Papers:** Paper 1 (Multiple Choice) and Paper 2 (Structured short answers & heritage scenarios).
 
-#### 6. Physical Education & Arts - PEA (7130 / 7060)
-- **Curriculum Integration:** Physical Education, Visual Arts, Performing Arts (Music, Dance, Theatre), and Mass Displays.
-- **Key Focus Areas:** Health and fitness, fundamental movement skills, gymnastics, athletics, indigenous games (pada, tsoro, nhodo); drawing, painting, shading, sculpture; music theory, indigenous musical instruments (mbira, hosho, ngoma), traditional dances (mbakumba, jerusarema/mbende, muchongoyo, isitshikitsha); safety and choreography in mass displays.
-- **Papers:** Paper 1 (Multiple Choice) and Paper 2 (Structured visual, aesthetic, and performance design questions).
-
----
-
-### 2. Examination Result Representation
-- Exactly **6 subjects** appear on the candidate's official **ZIMSEC Provisional Results Slip**.
-- Each subject is assigned a unit from **1 to 9** (Unit 1 being Distinction, Unit 6 being Pass).
-- The best possible total result is **6 Units** (aggregating 1 in all 6 subjects).`,
-      sourceTag: 'ZIMSEC Official Primary Curriculum Framework • 6 Examinable Subjects',
+#### 6. Physical Education and Arts (7130)
+- **Curriculum Integration:** Unifies PE, Sport, Mass Displays, Visual Arts, Music, and Dance.
+- **Key Focus Areas:** Fitness, athletics, gymnastics, mass displays choreography, indigenous games (*nhodo, tsoro, pada*), instruments (*mbira, hosho, ngoma*), tonic solfa/staff notation, dances (*mbende/jerusarema, mbakumba, muchongoyo, isitshikitsha*), pottery (*hari*), Binga basketry, and first aid.
+- **Papers:** Paper 1 (Multiple Choice) and Paper 2 (Structured visual arts, music & sports questions).`,
+      sourceTag: 'ZIMSEC Primary HBC Framework (2024–2030) • 6 Core Learning Areas',
       suggestions: [
-        'Explain the Grade 7 grading system',
-        'What does unit 1 to 9 mean?',
-        'How is the aggregate calculated?'
+        'Explain Primary School-Based Projects (SBP) for Grades 3–7',
+        'Explain the Grade 7 Units 1 to 9 grading system',
+        'Explain Infant Module (ECD A/B–Grade 2) vs Junior Module (Grades 3–7)'
       ]
     };
   }
@@ -3092,6 +3474,144 @@ Historical Context of Vice Presidents in Zimbabwe:
       }
     }
 
+    // 4. Dedicated ZIMSEC Grading, Subject Rules, SBP 20%/80%, Specimen Papers & Command Words
+    if (
+      /\b(zimsec grading|grade 7 units|o level grading|a level points|15 points|principal pass|sbp weighting|20 percent|circular 9|circular number 9|compulsory subjects|5 compulsory|a level pathways|specimen papers|command words)\b/.test(
+        q
+      ) ||
+      (q.includes('sbp') && /\b(stage|stages|weight|example|cala|20|80|outsource|outsourcing)\b/.test(q))
+    ) {
+      const gradingEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_zimsec_grading_exams_specimen_hbc');
+      if (gradingEntry) {
+        return {
+          text: gradingEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • ZIMSEC & HBC 2024–2030 Exam Guide',
+          suggestions: gradingEntry.suggestions || []
+        };
+      }
+    }
+
+    // 5. Dedicated O-Level Heritage Studies (4006) Mastery
+    if (
+      q.includes('4006') ||
+      /\b(agents of socialisation|agents of socialization|kurova guva|umbuyiso|mukwerera|bira|nhimbe|ilima|nmmz conservation|pre-colonial tools|rural.*high-density socialisation)\b/.test(
+        q
+      ) ||
+      (q.includes('heritage studies') && /\b(o level|olevel|o-level|paper 1|paper 2|4006)\b/.test(q))
+    ) {
+      const oHeritageEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_heritage_studies_4006_olevel_mastery');
+      if (oHeritageEntry) {
+        return {
+          text: oHeritageEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • O-Level Heritage Studies (4006)',
+          suggestions: oHeritageEntry.suggestions || []
+        };
+      }
+    }
+
+    // 6. Dedicated A-Level Heritage Studies (6087) Mastery
+    if (
+      q.includes('6087') ||
+      /\b(biopiracy|mbende jerusarema|separation of powers|land apportionment act 1930|native land husbandry act|land tenure act 1969|cultural diplomacy)\b/.test(
+        q
+      ) ||
+      (q.includes('heritage studies') && /\b(a level|alevel|a-level|6087|iks|constitutionalism)\b/.test(q))
+    ) {
+      const aHeritageEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_heritage_studies_6087_alevel_mastery');
+      if (aHeritageEntry) {
+        return {
+          text: aHeritageEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • A-Level Heritage Studies (6087)',
+          suggestions: aHeritageEntry.suggestions || []
+        };
+      }
+    }
+
+    // 7. Dedicated Tertiary NASS & Education 5.0
+    if (
+      /\b(nass|national and strategic studies|three cs|conflict cooperation competition|sadc electoral guidelines|nyika inovakwa|education 5\.0|education 5 0|hexco nass|polytechnic nass)\b/.test(
+        q
+      )
+    ) {
+      const nassEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_national_strategic_studies_nass_tertiary');
+      if (nassEntry) {
+        return {
+          text: nassEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • Tertiary NASS & Education 5.0',
+          suggestions: nassEntry.suggestions || []
+        };
+      }
+    }
+
+    // 8. Dedicated Primary School-Based Projects (SBP) Guide (Grades 3–7)
+    if (
+      /\b(primary sbp|grade 7 sbp|grade 6 sbp|grade 5 sbp|grade 4 sbp|grade 3 sbp|primary school based project|chikweshe|mauyu|tsubvu|mugoti)\b/.test(
+        q
+      ) ||
+      ((_level.toLowerCase().includes('primary') || q.includes('primary') || q.includes('grade 7') || q.includes('grade 3')) &&
+        q.includes('sbp'))
+    ) {
+      const primSbpEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_primary_sbp_projects_guide');
+      if (primSbpEntry) {
+        return {
+          text: primSbpEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • Primary School-Based Projects (SBP)',
+          suggestions: primSbpEntry.suggestions || []
+        };
+      }
+    }
+
+    // 9. Dedicated Primary HBC (Infant ECD A/B–Grade 2 & Junior Grades 3–7 + 6 Learning Areas)
+    if (
+      /\b(infant school|infant module|ecd a|ecd b|junior module|primary hbc|primary curriculum|grade 3 to 7|grades 3 to 7|6 learning areas|six learning areas|7130|7150|7010|7020|7040|7060|isindebele primary|primary subjects zimbabwe)\b/.test(
+        q
+      ) ||
+      ((_level.toLowerCase().includes('primary') || /\b(primary|ecd|infant|junior)\b/.test(q)) &&
+        /\b(hbc|heritage based|heritage-based|learning areas|subjects|curriculum)\b/.test(q))
+    ) {
+      const primHbcEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_primary_hbc_infant_junior_complete');
+      if (primHbcEntry) {
+        return {
+          text: primHbcEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • Primary HBC (Infant ECD–Gr 7)',
+          suggestions: primHbcEntry.suggestions || []
+        };
+      }
+    }
+
+    // 10. Dedicated Grade 7 HBC Social Science (7050) & Science and Technology
+    if (
+      q.includes('7050') ||
+      /\b(grade 7 social science|grade 7 heritage|grade 7 science and technology|mufushwa|umfushwa|chimukuyu|hodzeko|indigenous food preservation)\b/.test(
+        q
+      )
+    ) {
+      const g7Entry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_grade7_hbc_social_science_science_tech_guide');
+      if (g7Entry) {
+        return {
+          text: g7Entry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • Grade 7 HBC Revision Guide',
+          suggestions: g7Entry.suggestions || []
+        };
+      }
+    }
+
+    // 11. Dedicated Liberation Heroes, Heroines & Shrines
+    if (
+      /\b(heroes of zimbabwe|national heroes|heroines of zimbabwe|queen lozikeyi|rekayi tangwena|herbert chitepo|josiah tongogara|chimoio|nyadzonia|freedom camp|chinhoyi seven|kamungoma|liberation shrines|sally mugabe|mama mafuyana|victoria chitepo|jason moyo|jz moyo)\b/.test(
+        q
+      )
+    ) {
+      const heroesEntry = ZIMBABWE_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'zw_liberation_shrines_heroes_heroines_complete');
+      if (heroesEntry) {
+        return {
+          text: heroesEntry.content,
+          sourceTag: 'ZEXA Verified Zimbabwe Encyclopedia • National Heroes & Liberation Shrines',
+          suggestions: heroesEntry.suggestions || []
+        };
+      }
+    }
+
     // Avoid intercepting explicitly foreign-country queries unless Zimbabwe is also referenced
     const foreignCountrySignals = [
       'south africa', 'zambia', 'botswana', 'mozambique', 'namibia', 'kenya', 'nigeria',
@@ -3104,7 +3624,7 @@ Historical Context of Vice Presidents in Zimbabwe:
 
     // Check explicit Zimbabwe/Heritage context tokens OR any specific encyclopedia keyword match
     const zimbabweContextTokens = [
-      'zimbabwe', 'zimbabwean', 'harare', 'bulawayo', 'mutare', 'gweru', 'masvingo', 'chinhoyi',
+      'zimbabwe', 'zimbabwean', 'zimsec', 'mopse', 'hexco', 'harare', 'bulawayo', 'mutare', 'gweru', 'masvingo', 'chinhoyi',
       'bindura', 'marondera', 'lupane', 'gwanda', 'chitungwiza', 'epworth', 'manicaland', 'mashonaland', 'matabeleland', 'midlands',
       'zambezi', 'limpopo', 'save river', 'kariba', 'tugwi', 'tokwe', 'mutirikwi', 'chivero', 'gwayi', 'kunzvi',
       'nyangani', 'inyangani', 'chimanimani', 'vumba', 'bvumba', 'honde valley', 'domboshava',
@@ -3115,12 +3635,16 @@ Historical Context of Vice Presidents in Zimbabwe:
       '2013 constitution', 'marriages act', 'chapter 5 17', 'education 5 0', 'universities in zimbabwe', 'pfumvudza', 'intwasa',
       'manhize', 'dinson', 'bikita', 'marange', 'chiadzwa', 'muzarabani', 'invictus', 'trabablas', 'mbudzi', 'mount hampden',
       'unhu', 'vumunhu', 'mitupo', 'mutupo', 'zunde ramambo', 'kurova guva', 'umbuyiso', 'mbira', 'hosho', 'jerusarema', 'mbende',
+      'nhimbe', 'ilima', 'mukwerera', 'bira', 'mufushwa', 'chimukuyu', 'hodzeko', 'nmmz', 'biopiracy', 'nass',
       'muchongoyo', 'isitshikitsha', 'sadza', 'isitshwala', 'madora', 'amacimbi', 'maheu', 'zumbani', 'gavakava',
       'oliver mtukudzi', 'mtukudzi', 'thomas mapfumo', 'stella chiweshe', 'kirsty coventry',
       'peter ndlovu', 'chevrons', 'mighty warriors', 'warriors', 'sables', 'vision 2030', 'nds1', 'nds2', 'sadc',
-      'dzimba dza mabwe', 'grobler', 'moffat', 'rudd concession', 'pioneer column', 'land apportionment',
+      'dzimba dza mabwe', 'grobler', 'moffat', 'rudd concession', 'pioneer column', 'land apportionment', 'land tenure',
       'solomon mutswairo', 'tsitsi dangarembga', 'charles mungoshi', 'dambudzo marechera',
-      'zimstat', '2022 census', 'population', 'hbc', 'heritage based', 'school based project', 'sbp', 'iks', 'indigenous knowledge',
+      'zimstat', '2022 census', 'population', 'hbc', 'heritage based', 'heritage studies', '4006', '6087', '7050',
+      '7010', '7020', '7040', '7060', '7130', '7150', 'infant school', 'infant module', 'ecd a', 'ecd b', 'junior module',
+      'primary hbc', 'primary sbp', 'chikweshe', 'nhodo', 'tsoro', 'mauyu', 'tsubvu', 'mugoti',
+      'school based project', 'sbp', 'cala', 'iks', 'indigenous knowledge', 'nyika inovakwa', 'three cs',
       'mwari', 'vadzimu', 'mhondoro', 'svikiro', 'njelele', 'matonjeni', 'fareme', 'zaoga', 'remba', 'lemba',
       'zdf', 'zrp', 'zpcs', 'zesa', 'zinwa', 'ema', 'potraz', 'nssa', 'zimra', 'zupco', 'natpharm', 'campfire',
       'msasa', 'munhondo', 'muchakata', 'muhacha', 'baobab', 'pangolin', 'tree planting day',
@@ -3129,7 +3653,9 @@ Historical Context of Vice Presidents in Zimbabwe:
       'gukurahundi', 'esap', 'gnu', 'gpa', 'operation restore legacy', 'cyclone idai', 'morgan tsvangirai', 'post independence',
       'full history', 'complete history', 'history of zimbabwe', 'chief justice', 'luke malaba', 'mthuli ncube',
       'finance minister', 'jacob mudenda', 'mabel chinomona', 'john mushayavanhu', 'rbz governor',
-      'lookout masuku', 'nikita mangena', 'solomon mujuru', 'ndabaningi sithole'
+      'lookout masuku', 'nikita mangena', 'solomon mujuru', 'ndabaningi sithole',
+      'mbuya nehanda', 'sekuru kaguvi', 'queen lozikeyi', 'rekayi tangwena', 'herbert chitepo', 'josiah tongogara',
+      'chimoio', 'nyadzonia', 'freedom camp', 'chinhoyi seven', 'kamungoma'
     ];
 
     const hasExplicitToken = zimbabweContextTokens.some((tok) =>
@@ -4314,31 +4840,32 @@ In official ZIMSEC examinations (Primary Social Science 7050 & O/A-Level History
       };
     }
 
-    // 6D. Compound or Explicit Multi-part Query (Include ONLY requested sections)
+    // 6D. Compound or Explicit Multi-part Query (never return an empty heading)
     const sections: string[] = [`### Respiration`];
+    const includeAllSections = !decomp.asksDefinition && !decomp.asksProcess && !asksEquation;
 
-    if (decomp.asksDefinition) {
+    if (decomp.asksDefinition || includeAllSections) {
       const def = isPrimary
         ? '**Respiration** is the chemical process by which living cells break down digested food (glucose) using oxygen to **release energy** needed for life processes, producing carbon dioxide and water as waste products.'
         : '**Respiration** is the biochemical process occurring inside living cells whereby organic food substances (primarily glucose) are broken down through enzymatic reactions to **release energy in the form of ATP (adenosine triphosphate)** for cellular work.';
       sections.push(`#### 1. What is Respiration?\n${def}`);
     }
 
-    if (decomp.asksProcess) {
+    if (decomp.asksProcess || includeAllSections) {
       const headingNum = sections.length;
       if (isPrimary) {
-        sections.push(`#### ${headingNum}. The Process of Respiration\n1. **Absorption of Glucose:** Digested food (glucose) from the small intestine is absorbed into the bloodstream and delivered to body cells.\n2. **Inhalation of Oxygen:** Oxygen inhaled into the lungs diffuses across the alveoli into red blood cells and is carried to cells.\n3. **Chemical Reaction Inside Cells:** Inside every cell, oxygen reacts with glucose to break it down and unlock stored chemical energy.\n4. **Energy Release:** Energy is released to keep the body warm, build new cells, repair damaged tissues, and power muscle movement.\n5. **Removal of Waste Products:** Carbon dioxide and water vapor produced as by-products are carried by blood back to the lungs and exhaled.`);
+        sections.push(`#### ${headingNum}. The Process of Respiration\n1. **Absorption of Glucose:** Digested food (glucose) from the small intestine is absorbed into the bloodstream and delivered to body cells.\n2. **Inhalation of Oxygen:** Oxygen inhaled into the lungs diffuses across the alveoli into red blood cells and is carried to cells.\n3. **Chemical Reaction Inside Cells:** Inside every cell, oxygen reacts with glucose to break it down and unlock stored chemical energy.\n4. **Energy Release:** Energy is released to keep the body warm, build new cells, repair damaged tissues, and power muscle movement.\n5. **Removal of Waste Products:** Carbon dioxide and water vapour produced as by-products are carried by blood back to the lungs and exhaled.`);
       } else {
-        sections.push(`#### ${headingNum}. The Process of Cellular Respiration\n1. **Glycolysis (Cytoplasm):** Glucose is split into pyruvate, yielding 2 ATP without oxygen.\n2. **Krebs Cycle (Mitochondria):** Pyruvate is oxidized, releasing $CO_2$ and generating NADH/$FADH_2$.\n3. **Electron Transport Chain:** Hydrogen electrons produce $H_2O$ and ~32-34 ATP.\n4. **Energy Utilization:** ATP powers cellular work.`);
+        sections.push(`#### ${headingNum}. The Process of Cellular Respiration\n1. **Glycolysis (Cytoplasm):** Glucose (6C) is phosphorylated and split into two pyruvate (3C) molecules, yielding net **2 ATP** and **2 NADH** anaerobically.\n2. **Link Reaction & Krebs Cycle (Mitochondrial Matrix):** Pyruvate forms acetyl-CoA, entering the cyclic oxidation pathway that releases **CO₂** and reduces **NADH** and **FADH₂**.\n3. **Oxidative Phosphorylation / Electron Transport Chain (Inner Mitochondrial Cristae):** High-energy electrons pass along carriers to oxygen (terminal acceptor), driving **chemiosmotic ATP synthesis (~32–34 ATP)** and forming **H₂O**.\n4. **Energy Utilization:** ATP powers active transport, protein synthesis, muscle contraction, and thermoregulation.`);
       }
     }
 
-    if (asksEquation) {
+    if (asksEquation || includeAllSections) {
       const headingNum = sections.length;
       if (isPrimary) {
         sections.push(`#### ${headingNum}. Word Equation for Respiration\n**Glucose + Oxygen → Carbon Dioxide + Water + Energy**\n\n- **Reactants:** Glucose and Oxygen.\n- **Products:** Energy, Carbon dioxide, and Water.`);
       } else {
-        sections.push(`#### ${headingNum}. Equations for Aerobic Respiration\n* **Word Equation:** Glucose + Oxygen → Carbon Dioxide + Water + Energy (ATP)\n* **Balanced Chemical Equation:** $$C_6H_{12}O_6 + 6O_2 \\rightarrow 6CO_2 + 6H_2O + 2880\\text{ kJ}$$`);
+        sections.push(`#### ${headingNum}. Equations for Aerobic Respiration\n- **Word Equation:** Glucose + Oxygen → Carbon Dioxide + Water + Energy (ATP)\n- **Balanced Chemical Equation:** C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 2,880 kJ`);
       }
     }
 
@@ -4828,34 +5355,28 @@ Carbon Dioxide + Water → Glucose + Oxygen (in the presence of sunlight and chl
     const decomp = this.decomposeQuestion(question);
     const isPrimary = level.toLowerCase().includes('grade') || level.toLowerCase().includes('primary');
 
-    const asksDiffusion = q.includes('diffusion') && !q.includes('osmosis');
-    const asksActiveTransport = q.includes('active transport');
+    const asksDiffusion = q.includes('diffusion') && !q.includes('osmosis') && !q.includes('active transport');
+    const asksActiveTransport = q.includes('active transport') && !q.includes('osmosis') && !q.includes('cell structure');
 
     // 1. Diffusion
     if (asksDiffusion) {
       const sections: string[] = [];
       sections.push(`### Diffusion`);
 
-      if (decomp.asksDefinition) {
+      if (decomp.asksDefinition || !decomp.asksExamples) {
         sections.push(`#### 1. What is Diffusion?
-**Diffusion** is the net movement of particles from a region of higher concentration to a region of lower concentration down a concentration gradient as a result of their random kinetic motion.`);
+**Diffusion** is the net movement of particles from a region of higher concentration to a region of lower concentration down a concentration gradient as a result of their random kinetic motion (passive process requiring no cellular ATP).`);
       }
 
-      if (decomp.asksProcess || (!decomp.asksDefinition && !decomp.asksExamples)) {
-        const h = decomp.asksDefinition ? '#### 2. Factors Affecting the Rate of Diffusion' : '#### Factors Affecting the Rate of Diffusion';
-        sections.push(`${h}
+      sections.push(`#### ${sections.length}. Factors Affecting the Rate of Diffusion
 - **Concentration Gradient:** A steeper difference in concentration increases the rate of diffusion.
 - **Temperature:** Higher temperature gives particles more kinetic energy, making them move faster.
 - **Surface Area:** A larger membrane surface area allows more particles to diffuse at the same time.
 - **Diffusion Distance:** A thinner membrane or shorter distance speeds up diffusion.`);
-      }
 
-      if (decomp.asksExamples) {
-        const h = sections.length > 1 ? `#### ${sections.length}. Key Biological Examples` : '#### Key Biological Examples';
-        sections.push(`${h}
+      sections.push(`#### ${sections.length}. Key Biological Examples
 - **In Human Lungs:** Oxygen diffuses from alveoli into blood capillaries; carbon dioxide diffuses from blood into alveoli.
 - **In Plant Leaves:** Carbon dioxide diffuses into leaf cells through open stomata; oxygen diffuses out.`);
-      }
 
       return {
         text: sections.join('\n\n'),
@@ -4873,25 +5394,19 @@ Carbon Dioxide + Water → Glucose + Oxygen (in the presence of sunlight and chl
       const sections: string[] = [];
       sections.push(`### Active Transport`);
 
-      if (decomp.asksDefinition) {
+      if (decomp.asksDefinition || !decomp.asksExamples) {
         sections.push(`#### 1. What is Active Transport?
-**Active Transport** is the movement of particles through a cell membrane from a region of lower concentration to a region of higher concentration (against a concentration gradient) using energy from cellular respiration (ATP) and carrier proteins.`);
+**Active Transport** is the movement of particles through a cell membrane from a region of lower concentration to a region of higher concentration (against a concentration gradient) using energy from cellular respiration (ATP) and specific carrier proteins.`);
       }
 
-      if (decomp.asksProcess || (!decomp.asksDefinition && !decomp.asksExamples)) {
-        const h = decomp.asksDefinition ? '#### 2. Key Features of Active Transport' : '#### Key Features of Active Transport';
-        sections.push(`${h}
+      sections.push(`#### ${sections.length}. Key Features of Active Transport
 - **Direction:** Moves particles **against** the concentration gradient (from low to high concentration).
-- **Energy Requirement:** Requires **cellular energy (ATP)** produced by mitochondria during respiration.
-- **Carrier Proteins:** Membrane proteins bind to specific particles and actively pump them across.`);
-      }
+- **Energy Requirement:** Requires **cellular energy (ATP)** produced by mitochondria during aerobic respiration (cyanide or lack of O₂ halts active transport).
+- **Carrier Proteins:** Specific membrane protein pumps bind solutes and change shape to move them across the lipid bilayer.`);
 
-      if (decomp.asksExamples) {
-        const h = sections.length > 1 ? `#### ${sections.length}. Biological Examples` : '#### Biological Examples';
-        sections.push(`${h}
-- **In Plants:** Root hair cells absorb mineral ions (nitrates, potassium) from low soil concentrations.
-- **In Humans:** Small intestine epithelial cells absorb glucose against a concentration gradient.`);
-      }
+      sections.push(`#### ${sections.length}. Biological Examples
+- **In Plants:** Root hair cells absorb mineral ions (nitrates NO₃⁻, potassium K⁺) from dilute soil solutions into higher cell concentrations.
+- **In Humans:** Small intestine epithelial cells absorb glucose and amino acids into the bloodstream even when gut lumen concentration falls below blood concentration.`);
 
       return {
         text: sections.join('\n\n'),
@@ -6393,13 +6908,16 @@ Fractions represent equal parts of a whole. ZIMSEC tests all four operations and
 
     // 4. Commercial Arithmetic: Profit, Loss, Discount, Simple Interest
     if (
-      q.includes('simple interest') ||
-      q.includes('principal') ||
-      q.includes('cost price') ||
-      q.includes('selling price') ||
-      q.includes('profit') ||
-      q.includes('loss') ||
-      q.includes('discount')
+      (q.includes('simple interest') ||
+        /\bprincipal\b/.test(q) ||
+        q.includes('cost price') ||
+        q.includes('selling price') ||
+        /\bprofit\b/.test(q) ||
+        /\bloss\b/.test(q) ||
+        /\bdiscount\b/.test(q)) &&
+      !/\b(profitability|ratio analysis|ias 7|cash flow|balance sheet|trial balance|double[- ]entry|monopoly|oligopoly|perfect competition|marginal)\b/i.test(
+        q
+      )
     ) {
       let directAnswer = '';
       if (q.includes('simple interest') || q.includes('interest')) {
@@ -8797,25 +9315,39 @@ KusiNdebele sebanga lesi-7 kuhlolwa izaga, izitsho, kanye lohlelo lolimi:
     level: string,
     intent: QuestionIntent
   ): SynthesisResult | null {
-    const normLevel = (level || '').toLowerCase();
+    const normLevel = (level || '').toLowerCase().replace(/[-\s]/g, '');
     const qLower = question.toLowerCase().trim();
 
-    // Guard: Do not hijack pure physics, astronomy, chemistry, or computing questions (e.g. "What is gravity?" -> peristalsis)
+    // Guard: Do not hijack non-biology domains (physics, chemistry, computing, Zimbabwe HBC, Heritage Studies, History, NASS, grading)
     if (
-      /\b(gravity|gravitational|black hole|solar system|planet|galaxy|orbit|relativity|quantum|electricity|voltage|ohm|circuit|magnet|tectonic|volcano)\b/i.test(qLower) &&
-      !/\b(peristalsis|digestion|oesophagus|esophagus|swallow|stomach|gravitropism|clinostat|seedling|root)\b/i.test(qLower)
+      (/\b(gravity|gravitational|black hole|solar system|planet|galaxy|orbit|relativity|quantum|electricity|voltage|ohm|circuit|magnet|tectonic|volcano|zimsec|hbc|heritage|4006|6087|7050|7130|7150|7010|7020|7040|7060|ecd|infant school|junior module|sbp|cala|circular|grading|principal pass|15 points|nass|education 5|three cs|sadc|nmmz|biopiracy|marriages act|nhimbe|kurova guva|umbuyiso|mukwerera|bira|zunde|chimoio|nyadzonia|freedom camp|chinhoyi|nehanda|kaguvi|lozikeyi|tongogara|chitepo|nkomo|mugabe|chimurenga|mufushwa|farming region|10 provinces|unhu|ubuntu|chikweshe|nhodo|tsoro|mauyu|climate change|french revolution|world war|monopoly|oligopoly|perfect competition|born haber|enthalpy|chemical equilibria|thermodynamics|contract|roman dutch|customary law|ias 7|cash flow|balance sheet|doppler|snell|refraction|solid|quantization|eigenvalue|calculus|integral|swot|pestle|porter|ansoff)\b/i.test(
+        qLower
+      ) &&
+        !/\b(peristalsis|oesophagus|esophagus|swallow|gravitropism|clinostat|seedling)\b/i.test(
+          qLower
+        ))
     ) {
       return null;
     }
 
     // Guard: Do not intercept Primary or A-Level questions with O-Level Biology unless query explicitly relates to biology
     if (normLevel.includes('primary') || normLevel.includes('alevel')) {
-      const isBioQuery = qLower.includes('bio') || qLower.includes('cell') || qLower.includes('enzyme') || qLower.includes('photosynthesis') || qLower.includes('osmosis') || qLower.includes('respiration') || qLower.includes('digestion');
+      const isBioQuery =
+        /\b(bio|biology|cell|enzyme|photosynthesis|osmosis|respiration|digestion|calvin)\b/i.test(qLower) &&
+        !qLower.includes('farming region');
       if (!isBioQuery) return null;
     }
 
     const entry = KnowledgeStore.lookupOLevelBiologyQuestion(question);
     if (!entry) return null;
+
+    // Never return a 1-sentence MCQ snippet when the user asks a broad explanatory/comparison prompt
+    if (
+      (entry.answer || '').trim().length < 320 &&
+      /\b(explain|describe|discuss|compare|contrast|stages|mechanisms|detail|what is photosynthesis)\b/i.test(qLower)
+    ) {
+      return null;
+    }
 
     return {
       text: entry.answer,
@@ -8843,10 +9375,12 @@ KusiNdebele sebanga lesi-7 kuhlolwa izaga, izitsho, kanye lohlelo lolimi:
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const qLower = question.toLowerCase().trim();
 
-    // Do not intercept if question is asking for detailed multi-step comparison, math calculation, or exam breakdown
+    // Do not intercept if question is asking for detailed multi-step explanation, comparison, math calculation, or exam breakdown
     if (
       qLower.includes('difference between') ||
-      qLower.includes(' versus ') ||
+      qLower.includes('compare') ||
+      qLower.includes('contrast') ||
+      qLower.includes('versus') ||
       qLower.includes(' vs ') ||
       qLower.includes('calculate') ||
       qLower.includes('solve') ||
@@ -8857,8 +9391,16 @@ KusiNdebele sebanga lesi-7 kuhlolwa izaga, izitsho, kanye lohlelo lolimi:
       qLower.includes('formation of') ||
       qLower.includes('components of') ||
       qLower.includes('process of') ||
+      qLower.includes('stages of') ||
       qLower.includes('how does') ||
-      qLower.includes('surplus')
+      qLower.includes('how is') ||
+      qLower.includes('how do') ||
+      qLower.includes('surplus') ||
+      qLower.includes('balance sheet') ||
+      qLower.includes('perspectives') ||
+      qLower.includes('principles') ||
+      qLower.includes('properties') ||
+      qLower.includes('applications')
     ) {
       return null;
     }
@@ -9385,14 +9927,51 @@ KusiNdebele sebanga lesi-7 kuhlolwa izaga, izitsho, kanye lohlelo lolimi:
       };
     }
 
+    // Zviera, Zvirahwe neNhetembo dzeMadzinza
+    if (
+      qLower.includes('zviera') ||
+      qLower.includes('zvirahwe') ||
+      qLower.includes('nhetembo') ||
+      qLower.includes('madzinza') ||
+      qLower.includes('mitupo') ||
+      qLower.includes('zvidavo')
+    ) {
+      return {
+        text: `### ChiShona: Zviera, Zvirahwe neNhetembo dzeMadzinza
+
+1. **Zviera (Taboos & Moral/Environmental Safeguards):**
+- Zviera itsika dzakagadzirwa nemadzitateguru dzekudzivirira hunhu, zvisikwa, nekuchengetedza tsika dzeUnhu.
+- *Mienzaniso:* Kusagarira munhu mudzimai pachingwa (chinokonzera tsvarakadenga), kusauraya kana kudya mhuka yemutupo wako (kuzvidza madzinza), uye kusasvipira mutsime (kuchengetedza utsana hwemvura).
+
+2. **Zvirahwe (Traditional Riddles):**
+- Zvirahwe mitambo yemafungiro inovandudza njere, kukurumidza kufunga, uye kuchengetedza mutauro weChiShona.
+- *Mienzaniso:* *"Chikomo chidiki chinodarikwa nemunhu wese"* → **Chikumbaridzo (Doorstep)**; *"Nzira mbiri dzinoenda kugomo dzisingasanganisi"* → **Mhuno (Nostrils)**.
+
+3. **Nhetembo dzeMadzinza, Mitupo neZvidavo (Clan Praise Poetry):**
+- Dzinoshandiswa pakutenda, kukumbira mvura kumidzimu, kurera vana kuti vazive dzinza ravo, uye kudzivirira makunakuna (kuroorana kwemutupo mumwe).
+- *Mienzaniso yeMitupo neZvidavo:* **Shumba (Murambwi / Nyamuzihwa)**, **Moyo (Chirandu / Dhewa)**, **Soko (Vudzijena / Mukanya)**, uye **Zhou (Samanyanga / Mhukahuru)**.`,
+        sourceTag: `ZIMSEC ${level} ChiShona • Zviera, Zvirahwe neMadzinza`,
+        suggestions: [
+          'Tsanangura tsumo dzekubatana muChiShona',
+          'Chii chinonzi nyaudzosingwi muChiShona?',
+          'Ndezvipi zvikamu zverondedzero yakanaka?'
+        ]
+      };
+    }
+
     // General Shona query fallback
     return {
       text: `### Zvidzidzo zveZIMSEC muChiShona: ${question}
 
-Pachidzidzo ichi cheZIMSEC:
-- Nyora pfungwa huru dzakajeka maererano nezvabvunzwa.
-- Shandisa mashoko akakodzera echidzidzo uye zviratidzo zvinotsigira mhinduro yako.
-- Tevedzera mitemo yebvunzo maererano nemashoko anoti: Tsanangura, Taura, kana Doma.`,
+1. **Tsananguro Hurukuru:**
+- Nyora pfungwa huru dzakajeka uye dzakarongeka maererano nemusoro wabvunzwa muChiShona chakanaka chisina mabhii akasanganiswa neChiRungu pasina chikonzero.
+
+2. **Zvidzidzo Zvikuru zveChiShona Zvinotariswa:**
+- **Mutauro neDudziro:** Tsumo, madimikira, nyaudzosingwi, mipanda yemazita (Noun classes), nezviito.
+- **Tsika neNhoroondo:** Zviera, zvirahwe, mitupo nezvidavo, pamwe neUnhu/Ubuntu munharaunda dzeZimbabwe.
+
+3. **Mazano eKunyora Bvunzo:**
+- Shandisa mienzaniso yakajeka, pindura zviri mumubvunzo (Tsanangura, Enzanisa, kana Doma), uye chengetedza zviperengo zvakakodzera.`,
       sourceTag: `ZIMSEC ${level} • ChiShona neZvidzidzo`,
       suggestions: [
         'Tsanangura zvizere nemienzaniso',
@@ -9479,12 +10058,50 @@ Pachidzidzo ichi cheZIMSEC:
       };
     }
 
+    // Izaga zesiNdebele / Ubuntu (Umuntu ngumuntu ngabantu)
+    if (
+      qLower.includes('umuntu ngumuntu') ||
+      qLower.includes('ubuntu') ||
+      qLower.includes('isaga') ||
+      qLower.includes('izaga') ||
+      qLower.includes('izisho')
+    ) {
+      return {
+        text: `### IsiNdebele: Izaga le Ubuntu — *"Umuntu ngumuntu ngabantu"*
+
+1. **Ingcazelo Yesaga (Core Meaning):**
+- Isaga esithi **"Umuntu ngumuntu ngabantu"** sitsho ukuthi umuntu uyaba ngumuntu oqotho kuphela ngokubambisana, ukuhloniphana, lokusizana labanye abantu emphakathini. Akulamuntu ongaphila yedwa ngaphandle kwabanye.
+
+2. **Imithetho Ye-Ubuntu Empilweni Yansuku Zonke:**
+- **Inhlonipho (Respect):** Ukuhlonipha abadala, abazali, ababalisi, labatsha.
+- **Ukubambisana (*Ilima*):** Ukuphathisana emisebenzini enzima njengokulima, ukuvuna, loba ngesikhathi somunyu (imicimbi yokufelwa).
+- **Umusa loBubele (Hospitality & Compassion):** Ukupha osweleyo, ukunakekela izintandane labalupheleyo, lokwamukela izethekeli ngenhliziyo emhlophe.
+- **Ubulungiswa leQotho (Honesty & Integrity):** Ukukhuluma iqiniso, ukuziphatha kahle, lokubalekela ubusela kumbe ukuzikhukhumeza.
+
+3. **Ezinye Izaga Ezihambelana Lesi:**
+- *"Izandla ziyagezana"* — Abantu bayasizana ukuze impilo iphumelele.
+- *"Inala kayihambi ngamunye"* kumbe *"Isihlahla asimisi ngamagatsha amancane"* — Ubumbano luletha amandla empumelelweni.`,
+        sourceTag: `ZIMSEC ${level} IsiNdebele • Izaga leUbuntu`,
+        suggestions: [
+          'Chaza ezinye izaga zesiNdebele ezithathu lezincazelo zazo',
+          'UJoshua Nkomo wayengubani?',
+          'Chaza ngezigaba zamabizo esiNdebeleni'
+        ]
+      };
+    }
+
     return {
       text: `### Izifundo zeZIMSEC ngesiNdebele: ${question}
 
-1. **Izimpawu Ezibalulekileyo:**
-- Beka imicijo yakho ngokucacileyo ulandela izihloko zomlando loba zesiNdebele zeZIMSEC.
-- Sebenzisa izibonelo zomlando weZimbabwe ezifaneleyo kanye lezaga (*Izaga*) loba amagama afaneleyo esifundo.`,
+1. **Ingcazelo Eqondileyo Lesisekelo Sesifundo:**
+- Bhala ingcazelo ecacileyo ngesiNdebele esihlukileyo (ukusebenzisa amabizo aqondileyo, izenzo, lezihlanganiso ezifaneleyo) ngokuya ngesihloko seZIMSEC obuziweyo.
+
+2. **Imicijo Emikhulu Lezibonelo:**
+- **Uhlelo lolimi (*Grammar*):** Qaphela izigaba zamabizo (njenge-Class 1 *umuntu*, Class 2 *abantu*, Class 7 *isihlalo*), izivumelwano zenhloko, lezinkathi zesenzo.
+- **Imibhalo leMasiko:** Sebenzisa izaga (*izaga*) ezifana lokuthi *"Umuntu ngumuntu ngabantu"*, izisho (*izisho*), lemzekeliso yemihla ngemihla yeZimbabwe.
+
+3. **Indlela Yokuphendula Emhlanganweni WeZIMSEC:**
+- Hlela impendulo yakho ngamaphuzu acacileyo, uxwaye ukuhlanganisa amagama esiNgisi uma kungadingeki, futhi uphinde uhlole ukupela amagama ngokuqondileyo.`,
       sourceTag: `ZIMSEC ${level} • IsiNdebele leMlando`,
       suggestions: [
         'Ngubani umongameli weZimbabwe khathesi?',
@@ -9545,8 +10162,17 @@ Pachidzidzo ichi cheZIMSEC:
       }
     }
 
-    // 4. BEC Examination System, PSLE / JCE / BGCSE / BQA
-    if (/\b(psle|jce|bgcse|bec grading|bec exam|bec subject|botswana examinations council|bqa|grades in botswana|points system|grading in botswana)\b/.test(q)) {
+    // 4. BEC Examination System, PSLE / JCE / BGCSE / BQA (only when asking about exam structure/grading/subjects, not subject topics qualified with "in BGCSE"/"for PSLE")
+    const isBecSubjectTopicQualifier =
+      /\b(comprehension|punctuation|bodmas|fractions|decimals|trigonometry|circle theorems|mensuration|bearings|ohm|circuits|dryland|rangeland|carrying capacity|cattle|soil|photosynthesis|digestion|formal letters|refraction|snell|light|calculus|integration|probability|statistics|newton|chemistry|physics|biology)\b/i.test(
+        q
+      );
+    if (
+      !isBecSubjectTopicQualifier &&
+      /\b(psle|jce|bgcse|bec grading|bec exam|bec subject|botswana examinations council|bqa|grades in botswana|points system|grading in botswana)\b/.test(
+        q
+      )
+    ) {
       const edu = BOTSWANA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'bw_education_bec_system');
       if (edu) {
         return {
@@ -9569,13 +10195,20 @@ Pachidzidzo ichi cheZIMSEC:
       }
     }
 
-    // 6. Geography, 10 Districts, Okavango Delta, Makgadikgadi, Kalahari
+    // 6. Geography, 10 Districts, Okavango Delta, Makgadikgadi, Kalahari (plus National Flag if requested together)
     if (/\b(10 districts|districts of botswana|okavango|makgadikgadi|kalahari|ckgr|tsodilo|chobe|limpopo|boteti|kazungula)\b/.test(q)) {
       const geo = BOTSWANA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'bw_geography_districts');
+      const over = BOTSWANA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'bw_overview_identity');
       if (geo) {
+        const wantsFlagOrSymbols = q.includes('flag') || q.includes('coat of arms') || q.includes('symbol');
+        const combinedText = wantsFlagOrSymbols && over
+          ? `${geo.content}\n\n---\n\n${over.content}`
+          : geo.content;
         return {
-          text: geo.content,
-          sourceTag: 'ZEXA Verified Botswana Encyclopedia • 10 Districts & Physical Geography',
+          text: combinedText,
+          sourceTag: wantsFlagOrSymbols
+            ? 'ZEXA Verified Botswana Encyclopedia • 10 Districts & National Symbols'
+            : 'ZEXA Verified Botswana Encyclopedia • 10 Districts & Physical Geography',
           suggestions: geo.suggestions || []
         };
       }
@@ -9609,6 +10242,9 @@ Pachidzidzo ichi cheZIMSEC:
     }
 
     // 9. General Keyword Scorer across all Botswana Encyclopedia Entries
+    if (isBecSubjectTopicQualifier) {
+      return null;
+    }
     const foreignCountrySignals = [
       'zimbabwe', 'south africa', 'zambia', 'mozambique', 'namibia', 'kenya', 'nigeria',
       'ghana', 'tanzania', 'malawi', 'united kingdom', 'united states', 'england', 'france', 'japan'
@@ -9746,11 +10382,38 @@ Pachidzidzo ichi cheZIMSEC:
     const q = question.toLowerCase().replace(/[^\w\s-]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!q) return null;
 
-    // 1. Direct Presidents / Constitutional Governance / GNU 2024 / 3 Arms of State
+    // 1. Combined 9 Provinces + Post-1994 Presidents / Languages queries
+    const asksProvinces = /\b(9 provinces|nine provinces|provinces of south africa|three capitals|3 capitals|national capitals)\b/.test(q);
+    const asksPresidents = /\b(ramaphosa|cyril ramaphosa|paul mashatile|mashatile|deputy president|president|presidents|gnu|government of national unity|nelson mandela|thabo mbeki|kgalema motlanthe|jacob zuma|chapter 9|public protector|constitutional court|national assembly|ncop|arms of government)\b/.test(q);
+    const asksLanguages = /\b(12 official languages|official languages of south africa|sasl|south african sign language)\b/.test(q);
+
+    if (asksProvinces && asksPresidents && !q.includes('zimbabwe') && !q.includes('botswana')) {
+      const geo = SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'za_geography_provinces');
+      const pres = SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'za_governance_presidents');
+      if (geo && pres) {
+        return {
+          text: `${geo.content}\n\n---\n\n${pres.content}`,
+          sourceTag: 'ZEXA Verified South Africa Encyclopedia • 9 Provinces & All Post-1994 Presidents',
+          suggestions: geo.suggestions || []
+        };
+      }
+    }
+
+    if (asksProvinces && asksLanguages && !q.includes('zimbabwe') && !q.includes('botswana')) {
+      const geo = SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'za_geography_provinces');
+      const lang = SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'za_languages_ubuntu');
+      if (geo && lang) {
+        return {
+          text: `${geo.content}\n\n---\n\n${lang.content}`,
+          sourceTag: 'ZEXA Verified South Africa Encyclopedia • 9 Provinces & 12 Official Languages',
+          suggestions: lang.suggestions || []
+        };
+      }
+    }
+
+    // 1b. Direct Presidents / Constitutional Governance / GNU 2024 / 3 Arms of State
     if (
-      /\b(ramaphosa|cyril ramaphosa|paul mashatile|mashatile|deputy president|president|presidents|gnu|government of national unity|nelson mandela|thabo mbeki|kgalema motlanthe|jacob zuma|chapter 9|public protector|constitutional court|national assembly|ncop|arms of government)\b/.test(
-        q
-      ) &&
+      asksPresidents &&
       !q.includes('zimbabwe') &&
       !q.includes('botswana')
     ) {
@@ -9797,10 +10460,17 @@ Pachidzidzo ichi cheZIMSEC:
     }
 
     // 4. DBE CAPS Phases, NSC Matric Pass Levels (Bachelor / Diploma / Higher Certificate), APS, SAQA NQF
-    if (
-      /\b(caps|nsc|matric|bachelor pass|bachelors pass|diploma pass|higher certificate|senior phase|fet phase|foundation phase|intermediate phase|saqa|nqf|umalus|umalusi|aps score|grading in south africa|subjects in south africa|pass requirements)\b/.test(
+    // Only route here when asking about CAPS/NSC rules, grading, pass requirements, or school phases — NOT when "in CAPS" is just a topic qualifier!
+    const isCapsSubjectTopicQualifier =
+      /\b(doppler|physical sciences|life sciences|comprehension|parts of speech|summary writing|bodmas|place value|fractions|accounting equation|vat|paye|tari?ffs|bmi|trigonometry|circle theorems|circuits|ohm|photosynthesis|diffusion|osmosis|atomic structure|snell|refraction|drainage basin|mapwork|calculus|ias 7|cash flow|monopoly|swot|shock|shakespeare)\b/i.test(
         q
-      )
+      );
+    if (
+      !isCapsSubjectTopicQualifier &&
+      (/\b(bachelor'?s? pass|diploma pass|higher certificate|senior phase|fet phase|foundation phase|intermediate phase|saqa|nqf|umalusi|aps score|grading in south africa|subjects in south africa|pass requirements|pass rules)\b/.test(
+        q
+      ) ||
+        /\b(nsc|matric|caps)\b/.test(q) && /\b(pass|rule|rules|phase|phases|grading|system|level|levels|requirement|requirements)\b/.test(q))
     ) {
       const edu = SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES.find((e) => e.id === 'za_education_caps_nsc');
       if (edu) {
@@ -9829,7 +10499,9 @@ Pachidzidzo ichi cheZIMSEC:
     }
 
     // 6. 12 Official Languages (including SASL), Ubuntu & Cultural Heritage
+    const isLawConstitutionalQuery = /\b(transformative constitutionalism|section 36|limitations clause)\b/i.test(q);
     if (
+      !isLawConstitutionalQuery &&
       /\b(12 official languages|official languages of south africa|sasl|south african sign language|ubuntu|umuntu ngumuntu ngabantu|isizulu|isixhosa|afrikaans|sepedi|sesotho|tshivenda|xitsonga|isindebele|siswati|heritage day)\b/.test(
         q
       )
@@ -9884,6 +10556,9 @@ Pachidzidzo ichi cheZIMSEC:
     }
 
     // 9. General Keyword Scorer across all South Africa Encyclopedia Entries
+    if (isCapsSubjectTopicQualifier || isLawConstitutionalQuery) {
+      return null;
+    }
     const foreignCountrySignals = [
       'zimbabwe', 'botswana', 'zambia', 'mozambique', 'namibia', 'kenya', 'nigeria',
       'ghana', 'tanzania', 'malawi', 'united kingdom', 'united states', 'england', 'france', 'japan'
@@ -10057,7 +10732,22 @@ Pachidzidzo ichi cheZIMSEC:
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
-    const boardLabel = isZim ? 'ZIMSEC' : isBw ? 'BEC' : isZa ? 'CAPS' : activeCountry;
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
+    const boardLabel = isZim
+      ? 'ZIMSEC'
+      : isBw
+      ? 'BEC'
+      : isZa
+      ? 'CAPS'
+      : isNg
+      ? 'WAEC / NECO'
+      : isKe
+      ? 'KNEC / KCSE'
+      : isZm
+      ? 'ECZ'
+      : activeCountry;
     const rawContent = matchedChunk.content || '';
     const topicTitle = matchedChunk.topic || 'Syllabus Topic';
     const subject = matchedChunk.subject || level;
@@ -10079,6 +10769,12 @@ Pachidzidzo ichi cheZIMSEC:
             ? `How is ${topicTitle} examined in BEC?`
             : isZa
             ? `How is ${topicTitle} examined in CAPS / NSC?`
+            : isNg
+            ? `How is ${topicTitle} examined in WAEC / NECO?`
+            : isKe
+            ? `How is ${topicTitle} examined in KNEC / KCSE?`
+            : isZm
+            ? `How is ${topicTitle} examined in ECZ?`
             : `How is ${topicTitle} tested in exams?`
         ]
       };
@@ -10134,179 +10830,61 @@ Pachidzidzo ichi cheZIMSEC:
       };
     }
 
-    // 1. Strip raw syllabus administrative / curriculum framework boilerplate
-    let clean = rawContent
-      .replace(/### Grade 7 [^\n]+/g, '')
-      .replace(/\*\*Curriculum Context:\*\*.*?\n/gi, '')
-      .replace(/#### Official ZIMSEC HBC Learning Objectives.*?\n/gi, '')
-      .replace(/- \*\*Learner Competency:\*\*.*?\n/gi, '')
-      .replace(/##### Subtopic:.*?\n/gi, '')
-      .replace(/FORM OF ASSESSMENT[\s\S]*?(?=\n\n|$)/gi, '')
-      .replace(/School Based Continuous Assessment[\s\S]*?(?=\n\n|$)/gi, '')
-      .replace(/REVISION CHECKLIST[\s\S]*?(?=KEY SEARCH TERMS|APPLICATION QUESTIONS|EXAM MASTERY|RAPID REVISION|$)/gi, '')
-      .replace(/APPLICATION QUESTIONS[\s\S]*?(?=RAPID REVISION|EXAM MASTERY|$)/gi, '')
-      .replace(/KEY SEARCH TERMS[\s\S]*?(?=EXAM MASTERY|APPLICATION QUESTIONS|RAPID REVISION|$)/gi, '')
-      .replace(/EXAM MASTERY[\s\S]*?(?=APPLICATION QUESTIONS|RAPID REVISION|$)/gi, '')
-      .replace(/RAPID REVISION[\s\S]*$/gi, '')
-      .replace(/DETAILED STUDY AND EXAMINATION NOTES[\s\S]*?(?=Core terminology|Understanding relationships|$)/gi, '')
-      .replace(/Revision checklist:[\s\S]*$/gi, '')
-      .replace(/Common errors to avoid:[\s\S]*?(?=Revision checklist|$)/gi, '')
-      .trim();
-
-    const qLower = question.toLowerCase();
-
-    // 2. Detect what is specifically being asked
-    const asksProcess = qLower.includes('process') || qLower.includes('steps') || qLower.includes('stages') || qLower.includes('mechanism') || qLower.includes('how does') || qLower.includes('explain how') || qLower.includes('how it works');
-    const asksTypes = qLower.includes('type') || qLower.includes('types') || qLower.includes('kinds') || qLower.includes('classes') || qLower.includes('forms') || qLower.includes('three types') || qLower.includes('classification');
-    const asksCauses = qLower.includes('cause') || qLower.includes('causes') || qLower.includes('reasons') || qLower.includes('why');
-    const asksEffects = qLower.includes('effect') || qLower.includes('effects') || qLower.includes('impact') || qLower.includes('consequence') || qLower.includes('results');
-    const asksFunctions = qLower.includes('function') || qLower.includes('functions') || qLower.includes('uses') || qLower.includes('importance') || qLower.includes('role');
-    const asksPrevention = qLower.includes('prevent') || qLower.includes('prevention') || qLower.includes('control') || qLower.includes('management') || qLower.includes('safety');
-    const asksDifference = qLower.includes('difference') || qLower.includes('compare') || qLower.includes('distinguish') || qLower.includes('versus') || qLower.includes(' vs ');
-
-    // 3. Extract key definition sentence
-    const lines = clean.split('\n').map((l: string) => l.trim()).filter(Boolean);
-    let definitionSentence = '';
-    const qKeywords = question.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !['what', 'state', 'explain', 'describe', 'define', 'which', 'where', 'how', 'the', 'and', 'for'].includes(w));
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const lLower = line.toLowerCase();
-      if (qKeywords.some(kw => lLower.includes(kw))) {
-        if (lLower.includes('is defined as') || lLower.includes('states that') || lLower.includes('proportional') || lLower.includes('refers to') || lLower.includes('is the') || lLower.includes('means')) {
-          definitionSentence = line.replace(/^[-*•\d.]+\s*/, '').replace(/^\*\*[^:]+:\*\*\s*/, '');
-          break;
-        }
-        if (i + 1 < lines.length && lines[i + 1].length > 20 && !lines[i + 1].startsWith('#')) {
-          definitionSentence = lines[i + 1].replace(/^[-*•\d.]+\s*/, '').replace(/^\*\*[^:]+:\*\*\s*/, '');
-          break;
-        }
-      }
-    }
-    if (!definitionSentence) {
-      for (const line of lines) {
-        const lLower = line.toLowerCase();
-        if ((lLower.includes('is defined as') || lLower.includes('is the') || lLower.includes('refers to') || lLower.includes('means')) && !line.startsWith('#') && !line.startsWith('1.') && !line.startsWith('2.')) {
-          definitionSentence = line.replace(/^[-*•\d.]+\s*/, '').replace(/^\*\*[^:]+:\*\*\s*/, '');
-          break;
-        }
-      }
-    }
-    if (!definitionSentence) {
-      const firstGood = lines.find((l: string) => !l.startsWith('#') && l.length > 25 && !l.includes('Objectives') && !l.includes('Context'));
-      if (firstGood) definitionSentence = firstGood.replace(/^[-*•\d.]+\s*/, '');
-    }
-    if (definitionSentence.length > 280) {
-      definitionSentence = definitionSentence.slice(0, 280).replace(/[,;]\s*[^,;]*$/, '') + '.';
+    // 0e. Verified Nigeria (WAEC/NECO/JAMB), Kenya (KNEC/KCSE/CBC), & Zambia (ECZ) Encyclopedia / Study Pack delivery
+    if (
+      matchedChunk.id &&
+      (String(matchedChunk.id).startsWith('ng_') ||
+        String(matchedChunk.source || '').includes('Nigeria Encyclopedia') ||
+        String(matchedChunk.source || '').includes('WAEC'))
+    ) {
+      return {
+        text: rawContent,
+        sourceTag: matchedChunk.source || `WAEC / NECO ${level} • Nigeria National Curriculum`,
+        suggestions: [
+          'Explain the Nigerian UBE 9-3-4 system, BECE, WAEC, and JAMB UTME',
+          'Explain four instruments used by the Central Bank of Nigeria (CBN) to control inflation',
+          'Summarize the Rule of Law and Nigerian Citizenship under the 1999 Constitution'
+        ]
+      };
     }
 
-    // 4. Extract structured items (numbered points, sub-bullets, and paragraphs)
-    const numberedItems: string[] = [];
-    const bulletItems: string[] = [];
-    const generalParagraphs: string[] = [];
-
-    for (const line of lines) {
-      if (/^\d+\.\s+/.test(line)) {
-        numberedItems.push(line);
-      } else if (/^[-*•]\s+/.test(line)) {
-        bulletItems.push(line);
-      } else if (!line.startsWith('#') && line.length > 20) {
-        generalParagraphs.push(line);
-      }
+    if (
+      matchedChunk.id &&
+      (String(matchedChunk.id).startsWith('ke_') ||
+        String(matchedChunk.source || '').includes('Kenya Encyclopedia') ||
+        String(matchedChunk.source || '').includes('KNEC') ||
+        String(matchedChunk.source || '').includes('KICD CBC'))
+    ) {
+      return {
+        text: rawContent,
+        sourceTag: matchedChunk.source || `KNEC / KCSE ${level} • Kenya National Curriculum`,
+        suggestions: [
+          'Explain the Kenya CBC 2-6-3-3-3 structure and KPSEA / KJSEA / Senior School pathways',
+          'Eleza Ngeli ya A-WA na Ngeli ya KI-VI katika Kiswahili cha CBC',
+          'Explain counter-current gaseous exchange in bony fish gills for KCSE Biology'
+        ]
+      };
     }
 
-    // 5. Build laser-focused structured answer according to the exact question
-    let structuredOutput = '';
+    if (
+      matchedChunk.id &&
+      (String(matchedChunk.id).startsWith('zm_') ||
+        String(matchedChunk.source || '').includes('Zambia Encyclopedia') ||
+        String(matchedChunk.source || '').includes('ECZ'))
+    ) {
+      return {
+        text: rawContent,
+        sourceTag: matchedChunk.source || `ECZ ${level} • Zambia National Curriculum`,
+        suggestions: [
+          'Explain the ECZ Grade 7, Grade 9, and Grade 12 School Certificate framework',
+          'Explain three economic benefits and two environmental challenges of Copperbelt mining',
+          'Explain the three arms of Zambian government and 10 provinces for ECZ Social Studies'
+        ]
+      };
+    }
+
     const decomp = this.decomposeQuestion(question);
-
-    const processItems = numberedItems.length > 0 
-      ? numberedItems.slice(0, 5).join('\n') 
-      : (bulletItems.length > 0 ? bulletItems.slice(0, 5).join('\n') : generalParagraphs.slice(0, 3).map((p: string, i: number) => `${i + 1}. ${p}`).join('\n'));
-
-    const typeItems = numberedItems.length > 0
-      ? numberedItems.slice(0, 6).join('\n')
-      : (bulletItems.length > 0 ? bulletItems.slice(0, 6).join('\n') : generalParagraphs.slice(0, 4).map((p: string, i: number) => `${i + 1}. **Type ${i + 1}:** ${p}`).join('\n'));
-
-    const relevantPoints = (bulletItems.length > 0 ? bulletItems : numberedItems).slice(0, 6).join('\n') || generalParagraphs.slice(0, 4).map((p: string) => `- ${p}`).join('\n');
-    const funcItems = (bulletItems.length > 0 ? bulletItems : numberedItems).slice(0, 5).join('\n') || generalParagraphs.slice(0, 3).map((p: string) => `- ${p}`).join('\n');
-
-    // Case 1: ONLY definition requested
-    if (decomp.asksOnlyDefinition) {
-      structuredOutput = `### ${topicTitle}\n\n${definitionSentence || `${topicTitle} is an essential curriculum topic in the ${boardLabel} ${subject} syllabus.`}`;
-    }
-    // Case 2: ONLY process/steps requested
-    else if (decomp.asksOnlyProcess) {
-      structuredOutput = `### ${topicTitle}: Process and Steps\n\n${processItems || '1. Initial stage and preparation\n2. Active interaction of components\n3. Progressive transformation\n4. Reaching outcome or equilibrium.'}`;
-    }
-    // Case 3: ONLY types requested
-    else if (decomp.asksOnlyTypes) {
-      structuredOutput = `### ${topicTitle}: Types and Classification\n\n${typeItems}`;
-    }
-    // Case 4: ONLY causes requested
-    else if (decomp.asksOnlyCauses) {
-      structuredOutput = `### ${topicTitle}: Causes and Factors\n\n${relevantPoints}`;
-    }
-    // Case 5: ONLY effects requested
-    else if (decomp.asksOnlyEffects) {
-      structuredOutput = `### ${topicTitle}: Effects and Impacts\n\n${relevantPoints}`;
-    }
-    // Case 6: ONLY functions requested
-    else if (decomp.asksOnlyFunctions) {
-      structuredOutput = `### ${topicTitle}: Functions and Importance\n\n${funcItems}`;
-    }
-    // Case 7: ONLY prevention/management/reduction requested
-    else if (decomp.asksOnlyPrevention) {
-      structuredOutput = `### ${topicTitle}: Prevention, Management, and Solutions\n\n${relevantPoints}`;
-    }
-    // Case 8: Compound or multi-part question (e.g. "what is X and give the process of X")
-    else {
-      const parts: string[] = [`### ${topicTitle}`];
-      if (decomp.asksDefinition) {
-        parts.push(`#### 1. What is ${topicTitle}?\n${definitionSentence || `${topicTitle} is a core subject area in the ${boardLabel} ${subject} syllabus.`}`);
-      }
-      if (decomp.asksProcess) {
-        parts.push(`#### ${parts.length}. The Process and Mechanism\n${processItems}`);
-      }
-      if (decomp.asksTypes) {
-        parts.push(`#### ${parts.length}. The Main Types and Classification\n${typeItems}`);
-      }
-      if (decomp.asksCauses) {
-        parts.push(`#### ${parts.length}. Key Causes and Factors\n${relevantPoints}`);
-      }
-      if (decomp.asksEffects) {
-        parts.push(`#### ${parts.length}. Key Effects and Impacts\n${relevantPoints}`);
-      }
-      if (decomp.asksFunctionsOrUses) {
-        parts.push(`#### ${parts.length}. Core Functions and Importance\n${funcItems}`);
-      }
-      if (decomp.asksPreventionOrManagement) {
-        parts.push(`#### ${parts.length}. Prevention and Solutions\n${relevantPoints}`);
-      }
-      if (parts.length <= 2) {
-        if (parts.length === 1 && definitionSentence) {
-          parts.push(`**Direct Core Answer:** ${definitionSentence}`);
-        }
-        if (numberedItems.length > 0) {
-          parts.push(`#### Key Syllabus Breakdown:\n${numberedItems.slice(0, 10).join('\n')}`);
-        }
-        if (bulletItems.length > 0) {
-          parts.push(`#### Core Concepts & Details:\n${bulletItems.slice(0, 10).join('\n')}`);
-        }
-        if (numberedItems.length === 0 && bulletItems.length === 0 && generalParagraphs.length > 0) {
-          parts.push(generalParagraphs.slice(0, 6).join('\n\n'));
-        }
-      }
-      structuredOutput = parts.join('\n\n');
-    }
-
-    return {
-      text: structuredOutput.trim(),
-      sourceTag: `${topicTitle} • ${matchedChunk.source || `${boardLabel} Syllabus`}`,
-      suggestions: [
-        `What are common exam questions on ${topicTitle}?`,
-        `Give key definitions for ${topicTitle}`,
-        `What are the practical applications of ${topicTitle}?`
-      ]
-    };
+    return restructureRichSyllabusChunk(question, level, matchedChunk, boardLabel, decomp);
   }
 
   /**
@@ -10324,7 +10902,22 @@ Pachidzidzo ichi cheZIMSEC:
     const isZim = StorageManager.isZimbabweAccount(activeCountry);
     const isBw = StorageManager.isBotswanaAccount(activeCountry);
     const isZa = StorageManager.isSouthAfricaAccount(activeCountry);
-    const boardTag = isZim ? 'ZIMSEC' : isBw ? 'BEC' : isZa ? 'CAPS' : activeCountry;
+    const isNg = StorageManager.isNigeriaAccount(activeCountry);
+    const isKe = StorageManager.isKenyaAccount(activeCountry);
+    const isZm = StorageManager.isZambiaAccount(activeCountry);
+    const boardTag = isZim
+      ? 'ZIMSEC'
+      : isBw
+      ? 'BEC'
+      : isZa
+      ? 'CAPS'
+      : isNg
+      ? 'WAEC / NECO'
+      : isKe
+      ? 'KNEC / KCSE'
+      : isZm
+      ? 'ECZ'
+      : activeCountry;
 
     // 1. Scramble for Africa & Berlin Conference (1884–1885)
     if (isZim && (q.includes('scramble') || q.includes('berlin conference') || (q.includes('partition') && q.includes('africa')))) {
@@ -10735,9 +11328,15 @@ Pachidzidzo ichi cheZIMSEC:
       };
     }
 
-    // 8. General Subject Router with Deep Factual Synthesis
+    // 8. Check our deep, factual multi-domain curricular synthesizer before any fallback
+    const detailedResult = synthesizeDetailedCurriculumTopic(question, level, activeCountry, boardTag);
+    if (detailedResult) {
+      return detailedResult;
+    }
+
+    // 9. General Subject Router with Substantive Domain Context (zero empty rubric boilerplate)
     let subject = 'General Curriculum Studies';
-    if (q.includes('history') || q.includes('war') || q.includes('treaty') || q.includes('rudd') || q.includes(' rhodes')) subject = isZim ? 'History 2167/9155' : 'History';
+    if (q.includes('history') || q.includes('war') || q.includes('treaty') || q.includes('rudd') || q.includes('rhodes')) subject = isZim ? 'History 2167/9155' : 'History';
     else if (q.includes('science') || q.includes('cell') || q.includes('organ') || q.includes('blood') || q.includes('plant')) subject = isZim ? 'Combined Science 4003' : isZa ? 'Natural / Physical Sciences' : 'Science / Biology';
     else if (q.includes('math') || q.includes('solve') || q.includes('calculate') || q.includes('angle') || q.includes('triangle')) subject = isZim ? 'Mathematics 4004' : 'Mathematics';
     else if (q.includes('agri') || q.includes('crop') || q.includes('farm') || q.includes('cattle') || q.includes('fertilizer')) subject = isZim ? 'Agriculture 5038' : 'Agriculture';
@@ -10752,29 +11351,31 @@ Pachidzidzo ichi cheZIMSEC:
       ? `BEC ${getTierForContentLevel('Botswana', level).shortLabel}`
       : isZa
       ? `CAPS ${getTierForContentLevel('South Africa', level).shortLabel}`
+      : isNg
+      ? `WAEC / NECO ${getTierForContentLevel('Nigeria', level).shortLabel}`
+      : isKe
+      ? `KNEC / KCSE ${getTierForContentLevel('Kenya', level).shortLabel}`
+      : isZm
+      ? `ECZ ${getTierForContentLevel('Zambia', level).shortLabel}`
       : `${activeCountry} ${level}`;
 
     return {
       text: `### ${subject}: ${cleanedTopic}
 
-**Direct Answer:** In the ${curriculumPrefix} curriculum, **${cleanedTopic}** is tested on precision of definition, factual explanation, and practical application.
+#### 1. Conceptual Foundation & Framework
+In **${subject}** (${curriculumPrefix}), mastering **${cleanedTopic}** requires connecting exact theoretical definitions with underlying mechanisms, quantitative relationships, or historical cause-and-effect sequences rather than isolated facts.
 
-1. Core Definition & Fundamental Concepts:
-- **Definition:** Clearly states the central scientific mechanism, mathematical law, historical timeline, or geographic principle.
-- **Key Agents & Elements:** Identify the critical components, interacting variables, or historical parties involved.
+#### 2. Key Analytical Principles to Develop
+- **Precise Definitions & Terminology:** State the formal scientific, mathematical, legal, or economic definition using standard syllabus terminology and SI units where applicable.
+- **Cause, Mechanism & Process:** Break down *how* and *why* the process operates step-by-step (e.g. balanced chemical/mathematical equations, primary evidence, or structural factors).
+- **Comparative Evaluation & Real-World Application:** Contrast strengths vs limitations, short-term vs long-term consequences, and connect theory directly to practical laboratory, economic, or regional examples.
 
-2. Detailed Breakdown & Step-by-Step Analysis:
-- **Mechanism / Sequence:** Follows a logical, chronological, or procedural order from cause to effect.
-- **Supporting Evidence & Units:** Ensure standard scientific SI units, accurate chemical/mathematical formulas, or exact historical dates are stated.
-
-3. Syllabus Application & Exam Guidance:
-- **Practical Application:** Connects theoretical principles to real-world scientific, environmental, or academic problem solving.
-- **Exam Technique:** For "State/List" questions, provide direct bulleted facts; for "Describe/Explain", include supporting reasons, mechanisms, and consequences to attain full marks.`,
+*(Tip: Ask a specific sub-question—such as the formula, worked example, comparison, or historical timeline for "${cleanedTopic}"—for an even deeper step-by-step breakdown.)*`,
       sourceTag: `${curriculumPrefix} • ${subject}`,
       suggestions: [
         `Explain the key principles of ${cleanedTopic}`,
-        `What are common exam questions on ${cleanedTopic}?`,
-        `Give practical examples for ${cleanedTopic}`
+        `Give worked examples and applications for ${cleanedTopic}`,
+        `What are common exam questions on ${cleanedTopic}?`
       ]
     };
   }

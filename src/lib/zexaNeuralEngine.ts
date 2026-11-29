@@ -25,13 +25,15 @@ export interface ZexaProgressState {
   progress: number; // 0 to 100
   statusText: string;
   modelName: string;
+  modelFileName?: string;
+  modelSizeBytes?: number;
   modelPresentInAssets: boolean;
   error?: string;
   isAndroidNative?: boolean;
 }
 
 const STATIC_SYSTEM_PROMPT =
-  'You are ZEXA AI, a helpful offline study tutor. Answer clearly, accurately, and concisely.';
+  'You are ZEXA AI, a concise offline study tutor. Answer clearly, accurately, and directly.';
 
 const ASSET_MODEL_CANDIDATES = [
   'assets/zexa_ai.gguf',
@@ -39,7 +41,9 @@ const ASSET_MODEL_CANDIDATES = [
   'assets/zexa.gguf',
   'assets/zexa_brain.gguf',
   'assets/model.gguf',
-  'assets/ai_model.gguf'
+  'assets/ai_model.gguf',
+  'assets/models/zexa_ai.gguf',
+  'assets/models/model.gguf'
 ];
 
 export class ZexaNeuralEngine {
@@ -50,6 +54,8 @@ export class ZexaNeuralEngine {
   private static errorMessage = '';
   private static modelFoundInAssets = false;
   private static resolvedAssetUrl: string | null = null;
+  private static resolvedAssetFileName: string | undefined = undefined;
+  private static resolvedAssetSizeBytes: number | undefined = undefined;
   private static isCancelled = false;
   private static activeAbortController: AbortController | null = null;
   private static loadPromise: Promise<boolean> | null = null;
@@ -146,14 +152,34 @@ export class ZexaNeuralEngine {
     );
   }
 
+  private static getNativeModelSizeBytes(bridge: any): number | undefined {
+    try {
+      if (typeof bridge?.getModelSizeBytes === 'function') {
+        const bytes = Number(bridge.getModelSizeBytes());
+        if (Number.isFinite(bytes) && bytes > 0) return bytes;
+      }
+      if (typeof bridge?.getModelSizeMb === 'function') {
+        const mb = Number(bridge.getModelSizeMb());
+        if (Number.isFinite(mb) && mb > 0) return Math.round(mb * 1024 * 1024);
+      }
+    } catch {
+      // ignore bridge errors
+    }
+    return undefined;
+  }
+
   public static getStatus(): ZexaProgressState {
-    const isNative = Boolean(this.getActiveNativeBridge());
+    const activeNative = this.getActiveNativeBridge();
+    const isNative = Boolean(activeNative);
+    const nativeBytes = activeNative ? this.getNativeModelSizeBytes(activeNative.bridge) : undefined;
 
     return {
       status: isNative ? 'ready' : this.currentStatus,
       progress: isNative ? 100 : this.currentProgress,
       statusText: isNative ? 'ZEXA AI Connected & Ready' : this.statusMessage,
       modelName: 'ZEXA AI',
+      modelFileName: isNative ? 'Android Native NDK Engine' : this.resolvedAssetFileName,
+      modelSizeBytes: isNative ? nativeBytes : this.resolvedAssetSizeBytes,
       modelPresentInAssets: isNative || this.modelFoundInAssets,
       error: this.errorMessage || undefined,
       isAndroidNative: isNative
@@ -401,25 +427,64 @@ export class ZexaNeuralEngine {
     }
   }
 
+  private static extractFileName(urlOrPath: string): string {
+    const clean = urlOrPath.split('?')[0].split('#')[0];
+    const parts = clean.split('/').filter(Boolean);
+    return parts[parts.length - 1] || this.MODEL_FILENAME;
+  }
+
   /**
-   * Optional helper: if the Android Studio bundle includes `assets/model_manifest.json`
-   * specifying `{ "modelFile": "your_model.gguf" }`, check that path first.
+   * Checks `assets/model_manifest.json` (generated live by Vite dev/build or packaged in APK assets).
+   * Supports `{ modelFile: string, files: Array<string | { url: string }>, autoDiscovered?: boolean }`.
    */
-  private static async checkManifestModelUrl(): Promise<string | null> {
+  private static async inspectManifestModels(): Promise<{
+    urls: string[];
+    sizeByUrl: Map<string, number>;
+    authoritativeEmpty: boolean;
+  }> {
     try {
       const manifestUrl = this.resolveRelativeAssetUrl('assets/model_manifest.json');
       const res = await fetch(manifestUrl, { cache: 'no-store' });
-      if (!res.ok) return null;
+      if (!res.ok) return { urls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
       const contentType = (res.headers?.get('content-type') || '').toLowerCase();
-      if (contentType.includes('text/html')) return null;
+      if (contentType.includes('text/html')) return { urls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
+
       const json = await res.json();
-      const rawFile = typeof json?.modelFile === 'string' ? json.modelFile.trim() : '';
-      if (!rawFile || !rawFile.toLowerCase().endsWith('.gguf')) return null;
-      return rawFile.startsWith('assets/')
-        ? this.resolveRelativeAssetUrl(rawFile)
-        : this.resolveRelativeAssetUrl(`assets/${rawFile.replace(/^\/+/, '')}`);
+      const rawEntries: Array<{ path: string; sizeBytes?: number }> = [];
+
+      if (typeof json?.modelFile === 'string' && json.modelFile.trim()) {
+        rawEntries.push({
+          path: json.modelFile.trim(),
+          sizeBytes: typeof json?.sizeBytes === 'number' && json.sizeBytes > 0 ? json.sizeBytes : undefined
+        });
+      }
+      if (Array.isArray(json?.files)) {
+        for (const item of json.files) {
+          const entryPath = typeof item === 'string' ? item.trim() : typeof item?.url === 'string' ? item.url.trim() : '';
+          const entrySize = typeof item === 'object' && typeof item?.sizeBytes === 'number' && item.sizeBytes > 0
+            ? item.sizeBytes
+            : undefined;
+          if (entryPath) rawEntries.push({ path: entryPath, sizeBytes: entrySize });
+        }
+      }
+
+      const urls = new Set<string>();
+      const sizeByUrl = new Map<string, number>();
+      for (const entry of rawEntries) {
+        if (!entry.path.toLowerCase().endsWith('.gguf')) continue;
+        const resolved = entry.path.startsWith('assets/')
+          ? this.resolveRelativeAssetUrl(entry.path)
+          : this.resolveRelativeAssetUrl(`assets/${entry.path.replace(/^\/+/, '')}`);
+        urls.add(resolved);
+        if (entry.sizeBytes && !sizeByUrl.has(resolved)) {
+          sizeByUrl.set(resolved, entry.sizeBytes);
+        }
+      }
+
+      const authoritativeEmpty = Boolean(json?.autoDiscovered) && urls.size === 0;
+      return { urls: Array.from(urls), sizeByUrl, authoritativeEmpty };
     } catch {
-      return null;
+      return { urls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
     }
   }
 
@@ -436,10 +501,12 @@ export class ZexaNeuralEngine {
       return { exists: false, reason: 'Non-browser environment' };
     }
 
-    const candidates: string[] = [];
-    const manifestCandidate = await this.checkManifestModelUrl();
-    if (manifestCandidate) candidates.push(manifestCandidate);
+    const manifestInfo = await this.inspectManifestModels();
+    if (manifestInfo.authoritativeEmpty) {
+      return { exists: false, reason: 'No .gguf file mounted in assets/ yet' };
+    }
 
+    const candidates: string[] = [...manifestInfo.urls];
     for (const c of this.getCandidateModelUrls()) {
       if (!candidates.includes(c)) candidates.push(c);
     }
@@ -447,12 +514,15 @@ export class ZexaNeuralEngine {
     for (const url of candidates) {
       const result = await this.probeSingleGGUFUrl(url);
       if (result.exists) {
+        const resolvedSize = result.sizeBytes ?? manifestInfo.sizeByUrl.get(url);
         this.modelFoundInAssets = true;
         this.resolvedAssetUrl = result.url;
+        this.resolvedAssetFileName = this.extractFileName(result.url);
+        this.resolvedAssetSizeBytes = resolvedSize;
         return {
           exists: true,
           url: result.url,
-          sizeBytes: result.sizeBytes
+          sizeBytes: resolvedSize
         };
       }
     }
@@ -485,13 +555,18 @@ export class ZexaNeuralEngine {
     return {
       n_gpu_layers: 0,
       n_threads: this.getSafeThreadCount(),
-      n_ctx: 512,
+      n_ctx: 768,
       n_batch: 512,
-      n_ubatch: 256,
+      n_ubatch: 512,
       n_parallel: 1,
+      n_keep: 24,
       kv_unified: true,
+      cache_idle_slots: true,
       warmup: true,
       ctx_shift: true,
+      reasoning: false,
+      reasoning_budget_tokens: 0,
+      reasoning_format: 'none',
       default_template_kwargs: { enable_thinking: false },
       ...(progressCallback ? { progressCallback } : {})
     };
@@ -584,6 +659,22 @@ export class ZexaNeuralEngine {
   }
 
   /**
+   * Fast silent discovery check for newly pasted `.gguf` assets when returning to the app
+   * or opening Settings; only starts full model initialization if a real model is detected.
+   */
+  public static async checkAndAutoConnectIfPresent(): Promise<boolean> {
+    if (this.isReady()) return true;
+    if (this.loadPromise) return this.loadPromise;
+    if (this.getActiveNativeBridge()) return this.autoConnectLocalGGUF();
+
+    const probe = await this.checkLocalGGUFExists();
+    if (probe.exists && probe.url) {
+      return this.autoConnectLocalGGUF();
+    }
+    return false;
+  }
+
+  /**
    * Loads ZEXA AI from Android Native Bridge OR bundled `assets/` GGUF file.
    */
   public static async loadModel(
@@ -594,6 +685,7 @@ export class ZexaNeuralEngine {
       this.currentStatus = 'ready';
       this.currentProgress = 100;
       this.modelFoundInAssets = true;
+      this.resolvedAssetFileName = 'Android Native NDK Engine';
       this.statusMessage = 'ZEXA AI Connected & Ready';
       this.errorMessage = '';
       if (onProgress) onProgress(this.getStatus());
@@ -608,17 +700,20 @@ export class ZexaNeuralEngine {
 
     this.currentStatus = 'checking';
     this.currentProgress = 5;
-    this.statusMessage = 'Initializing ZEXA AI...';
+    this.statusMessage = 'Checking assets for local ZEXA AI model...';
     if (onProgress) onProgress(this.getStatus());
     this.notifySubscribers();
 
     const probe = await this.checkLocalGGUFExists();
     if (!probe.exists || !probe.url) {
       this.modelFoundInAssets = false;
+      this.resolvedAssetUrl = null;
+      this.resolvedAssetFileName = undefined;
+      this.resolvedAssetSizeBytes = undefined;
       this.currentStatus = 'awaiting_model';
       this.currentProgress = 0;
       this.errorMessage = '';
-      this.statusMessage = 'No local neural brain file loaded';
+      this.statusMessage = 'No .gguf brain file detected in assets/ yet';
       if (onProgress) onProgress(this.getStatus());
       this.notifySubscribers();
       return false;
@@ -626,10 +721,12 @@ export class ZexaNeuralEngine {
 
     try {
       this.modelFoundInAssets = true;
+      this.resolvedAssetFileName = this.extractFileName(probe.url);
+      this.resolvedAssetSizeBytes = probe.sizeBytes;
       this.currentStatus = 'loading';
       this.currentProgress = 8;
       this.errorMessage = '';
-      this.statusMessage = 'Loading ZEXA AI into offline memory...';
+      this.statusMessage = `Loading ${this.resolvedAssetFileName} into offline memory...`;
       if (onProgress) onProgress(this.getStatus());
       this.notifySubscribers();
 
@@ -644,11 +741,14 @@ export class ZexaNeuralEngine {
 
       const instance = this.createWllamaInstance();
       const updateProgress = (loaded: number, total: number) => {
+        if (total > 0 && !this.resolvedAssetSizeBytes) {
+          this.resolvedAssetSizeBytes = total;
+        }
         const pct = total > 0 ? Math.min(98, Math.max(10, Math.round((loaded / total) * 100))) : 55;
         this.currentProgress = pct;
         const loadedMb = (loaded / (1024 * 1024)).toFixed(0);
         const totalMb = total > 0 ? (total / (1024 * 1024)).toFixed(0) : '?';
-        this.statusMessage = `Loading ZEXA AI (${loadedMb}/${totalMb} MB • ${pct}%)`;
+        this.statusMessage = `Loading ${this.resolvedAssetFileName || 'ZEXA AI'} (${loadedMb}/${totalMb} MB · ${pct}%)`;
         if (onProgress) onProgress(this.getStatus());
         this.notifySubscribers();
       };
@@ -659,10 +759,30 @@ export class ZexaNeuralEngine {
       let loadedViaCacheUrl = false;
       if (!isFileOrigin && typeof navigator !== 'undefined' && 'storage' in navigator) {
         try {
+          // Guard against stale OPFS cache if user replaced the GGUF file at the same URL
+          let shouldUseCache = true;
+          const cachedModels = await instance.modelManager.getModels().catch(() => []);
+          if (probe.sizeBytes && probe.sizeBytes > 0) {
+            const staleMatch = cachedModels.find((m) => m.url === probe.url && m.size !== probe.sizeBytes);
+            if (staleMatch) {
+              await staleMatch.remove().catch(() => {
+                shouldUseCache = false;
+              });
+            }
+          }
+
           await instance.loadModelFromUrl(probe.url, {
             ...this.getFastLoadOptions(({ loaded, total }) => updateProgress(loaded, total)),
-            useCache: true
+            useCache: shouldUseCache
           });
+          if (!this.resolvedAssetSizeBytes) {
+            const matchedCached = (await instance.modelManager.getModels().catch(() => [])).find(
+              (m) => m.url === probe.url
+            );
+            if (matchedCached?.size) {
+              this.resolvedAssetSizeBytes = matchedCached.size;
+            }
+          }
           loadedViaCacheUrl = true;
         } catch {
           // Fall back seamlessly to direct asset stream -> Blob when WebView blocks HEAD or OPFS
@@ -672,6 +792,9 @@ export class ZexaNeuralEngine {
 
       if (!loadedViaCacheUrl) {
         const modelBlob = await this.fetchAssetAsBlob(probe.url, updateProgress);
+        if (modelBlob.size > 0) {
+          this.resolvedAssetSizeBytes = modelBlob.size;
+        }
         await instance.loadModel([modelBlob], this.getFastLoadOptions());
       }
 
@@ -680,7 +803,7 @@ export class ZexaNeuralEngine {
 
       this.currentStatus = 'ready';
       this.currentProgress = 100;
-      this.statusMessage = 'ZEXA AI Connected & Ready';
+      this.statusMessage = `ZEXA AI Connected & Ready (${this.resolvedAssetFileName})`;
       this.errorMessage = '';
       if (onProgress) onProgress(this.getStatus());
       this.notifySubscribers();
@@ -764,10 +887,12 @@ export class ZexaNeuralEngine {
 
       this.verifyLoadedModelContext(instance);
       this.wllama = instance;
+      this.resolvedAssetFileName = file.name;
+      this.resolvedAssetSizeBytes = file.size;
 
       this.currentStatus = 'ready';
       this.currentProgress = 100;
-      this.statusMessage = 'ZEXA AI Connected & Ready';
+      this.statusMessage = `ZEXA AI Connected & Ready (${file.name})`;
       this.errorMessage = '';
       if (onProgress) onProgress(this.getStatus());
       this.notifySubscribers();
@@ -1038,7 +1163,7 @@ export class ZexaNeuralEngine {
     armWatchdog(INITIAL_PREFILL_WAIT_MS, 'DEVICE_TIMEOUT');
 
     try {
-      const groundedContext = (options.contextSnippet || '').trim().slice(0, 360);
+      const groundedContext = (options.contextSnippet || '').trim().slice(0, 280);
       const modeDirective =
         options.tutorMode === 'step-by-step'
           ? 'Show clear numbered step-by-step working. '
@@ -1050,16 +1175,32 @@ export class ZexaNeuralEngine {
           ? 'Explain in simple everyday language with a clear analogy. '
           : '';
 
+      const messages: ChatCompletionMessage[] = [
+        { role: 'system', content: STATIC_SYSTEM_PROMPT }
+      ];
+
+      // Include compact last turn for seamless multi-turn follow-ups without slowing prefill
+      const recentTurn = options.history?.slice(-1)?.[0];
+      if (recentTurn?.question && recentTurn?.answer) {
+        messages.push({
+          role: 'user',
+          content: recentTurn.question.trim().slice(0, 120)
+        });
+        messages.push({
+          role: 'assistant',
+          content: recentTurn.answer.trim().slice(0, 160)
+        });
+      }
+
       // Keep the system prompt 100% static across turns so llama.cpp KV `cache_prompt: true`
       // skips re-computing system tokens on every question (~0ms system prefill!).
       const userPrompt = groundedContext
         ? `Context (${options.level}):\n${groundedContext}\n\n${modeDirective}Question: ${question.trim()}`
         : `[${options.level}] ${modeDirective}${question.trim()}`;
 
-      const messages: ChatCompletionMessage[] = [
-        { role: 'system', content: STATIC_SYSTEM_PROMPT },
-        { role: 'user', content: userPrompt }
-      ];
+      messages.push({ role: 'user', content: userPrompt });
+
+      let softBudgetCompleted = false;
 
       await this.wllama.createChatCompletion({
         messages,
@@ -1067,14 +1208,14 @@ export class ZexaNeuralEngine {
         return_progress: true,
         cache_prompt: true,
         chat_template_kwargs: { enable_thinking: false },
-        temperature: groundedContext ? 0.2 : 0.3,
+        temperature: groundedContext ? 0.2 : 0.25,
         top_p: 0.85,
         top_k: 20,
         penalty_repeat: 1.1,
-        max_tokens: 130,
+        max_tokens: 150,
         abortSignal: abortController.signal,
         onData: (chunk) => {
-          if (settled || this.isCancelled) return;
+          if (settled || this.isCancelled || softBudgetCompleted) return;
           const progress = (chunk as any)?.prompt_progress;
           if (!hasEmittedTokens && progress && typeof progress.processed === 'number') {
             if (progress.processed > lastPrefillProcessed) {
@@ -1094,6 +1235,22 @@ export class ZexaNeuralEngine {
             '';
           if (rawDelta) {
             emitVisibleToken(String(rawDelta), () => armWatchdog(INTER_TOKEN_STALL_MS, 'DEVICE_TIMEOUT'));
+
+            // Keep responses brisk (< 5s target) by ending cleanly at a finished sentence once >= 4.2s elapsed
+            const elapsedMs = performance.now() - startTime;
+            if (
+              hasEmittedTokens &&
+              elapsedMs >= 4200 &&
+              emittedText.trim().length >= 90 &&
+              /[.!?]\s*$/.test(emittedText)
+            ) {
+              softBudgetCompleted = true;
+              try {
+                abortController.abort();
+              } catch {
+                // ignore
+              }
+            }
           }
         }
       });
@@ -1102,7 +1259,7 @@ export class ZexaNeuralEngine {
 
       emitVisibleToken('', () => {}, true);
 
-      if (this.isCancelled) {
+      if (this.isCancelled && !softBudgetCompleted) {
         settleComplete('Cancelled by user');
         return;
       }
@@ -1114,7 +1271,7 @@ export class ZexaNeuralEngine {
 
       const totalTime = ((performance.now() - startTime) / 1000).toFixed(1);
       const ttft = firstTokenTime > 0 ? ((firstTokenTime - startTime) / 1000).toFixed(1) : '0.4';
-      const metrics = `Prefill: ${ttft}s | Total: ${totalTime}s • ZEXA AI`;
+      const metrics = `Prefill: ${ttft}s | Total: ${totalTime}s · ZEXA AI`;
       settleComplete(
         metrics,
         groundedContext && options.sourceTag
@@ -1125,7 +1282,12 @@ export class ZexaNeuralEngine {
       if (settled) return;
       if (this.isCancelled || err?.name === 'AbortError' || err?.name === 'WllamaAbortError') {
         if (hasEmittedTokens && emittedText.trim().length > 0) {
-          settleComplete('Stopped by user');
+          const totalTime = ((performance.now() - startTime) / 1000).toFixed(1);
+          const ttft = firstTokenTime > 0 ? ((firstTokenTime - startTime) / 1000).toFixed(1) : '0.4';
+          settleComplete(
+            this.isCancelled ? 'Stopped by user' : `Prefill: ${ttft}s | Total: ${totalTime}s · ZEXA AI`,
+            `ZEXA AI (${options.level})`
+          );
         } else {
           settleError('GENERATION_ABORTED');
         }
@@ -1146,11 +1308,13 @@ export class ZexaNeuralEngine {
       this.wllama = null;
     }
     this.resolvedAssetUrl = null;
+    this.resolvedAssetFileName = undefined;
+    this.resolvedAssetSizeBytes = undefined;
     this.currentStatus = this.modelFoundInAssets ? 'unloaded' : 'awaiting_model';
     this.currentProgress = 0;
     this.statusMessage = this.modelFoundInAssets
-      ? 'ZEXA AI Unloaded (Tap to reload)'
-      : 'No local neural brain file loaded';
+      ? 'ZEXA AI Unloaded'
+      : 'No .gguf brain file detected in assets/ yet';
     this.errorMessage = '';
     this.notifySubscribers();
   }

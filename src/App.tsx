@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { EducationLevel, SubscriptionStatus, ChatMessage } from './types';
 import { StorageManager, mapEducationToContentLevel } from './lib/storage';
 import { KnowledgeStore } from './lib/knowledgeStore';
@@ -48,11 +48,33 @@ export const App: React.FC = () => {
         }
       };
 
+      const syncSubscriptionAndQueries = () => {
+        setQueriesUsedToday(StorageManager.getDailyQueriesUsed());
+        setDailyLimit(StorageManager.getDailyLimit());
+        setSubscriptionStatus(StorageManager.getSubscriptionStatus());
+      };
+
+      const handleFocusOrVisible = () => {
+        if (document.visibilityState === 'hidden') return;
+        if (!ZexaNeuralEngine.isReady() && !ZexaNeuralEngine.isLoading()) {
+          void ZexaNeuralEngine.checkAndAutoConnectIfPresent();
+        }
+      };
+
+      window.addEventListener('zexa-subscription-updated', syncSubscriptionAndQueries);
+      window.addEventListener('storage', syncSubscriptionAndQueries);
+      window.addEventListener('focus', handleFocusOrVisible);
+      document.addEventListener('visibilitychange', handleFocusOrVisible);
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.addEventListener('message', handleSwMessage);
       }
 
       return () => {
+        window.removeEventListener('zexa-subscription-updated', syncSubscriptionAndQueries);
+        window.removeEventListener('storage', syncSubscriptionAndQueries);
+        window.removeEventListener('focus', handleFocusOrVisible);
+        document.removeEventListener('visibilitychange', handleFocusOrVisible);
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.removeEventListener('message', handleSwMessage);
         }
@@ -87,6 +109,13 @@ export const App: React.FC = () => {
   );
 
   const [activeTab, setActiveTab] = useState<NavTab>('chat');
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   // Requirement 2: Start fresh without auto-loading previous question on app reopen
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -204,11 +233,7 @@ export const App: React.FC = () => {
   const isChatTab = activeTab === 'chat';
 
   return (
-    <div
-      className={`${
-        isChatTab ? 'h-dvh overflow-hidden' : 'min-h-screen'
-      } bg-[#080d1a] bg-mesh text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200`}
-    >
+    <div className="h-dvh w-full overflow-hidden overscroll-none bg-[#080d1a] bg-mesh text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
       {/* App Header */}
       <AppHeader
         educationLevel={educationLevel}
@@ -225,7 +250,14 @@ export const App: React.FC = () => {
       />
 
       {/* Main View Area */}
-      <main className={isChatTab ? 'flex-1 min-h-0 flex flex-col w-full' : 'flex-1 w-full'}>
+      <main
+        ref={mainRef}
+        className={
+          isChatTab
+            ? 'flex-1 min-h-0 flex flex-col w-full'
+            : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y w-full'
+        }
+      >
         {activeTab === 'chat' && (
           <ChatView
             messages={messages}
@@ -333,10 +365,6 @@ export const App: React.FC = () => {
         onOpenPremium={() => {
           setIsSettingsModalOpen(false);
           setIsPremiumModalOpen(true);
-        }}
-        onOpenNotifications={() => {
-          setIsSettingsModalOpen(false);
-          setIsNotificationModalOpen(true);
         }}
         onResetQueries={refreshQueries}
         onClearChat={() => {

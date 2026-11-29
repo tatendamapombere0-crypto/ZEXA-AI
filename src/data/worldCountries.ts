@@ -104,7 +104,7 @@ const RAW_WORLD_COUNTRIES: WorldCountryEntry[] = [
   { code: 'JP', flag: '🇯🇵', name: 'Japan', region: 'Asia' },
   { code: 'JO', flag: '🇯🇴', name: 'Jordan', region: 'Asia' },
   { code: 'KZ', flag: '🇰🇿', name: 'Kazakhstan', region: 'Asia' },
-  { code: 'KE', flag: '🇰🇪', name: 'Kenya', region: 'Africa', curriculum: 'KCSE / CBC Curriculum' },
+  { code: 'KE', flag: '🇰🇪', name: 'Kenya', region: 'Africa', curriculum: 'KNEC · KCSE & CBC', hasCurriculumPack: true },
   { code: 'KI', flag: '🇰🇮', name: 'Kiribati', region: 'Oceania' },
   { code: 'KP', flag: '🇰🇵', name: 'North Korea', region: 'Asia' },
   { code: 'KR', flag: '🇰🇷', name: 'South Korea', region: 'Asia' },
@@ -144,7 +144,7 @@ const RAW_WORLD_COUNTRIES: WorldCountryEntry[] = [
   { code: 'NZ', flag: '🇳🇿', name: 'New Zealand', region: 'Oceania' },
   { code: 'NI', flag: '🇳🇮', name: 'Nicaragua', region: 'Americas' },
   { code: 'NE', flag: '🇳🇪', name: 'Niger', region: 'Africa' },
-  { code: 'NG', flag: '🇳🇬', name: 'Nigeria', region: 'Africa', curriculum: 'WAEC / NECO Curriculum' },
+  { code: 'NG', flag: '🇳🇬', name: 'Nigeria', region: 'Africa', curriculum: 'WAEC · NECO · JAMB', hasCurriculumPack: true },
   { code: 'MK', flag: '🇲🇰', name: 'North Macedonia', region: 'Europe' },
   { code: 'NO', flag: '🇳🇴', name: 'Norway', region: 'Europe' },
   { code: 'OM', flag: '🇴🇲', name: 'Oman', region: 'Asia' },
@@ -218,7 +218,7 @@ const RAW_WORLD_COUNTRIES: WorldCountryEntry[] = [
   { code: 'VE', flag: '🇻🇪', name: 'Venezuela', region: 'Americas' },
   { code: 'VN', flag: '🇻🇳', name: 'Vietnam', region: 'Asia' },
   { code: 'YE', flag: '🇾🇪', name: 'Yemen', region: 'Asia' },
-  { code: 'ZM', flag: '🇿🇲', name: 'Zambia', region: 'Africa', curriculum: 'ECZ Curriculum' },
+  { code: 'ZM', flag: '🇿🇲', name: 'Zambia', region: 'Africa', curriculum: 'ECZ · Grade 7, 9 & 12', hasCurriculumPack: true },
   {
     code: 'ZW',
     flag: '🇿🇼',
@@ -235,6 +235,9 @@ export const WORLD_COUNTRIES: CountryConfig[] = RAW_WORLD_COUNTRIES.map((c) => {
   const isZim = c.code === 'ZW';
   const isBw = c.code === 'BW';
   const isZa = c.code === 'ZA';
+  const isNg = c.code === 'NG';
+  const isKe = c.code === 'KE';
+  const isZm = c.code === 'ZM';
   const badge = isLoaded
     ? isZim
       ? 'ZIMSEC · HBC'
@@ -242,15 +245,27 @@ export const WORLD_COUNTRIES: CountryConfig[] = RAW_WORLD_COUNTRIES.map((c) => {
       ? 'BEC · BGCSE'
       : isZa
       ? 'CAPS · NSC'
+      : isNg
+      ? 'WAEC · JAMB'
+      : isKe
+      ? 'KCSE · CBC'
+      : isZm
+      ? 'ECZ'
       : curriculum
     : c.region;
   const description = isLoaded
     ? isZim
-      ? 'Full Zimbabwe national data, ZIMSEC Grade 7, O-Level & A-Level syllabi, ChiShona/IsiNdebele, and Heritage Studies.'
+      ? 'Full Zimbabwe national data, ZIMSEC Grade 7, O-Level & A-Level syllabi, 6-Stage HBC SBP Builder, ChiShona/IsiNdebele, and Heritage Studies.'
       : isBw
       ? 'Full Botswana national data, BEC PSLE, JCE & BGCSE syllabi, Setswana, Development Studies, Moral Education & History.'
       : isZa
       ? 'Full South Africa national data, DBE CAPS GET (Gr 1–9), FET & NSC Matric (Gr 10–12), 12 Official Languages, History, Physical Sciences, Life Sciences & Accounting.'
+      : isNg
+      ? 'Full Nigeria offline pack: UBE Basic, JSS BECE & SSS WAEC/NECO/JAMB syllabi, Sciences, Mathematics, Civic Education, Economics & mock exams.'
+      : isKe
+      ? 'Full Kenya offline pack: CBC Junior/Senior School & KNEC KCSE syllabi, Kiswahili, Sciences, Mathematics, Business & mock papers.'
+      : isZm
+      ? 'Full Zambia offline pack: ECZ Grade 7, Grade 9 & Grade 12 School Certificate syllabi, Civic Education, Sciences, Geography & practice exams.'
       : `${c.name} full local curriculum pack.`
     : `${c.name} (${c.region})`;
   return {

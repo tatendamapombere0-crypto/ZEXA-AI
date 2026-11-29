@@ -142,6 +142,15 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) =>
     setCurrentStep('ai-brain');
   };
 
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   // Step 4 handler: Curriculum (only if country pack exists) + automatic ZEXA AI asset initialization
   const handleLoadBrain = async () => {
     if (isDownloading || isBrainReady) return;
@@ -154,11 +163,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) =>
     } else {
       setDownloadStage(`Preparing ZEXA AI workspace for ${selectedCountry}...`);
     }
+    if (!isMountedRef.current) return;
 
     setDownloadProgress(35);
     setDownloadStage('Initializing ZEXA AI...');
 
     const neuralLoaded = await ZexaNeuralEngine.autoConnectLocalGGUF((state) => {
+      if (!isMountedRef.current) return;
       if (state.status === 'loading') {
         setDownloadProgress(Math.max(40, state.progress));
         setDownloadStage(state.statusText);
@@ -167,6 +178,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) =>
         setDownloadStage('ZEXA AI Connected!');
       }
     });
+    if (!isMountedRef.current) return;
 
     if (!neuralLoaded) {
       setDownloadProgress(100);
@@ -185,11 +197,12 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) =>
     }
 
     const unsubscribe = ZexaNeuralEngine.subscribe((state) => {
+      if (!isMountedRef.current) return;
       if (state.status === 'loading') {
         setDownloadProgress((prev) => Math.max(prev, Math.max(40, state.progress)));
         setDownloadStage(state.statusText);
       } else if (state.status === 'ready') {
-        setDownloadProgress(100);
+        setDownloadProgress((prev) => (prev === 100 ? prev : 100));
         setDownloadStage('ZEXA AI Connected!');
       }
     });

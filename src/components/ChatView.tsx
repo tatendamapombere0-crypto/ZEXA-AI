@@ -9,11 +9,13 @@ import {
   BookCheck,
   AlertCircle,
   ArrowUpRight,
-  Zap,
   Lightbulb,
   Award,
   GraduationCap,
-  CheckCircle2
+  CheckCircle2,
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { EducationLevel, SubscriptionStatus, ChatMessage, StudyTutorMode } from '../types';
 import { AIEngine } from '../lib/aiEngine';
@@ -21,13 +23,22 @@ import { StorageManager } from '../lib/storage';
 import { ZexaNeuralEngine, ZexaProgressState } from '../lib/zexaNeuralEngine';
 import {
   getExamBoardProfile,
-  getUniversalStarterPrompts,
-  TUTOR_MODE_OPTIONS,
-  MATH_SCIENCE_SYMBOLS,
   buildQuickFollowUps
 } from '../data/africanExamBoards';
+import { getRecommendedTopics } from '../data/recommendedTopics';
 import { getTierForContentLevel } from '../data/countryEducationLevels';
 import { formatMathNotation } from '../lib/mathFormatter';
+import {
+  INITIAL_CHAT_SCROLL_STATE,
+  getDistanceFromBottom,
+  nextScrollStateOnUpwardIntent,
+  nextScrollStateOnUserScroll
+} from '../lib/chatScroll';
+import {
+  getPageIndexFromScrollLeft,
+  getScrollLeftForPage,
+  resolveSwipeEndPage
+} from '../lib/swipeCarousel';
 
 interface ChatViewProps {
   messages: ChatMessage[];
@@ -276,7 +287,7 @@ const ProfessionalAnswerRenderer: React.FC<AnswerRendererProps> = ({ text, isUse
           <span className="w-6 h-6 rounded-lg bg-cyan-950/90 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
             {num}
           </span>
-          <div className="flex-1 font-semibold text-white text-[14.5px] sm:text-[15px] leading-relaxed pt-0.5">
+          <div className="flex-1 font-semibold text-white text-[14.5px] sm:text-[15.5px] leading-[1.7] pt-0.5">
             {renderInline(content)}
           </div>
         </div>
@@ -291,11 +302,11 @@ const ProfessionalAnswerRenderer: React.FC<AnswerRendererProps> = ({ text, isUse
       elements.push(
         <div
           key={`bullet_${index}`}
-          className={`flex items-start gap-2.5 py-1 text-[14px] sm:text-[15px] leading-relaxed text-slate-200 ${
-            isIndented ? 'pl-6 text-slate-300 text-[13.5px] sm:text-[14px]' : 'pl-1.5'
+          className={`flex items-start gap-2.5 py-1 text-[14.5px] sm:text-[15.5px] leading-[1.7] text-slate-200 ${
+            isIndented ? 'pl-6 text-slate-300 text-[13.5px] sm:text-[14.5px]' : 'pl-1.5'
           }`}
         >
-          <span className={`rounded-full shrink-0 ${isIndented ? 'w-1 h-1 bg-cyan-300/70 mt-2.5' : 'w-1.5 h-1.5 bg-cyan-400 mt-2'}`} />
+          <span className={`rounded-full shrink-0 ${isIndented ? 'w-1 h-1 bg-cyan-300/70 mt-2.5' : 'w-1.5 h-1.5 bg-cyan-400 mt-2.5'}`} />
           <div className="flex-1">{renderInline(content)}</div>
         </div>
       );
@@ -322,7 +333,7 @@ const ProfessionalAnswerRenderer: React.FC<AnswerRendererProps> = ({ text, isUse
 
     // 5. Normal paragraph
     elements.push(
-      <p key={`p_${index}`} className="my-1.5 text-[14px] sm:text-[15px] leading-relaxed text-slate-200">
+      <p key={`p_${index}`} className="my-2 text-[14.5px] sm:text-[15.5px] leading-[1.75] text-slate-200">
         {renderInline(line)}
       </p>
     );
@@ -356,53 +367,399 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const activeTier = getTierForContentLevel(country, contentLevel);
 
   const [inputText, setInputText] = useState('');
-  const [tutorMode, setTutorMode] = useState<StudyTutorMode>('standard');
-  const [showSymbolPad, setShowSymbolPad] = useState(false);
+  const tutorMode: StudyTutorMode = 'standard';
   const [isGenerating, setIsGenerating] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [activeSuggestionPage, setActiveSuggestionPage] = useState(0);
+  const [isDraggingMouseCarousel, setIsDraggingMouseCarousel] = useState(false);
   const [neuralState, setNeuralState] = useState<ZexaProgressState>(() => ZexaNeuralEngine.getStatus());
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const suggestionsViewportRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const scrollStateRef = useRef({ ...INITIAL_CHAT_SCROLL_STATE });
+  const isProgrammaticScrollRef = useRef(false);
+  const touchStartYRef = useRef<number | null>(null);
+  const lastHandledPromptRef = useRef<{ question: string; hint?: string } | null>(null);
+  const touchSwipeRef = useRef<{ x: number; startScrollLeft: number } | null>(null);
+  const mouseDragRef = useRef<{
+    startX: number;
+    startTime: number;
+    startScrollLeft: number;
+    viewportWidth: number;
+    maxScrollLeft: number;
+    startPage: number;
+    totalPagesCount: number;
+    dragging: boolean;
+  } | null>(null);
+  const windowMouseDragCleanupRef = useRef<(() => void) | null>(null);
+  const didSwipeRef = useRef(false);
+  const swipeResetTimerRef = useRef<number | null>(null);
+  const dragSnapRestoreTimerRef = useRef<number | null>(null);
+  const scrollSyncRafRef = useRef<number | null>(null);
+  const programmaticScrollTargetRef = useRef<{ page: number; expiresAt: number } | null>(null);
+  const programmaticScrollRafRef = useRef<number | null>(null);
+
+  const updateShowScrollToBottom = (nextValue: boolean) => {
+    setShowScrollToBottom((prev) => (prev === nextValue ? prev : nextValue));
+  };
+
+  const scheduleDidSwipeReset = (delayMs: number = 220) => {
+    if (swipeResetTimerRef.current !== null) {
+      window.clearTimeout(swipeResetTimerRef.current);
+    }
+    swipeResetTimerRef.current = window.setTimeout(() => {
+      didSwipeRef.current = false;
+      swipeResetTimerRef.current = null;
+    }, delayMs);
+  };
+
+  const clearMouseDragWindowListeners = () => {
+    if (windowMouseDragCleanupRef.current) {
+      windowMouseDragCleanupRef.current();
+      windowMouseDragCleanupRef.current = null;
+    }
+  };
+
+  const goToSuggestionPage = (pageIdx: number, totalPagesCount: number) => {
+    const safeTotal = Math.max(1, totalPagesCount);
+    const clamped = Math.max(0, Math.min(safeTotal - 1, pageIdx));
+    const viewport = suggestionsViewportRef.current;
+
+    setIsDraggingMouseCarousel((prev) => (prev ? false : prev));
+    setActiveSuggestionPage((prev) => (prev === clamped ? prev : clamped));
+
+    if (viewport) {
+      const targetLeft = getScrollLeftForPage(clamped, viewport.clientWidth, safeTotal);
+      programmaticScrollTargetRef.current = {
+        page: clamped,
+        expiresAt: performance.now() + 450
+      };
+      viewport.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+  };
+
+  const handleSuggestionsTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const viewport = suggestionsViewportRef.current;
+    const touch = e.touches[0];
+    if (!viewport || !touch) return;
+
+    if (swipeResetTimerRef.current !== null) {
+      window.clearTimeout(swipeResetTimerRef.current);
+      swipeResetTimerRef.current = null;
+    }
+    didSwipeRef.current = false;
+    programmaticScrollTargetRef.current = null;
+    touchSwipeRef.current = {
+      x: touch.clientX,
+      startScrollLeft: viewport.scrollLeft
+    };
+  };
+
+  const handleSuggestionsTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const viewport = suggestionsViewportRef.current;
+    const start = touchSwipeRef.current;
+    const touch = e.touches[0];
+    if (!viewport || !start || !touch) return;
+
+    if (
+      Math.abs(touch.clientX - start.x) >= 7 ||
+      Math.abs(viewport.scrollLeft - start.startScrollLeft) >= 5
+    ) {
+      didSwipeRef.current = true;
+    }
+  };
+
+  const handleSuggestionsTouchEnd = () => {
+    touchSwipeRef.current = null;
+    if (didSwipeRef.current) {
+      scheduleDidSwipeReset(240);
+    }
+  };
+
+  const handleSuggestionsMousePointerDown = (
+    e: React.PointerEvent<HTMLDivElement>,
+    totalPagesCount: number,
+    clampedCurrentPage: number
+  ) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const viewport = suggestionsViewportRef.current;
+    if (!viewport || totalPagesCount <= 1) return;
+
+    clearMouseDragWindowListeners();
+    if (swipeResetTimerRef.current !== null) {
+      window.clearTimeout(swipeResetTimerRef.current);
+      swipeResetTimerRef.current = null;
+    }
+    if (dragSnapRestoreTimerRef.current !== null) {
+      window.clearTimeout(dragSnapRestoreTimerRef.current);
+      dragSnapRestoreTimerRef.current = null;
+    }
+
+    didSwipeRef.current = false;
+    programmaticScrollTargetRef.current = null;
+
+    const viewportWidth = viewport.clientWidth || 360;
+    const maxScrollLeft = Math.max(0, viewport.scrollWidth - viewportWidth);
+    mouseDragRef.current = {
+      startX: e.clientX,
+      startTime: performance.now(),
+      startScrollLeft: viewport.scrollLeft,
+      viewportWidth,
+      maxScrollLeft,
+      startPage: clampedCurrentPage,
+      totalPagesCount,
+      dragging: false
+    };
+
+    const handleWindowPointerMove = (moveEvent: PointerEvent) => {
+      const drag = mouseDragRef.current;
+      const vp = suggestionsViewportRef.current;
+      if (!drag || !vp) return;
+
+      const dx = moveEvent.clientX - drag.startX;
+      if (!drag.dragging) {
+        if (Math.abs(dx) < 6) return;
+        drag.dragging = true;
+        didSwipeRef.current = true;
+        setIsDraggingMouseCarousel(true);
+      }
+
+      const nextLeft = Math.max(0, Math.min(drag.maxScrollLeft, drag.startScrollLeft - dx));
+      vp.scrollLeft = nextLeft;
+    };
+
+    const finishMouseDrag = (endEvent?: PointerEvent) => {
+      clearMouseDragWindowListeners();
+      const drag = mouseDragRef.current;
+      mouseDragRef.current = null;
+      const vp = suggestionsViewportRef.current;
+
+      if (!drag || !drag.dragging || !vp) {
+        setIsDraggingMouseCarousel((prev) => (prev ? false : prev));
+        return;
+      }
+
+      didSwipeRef.current = true;
+      scheduleDidSwipeReset(240);
+
+      const endX = endEvent ? endEvent.clientX : drag.startX;
+      const dx = endX - drag.startX;
+      const nextPage =
+        Math.abs(dx) >= drag.viewportWidth * 0.85
+          ? getPageIndexFromScrollLeft(vp.scrollLeft, drag.viewportWidth, drag.totalPagesCount)
+          : resolveSwipeEndPage({
+              dx,
+              durationMs: performance.now() - drag.startTime,
+              containerWidth: drag.viewportWidth,
+              currentPage: drag.startPage,
+              totalPages: drag.totalPagesCount
+            });
+
+      const targetLeft = getScrollLeftForPage(nextPage, drag.viewportWidth, drag.totalPagesCount);
+      programmaticScrollTargetRef.current = {
+        page: nextPage,
+        expiresAt: performance.now() + 580
+      };
+      setActiveSuggestionPage((prev) => (prev === nextPage ? prev : nextPage));
+
+      const restoreSnapType = () => {
+        if (dragSnapRestoreTimerRef.current !== null) {
+          window.clearTimeout(dragSnapRestoreTimerRef.current);
+          dragSnapRestoreTimerRef.current = null;
+        }
+        vp.removeEventListener('scrollend', restoreSnapType);
+        setIsDraggingMouseCarousel(false);
+      };
+
+      vp.addEventListener('scrollend', restoreSnapType, { once: true });
+      dragSnapRestoreTimerRef.current = window.setTimeout(restoreSnapType, 550);
+      vp.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    };
+
+    const handleWindowBlur = () => finishMouseDrag();
+
+    window.addEventListener('pointermove', handleWindowPointerMove);
+    window.addEventListener('pointerup', finishMouseDrag);
+    window.addEventListener('pointercancel', finishMouseDrag);
+    window.addEventListener('blur', handleWindowBlur);
+
+    windowMouseDragCleanupRef.current = () => {
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('pointerup', finishMouseDrag);
+      window.removeEventListener('pointercancel', finishMouseDrag);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  };
+
+  const handleSuggestionsScroll = (totalPagesCount: number) => {
+    if (totalPagesCount <= 1 || mouseDragRef.current?.dragging) return;
+    if (scrollSyncRafRef.current !== null) return;
+
+    scrollSyncRafRef.current = window.requestAnimationFrame(() => {
+      scrollSyncRafRef.current = null;
+      const viewport = suggestionsViewportRef.current;
+      if (!viewport) return;
+
+      const width = viewport.clientWidth;
+      if (width <= 0) return;
+
+      const target = programmaticScrollTargetRef.current;
+      if (target) {
+        const targetLeft = getScrollLeftForPage(target.page, width, totalPagesCount);
+        if (Math.abs(viewport.scrollLeft - targetLeft) <= 4 || performance.now() >= target.expiresAt) {
+          programmaticScrollTargetRef.current = null;
+        } else {
+          return;
+        }
+      }
+
+      const nextPage = getPageIndexFromScrollLeft(viewport.scrollLeft, width, totalPagesCount);
+      setActiveSuggestionPage((prev) => (prev === nextPage ? prev : nextPage));
+    });
+  };
+
+  useEffect(() => {
+    clearMouseDragWindowListeners();
+    mouseDragRef.current = null;
+    touchSwipeRef.current = null;
+    programmaticScrollTargetRef.current = null;
+    didSwipeRef.current = false;
+    setIsDraggingMouseCarousel((prev) => (prev ? false : prev));
+    setActiveSuggestionPage((prev) => (prev === 0 ? prev : 0));
+    if (suggestionsViewportRef.current) {
+      suggestionsViewportRef.current.scrollLeft = 0;
+    }
+  }, [country, contentLevel]);
+
+  const isChatEmpty = messages.length === 0;
+  useEffect(() => {
+    if (!isChatEmpty) return;
+    programmaticScrollTargetRef.current = null;
+    didSwipeRef.current = false;
+    setActiveSuggestionPage((prev) => (prev === 0 ? prev : 0));
+    if (suggestionsViewportRef.current) {
+      suggestionsViewportRef.current.scrollLeft = 0;
+    }
+  }, [isChatEmpty]);
+
+  useEffect(() => {
+    return () => {
+      clearMouseDragWindowListeners();
+      if (swipeResetTimerRef.current !== null) {
+        window.clearTimeout(swipeResetTimerRef.current);
+      }
+      if (dragSnapRestoreTimerRef.current !== null) {
+        window.clearTimeout(dragSnapRestoreTimerRef.current);
+      }
+      if (scrollSyncRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollSyncRafRef.current);
+      }
+      if (programmaticScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(programmaticScrollRafRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     return ZexaNeuralEngine.subscribe(setNeuralState);
   }, []);
 
-  // Auto-scroll to bottom of chat
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const handleContainerScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const next = nextScrollStateOnUserScroll(
+      scrollStateRef.current,
+      {
+        scrollTop: el.scrollTop,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight
+      },
+      isProgrammaticScrollRef.current
+    );
+    scrollStateRef.current = next;
+    updateShowScrollToBottom(next.showScrollToBottom);
   };
 
+  const handleUpwardIntent = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const next = nextScrollStateOnUpwardIntent(scrollStateRef.current, {
+      scrollTop: el.scrollTop,
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight
+    });
+    scrollStateRef.current = next;
+    updateShowScrollToBottom(next.showScrollToBottom);
+  };
+
+  const scrollToBottomSmooth = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    scrollStateRef.current = {
+      shouldAutoScroll: true,
+      lastScrollTop: el.scrollTop,
+      showScrollToBottom: false
+    };
+    updateShowScrollToBottom(false);
+    isProgrammaticScrollRef.current = true;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    setTimeout(() => {
+      isProgrammaticScrollRef.current = false;
+      if (scrollContainerRef.current) {
+        scrollStateRef.current.lastScrollTop = scrollContainerRef.current.scrollTop;
+      }
+    }, 450);
+  };
+
+  // Flexible auto-follow: follows new tokens ONLY while user remains at the bottom.
+  // The moment the user scrolls up (even mid-stream), scrolling stays pinned where they read.
   useEffect(() => {
-    scrollToBottom();
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    if (messages.length === 0) {
+      scrollStateRef.current = { ...INITIAL_CHAT_SCROLL_STATE };
+      updateShowScrollToBottom(false);
+      return;
+    }
+
+    const distanceFromBottom = getDistanceFromBottom({
+      scrollTop: el.scrollTop,
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight
+    });
+
+    if (!scrollStateRef.current.shouldAutoScroll) {
+      updateShowScrollToBottom(distanceFromBottom > 64);
+      return;
+    }
+
+    isProgrammaticScrollRef.current = true;
+    el.scrollTop = el.scrollHeight;
+    scrollStateRef.current.lastScrollTop = el.scrollTop;
+    updateShowScrollToBottom(false);
+    if (programmaticScrollRafRef.current !== null) {
+      window.cancelAnimationFrame(programmaticScrollRafRef.current);
+    }
+    programmaticScrollRafRef.current = window.requestAnimationFrame(() => {
+      programmaticScrollRafRef.current = null;
+      isProgrammaticScrollRef.current = false;
+    });
   }, [messages, isGenerating]);
 
   // Handle cross-screen prompt from Study Pack, Exam Mode, or Revision Hub
   useEffect(() => {
-    if (activeExamPrompt && activeExamPrompt.question) {
-      handleSendMessage(activeExamPrompt.question, activeExamPrompt.hint);
+    if (activeExamPrompt && activeExamPrompt.question && lastHandledPromptRef.current !== activeExamPrompt) {
+      lastHandledPromptRef.current = activeExamPrompt;
+      const { question, hint } = activeExamPrompt;
       if (onClearActiveExamPrompt) {
         onClearActiveExamPrompt();
       }
+      void handleSendMessage(question, hint);
     }
   }, [activeExamPrompt]);
-
-  const handleInsertSymbol = (sym: string) => {
-    const el = inputRef.current;
-    if (!el) {
-      setInputText((prev) => `${prev}${sym}`);
-      return;
-    }
-    const start = el.selectionStart ?? inputText.length;
-    const end = el.selectionEnd ?? inputText.length;
-    const next = inputText.slice(0, start) + sym + inputText.slice(end);
-    setInputText(next);
-    setTimeout(() => {
-      el.focus();
-      const pos = start + sym.length;
-      el.setSelectionRange(pos, pos);
-    }, 0);
-  };
 
   const handleSendMessage = async (textToSend?: string, hint?: string) => {
     const text = (textToSend || inputText).trim();
@@ -416,6 +773,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
     }
 
     setInputText('');
+    scrollStateRef.current.shouldAutoScroll = true;
+    setShowScrollToBottom(false);
 
     // Record user message
     const userMsg: ChatMessage = {
@@ -451,6 +810,21 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
     setIsGenerating(true);
     let streamedText = '';
+    let pendingTokenBuffer = '';
+    let tokenFlushRafId: number | null = null;
+
+    const flushPendingTokens = () => {
+      if (tokenFlushRafId !== null) {
+        window.cancelAnimationFrame(tokenFlushRafId);
+        tokenFlushRafId = null;
+      }
+      if (!pendingTokenBuffer) return;
+      const chunk = pendingTokenBuffer;
+      pendingTokenBuffer = '';
+      setMessages((prev) =>
+        prev.map((m) => (m.id === aiMsgId ? { ...m, text: m.text + chunk } : m))
+      );
+    };
 
     try {
       await AIEngine.generate(text, {
@@ -465,11 +839,16 @@ export const ChatView: React.FC<ChatViewProps> = ({
             : 'zexa-instant',
         onToken: (token) => {
           streamedText += token;
-          setMessages((prev) =>
-            prev.map((m) => (m.id === aiMsgId ? { ...m, text: m.text + token } : m))
-          );
+          pendingTokenBuffer += token;
+          if (tokenFlushRafId === null) {
+            tokenFlushRafId = window.requestAnimationFrame(() => {
+              tokenFlushRafId = null;
+              flushPendingTokens();
+            });
+          }
         },
         onComplete: (metrics, source, suggestions) => {
+          flushPendingTokens();
           setIsGenerating(false);
           const resolvedAnswer = streamedText.trim();
           const fallbackEmptyText =
@@ -503,10 +882,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 ? {
                     ...m,
                     text:
-                      m.text && m.text.trim().length > 0
-                        ? m.text
-                        : resolvedAnswer.length > 0
+                      resolvedAnswer.length > 0
                         ? streamedText
+                        : m.text && m.text.trim().length > 0
+                        ? m.text
                         : fallbackEmptyText,
                     metrics,
                     source,
@@ -519,6 +898,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
           });
         },
         onError: (err) => {
+          flushPendingTokens();
           setIsGenerating(false);
           setMessages((prev) => {
             const finalMessages = prev.map((m) =>
@@ -538,6 +918,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         }
       });
     } catch (err: any) {
+      flushPendingTokens();
       setMessages((prev) => {
         const finalMessages = prev.map((m) =>
           m.id === aiMsgId && (!m.text || m.text.trim().length === 0)
@@ -551,6 +932,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         return finalMessages;
       });
     } finally {
+      flushPendingTokens();
       setIsGenerating(false);
     }
   };
@@ -575,13 +957,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
       educationLevel.includes('Forms 5') ||
       contentLevel === 'A-Level';
 
-    if (!hasPack) {
+    if (!isZim && !isBw && !isZa) {
       return {
         badge: `${country.toUpperCase()} · ${boardProfile.boardShort} · ${activeTier.shortLabel.toUpperCase()}`,
         title: activeTier.chatTitle,
         desc: `${boardProfile.description} Focus: ${activeTier.label}. Choose a topic below or ask any question.`,
         placeholder: `Ask ZEXA AI any ${activeTier.shortLabel} or ${boardProfile.boardShort} question...`,
-        suggestions: getUniversalStarterPrompts(country, contentLevel)
+        suggestions: getRecommendedTopics(country, contentLevel)
       };
     }
 
@@ -806,8 +1188,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
     if (isPrimary) {
       return {
         badge: 'ZIMBABWE · GRADE 1 - 7 PRIMARY',
-        title: 'Primary Curriculum Revision',
-        desc: 'Explore all 6 official ZIMSEC subjects: English, Mathematics, Agric Science & Tech, Shona, Social Science, and Physical Edu & Arts.',
+        title: '',
+        desc: '',
         placeholder: 'Ask ZEXA AI about any Primary subject or type in ChiShona...',
         suggestions: [
           {
@@ -911,70 +1293,230 @@ export const ChatView: React.FC<ChatViewProps> = ({
     };
   };
 
-  const levelInfo = getLevelInfo();
+  const levelInfo = {
+    ...getLevelInfo(),
+    suggestions: getRecommendedTopics(country, contentLevel)
+  };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 pb-[68px] bg-mesh">
-      {/* Scrollable messages container */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 space-y-4 max-w-4xl w-full mx-auto">
-        {/* Modern Empty State */}
+    <div className="flex flex-col flex-1 min-h-0 pb-[68px] bg-mesh relative">
+      {/* Relative wrapper prevents any layout shift when floating Jump-to-latest button toggles */}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+      {/* Full-width scrollable viewport so wheel/touch gestures work anywhere on screen */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleContainerScroll}
+        onWheel={(e) => {
+          if (e.deltaY < 0) {
+            handleUpwardIntent();
+          }
+        }}
+        onTouchStart={(e) => {
+          touchStartYRef.current = e.touches[0]?.clientY ?? null;
+        }}
+        onTouchMove={(e) => {
+          if (touchStartYRef.current !== null && e.touches[0]) {
+            const dy = e.touches[0].clientY - touchStartYRef.current;
+            if (dy > 6) {
+              handleUpwardIntent();
+            }
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'PageUp' || e.key === 'ArrowUp' || e.key === 'Home') {
+            handleUpwardIntent();
+          }
+        }}
+        style={{ overflowAnchor: 'auto' }}
+        className={`flex-1 min-h-0 w-full ${
+          messages.length === 0
+            ? 'overflow-hidden overscroll-none flex flex-col justify-center'
+            : 'overflow-y-auto overscroll-y-contain'
+        }`}
+      >
+        <div
+          className={
+            messages.length === 0
+              ? 'px-3 sm:px-6 py-1.5 sm:py-3 max-w-4xl w-full mx-auto'
+              : 'px-3 sm:px-6 pt-4 pb-12 space-y-5 max-w-4xl w-full mx-auto'
+          }
+        >
+        {/* Modern Empty State (Locked Viewport, Non-Movable) */}
         {messages.length === 0 && (
-          <div className="my-2 sm:my-6 glass-panel rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden animate-fadeIn">
+          <div className="glass-panel rounded-3xl px-4 py-4 sm:p-6 text-center relative overflow-hidden animate-fadeIn">
             {/* Ambient Radial Spotlight */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-32 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Glowing HD Brain Icon */}
-            <div className="flex justify-center mb-3.5 relative">
+            <div className="flex justify-center mb-2.5 relative">
               <img
                 src="/assets/zexa_brain_logo.png"
                 alt="ZEXA AI Brain Logo"
-                className="w-18 h-16 sm:w-22 sm:h-18 object-contain animate-brain-glow"
+                className="w-11 h-10 sm:w-14 sm:h-12 object-contain animate-brain-glow"
               />
             </div>
 
-            {/* Title & Level Kicker (Clean unboxed typography per minimalist standard) */}
-            <div className="inline-flex items-center gap-1.5 text-cyan-300 font-mono text-[11px] font-semibold mb-2 tracking-wide">
-              <Zap className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{levelInfo.badge}</span>
+            {/* Offline Availability Architectural Cue */}
+            <div className="flex items-center justify-center gap-2.5 text-[11px] sm:text-xs font-medium tracking-wide text-cyan-300/90 mb-1.5">
+              <span className="h-px w-6 sm:w-9 bg-gradient-to-r from-transparent to-cyan-400/60" aria-hidden="true" />
+              <span>Works Offline Anytime</span>
+              <span className="h-px w-6 sm:w-9 bg-gradient-to-l from-transparent to-cyan-400/60" aria-hidden="true" />
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-2">
-              {levelInfo.title}
+            {/* Modern Classic Display Headline */}
+            <h2 className="text-[22px] sm:text-[32px] leading-[1.2] text-balance tracking-tight text-white mb-1">
+              <span className="font-bold">Ask ZEXA</span>
+              <span className="mx-2 text-cyan-400/55 font-light" aria-hidden="true">·</span>
+              <span className="font-display-classic italic font-semibold bg-gradient-to-r from-cyan-200 via-white to-sky-200 bg-clip-text text-transparent">
+                Your Offline AI
+              </span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed max-w-xl mx-auto mb-5">
-              {levelInfo.desc}
+
+            {/* Quiet Active Level Context */}
+            <p className="text-[11px] text-slate-400 font-medium tracking-wide mb-3.5 sm:mb-4">
+              {levelInfo.badge}
             </p>
 
-            {/* Starter Topic Cards (Curriculum-aligned for Zimbabwe, Universal STEM/Humanities worldwide) */}
-            {levelInfo.suggestions.length > 0 && (
-              <div className="text-left max-w-2xl mx-auto space-y-2.5">
-                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
-                  <Lightbulb className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>{hasPack ? 'Recommended Exam Questions:' : `Quick Study Topics (${boardProfile.boardShort}):`}</span>
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {levelInfo.suggestions.map((item, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleSendMessage(item.text)}
-                      className="p-3.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] hover:border-cyan-500/40 text-left transition-all group flex flex-col justify-between gap-2 shadow-sm hover:shadow-[0_4px_20px_rgba(6,182,212,0.12)] active:scale-98"
-                    >
-                      <span className="text-[10px] font-mono font-semibold text-cyan-400 uppercase tracking-wide">
-                        {item.subject}
-                      </span>
-                      <span className="text-xs sm:text-[13px] text-slate-200 group-hover:text-white font-medium line-clamp-2 leading-relaxed">
-                        {item.text}
-                      </span>
-                      <div className="flex items-center justify-end text-slate-400 group-hover:text-cyan-400 text-[11px] mt-0.5 font-mono">
-                        <span>Ask ZEXA AI</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
+            {/* Silicon Valley 2-Circle Horizontal Swipeable Suggestion Carousel */}
+            {levelInfo.suggestions.length > 0 && (() => {
+              const totalPages = Math.max(1, Math.ceil(levelInfo.suggestions.length / 2));
+              const clampedPage = Math.max(0, Math.min(totalPages - 1, activeSuggestionPage));
+              return (
+                <div className="max-w-[356px] sm:max-w-[416px] mx-auto space-y-2">
+                  <div className="flex items-center justify-between px-1">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
+                      <Lightbulb className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>Recommended Topics</span>
+                    </p>
+                    {totalPages > 1 && (
+                      <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+                        <span className="tabular-nums text-slate-400/90 pr-0.5">
+                          {clampedPage + 1} / {totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => goToSuggestionPage(clampedPage - 1, totalPages)}
+                          disabled={clampedPage <= 0}
+                          aria-label="Previous suggestions"
+                          className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-300 disabled:opacity-30 transition-all"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToSuggestionPage(clampedPage + 1, totalPages)}
+                          disabled={clampedPage >= totalPages - 1}
+                          aria-label="Next suggestions"
+                          className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-300 disabled:opacity-30 transition-all"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-                    </button>
-                  ))}
+                    )}
+                  </div>
+
+                  {/* Native Scroll-Snap Touch/Trackpad Swipe + Direct-DOM Mouse Drag Viewport */}
+                  <div
+                    ref={suggestionsViewportRef}
+                    aria-label="Suggested study questions"
+                    onTouchStart={handleSuggestionsTouchStart}
+                    onTouchMove={handleSuggestionsTouchMove}
+                    onTouchEnd={handleSuggestionsTouchEnd}
+                    onTouchCancel={handleSuggestionsTouchEnd}
+                    onPointerDown={(e) => handleSuggestionsMousePointerDown(e, totalPages, clampedPage)}
+                    onScroll={() => handleSuggestionsScroll(totalPages)}
+                    onClickCapture={(e) => {
+                      if (didSwipeRef.current) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        didSwipeRef.current = false;
+                      }
+                    }}
+                    onDragStart={(e) => e.preventDefault()}
+                    className={`relative flex overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar touch-pan-x select-none py-1.5 ${
+                      isDraggingMouseCarousel
+                        ? 'snap-none cursor-grabbing'
+                        : 'snap-x snap-mandatory cursor-grab'
+                    }`}
+                  >
+                    {Array.from({ length: totalPages }).map((_, pageIdx) => {
+                      const pageItems = levelInfo.suggestions.slice(pageIdx * 2, pageIdx * 2 + 2);
+                      return (
+                        <div
+                          key={pageIdx}
+                          className="w-full shrink-0 snap-start snap-always grid grid-cols-2 gap-3.5 sm:gap-5 px-0.5"
+                        >
+                          {pageItems.map((item, idxInPage) => (
+                            <button
+                              key={`${pageIdx}-${idxInPage}`}
+                              type="button"
+                              draggable={false}
+                              style={{ WebkitTouchCallout: 'none' }}
+                              onDragStart={(e) => e.preventDefault()}
+                              onClick={(e) => {
+                                if (didSwipeRef.current) {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  didSwipeRef.current = false;
+                                  return;
+                                }
+                                handleSendMessage(item.text);
+                              }}
+                              title={item.text}
+                              className={`w-full aspect-square rounded-full relative flex flex-col items-center justify-center text-center select-none touch-pan-x p-3.5 sm:p-5 bg-gradient-to-b from-slate-800/80 via-[#0e172c]/95 to-[#080e1d] border border-white/[0.11] hover:border-cyan-400/60 shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.09)] hover:shadow-[0_12px_32px_rgba(6,182,212,0.2),inset_0_1px_0_rgba(34,211,238,0.22)] transition-all duration-200 ${
+                                isDraggingMouseCarousel
+                                  ? 'scale-[0.985]'
+                                  : 'hover:-translate-y-0.5 active:scale-[0.97]'
+                              } group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400`}
+                            >
+                              {/* Precision inner hairline ring */}
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-1.5 rounded-full border border-white/[0.04] group-hover:border-cyan-400/20 transition-colors"
+                              />
+                              {/* Subtle top specular highlight */}
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-8 top-1 h-px bg-gradient-to-r from-transparent via-cyan-300/30 to-transparent opacity-60 group-hover:opacity-100 transition-opacity"
+                              />
+
+                              <span className="text-[9px] sm:text-[10px] font-mono font-semibold text-cyan-400 uppercase tracking-wider truncate max-w-[74%]">
+                                {item.subject}
+                              </span>
+                              <span className="text-[11px] sm:text-[12.5px] text-slate-100 group-hover:text-white font-medium line-clamp-3 leading-[1.3] mt-1 px-0.5 max-w-[92%]">
+                                {item.text}
+                              </span>
+                              <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all mt-1.5 shrink-0" />
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Clean Page Indicator Bars */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-center gap-1.5 pt-0.5" role="tablist" aria-label="Suggestion pages">
+                      {Array.from({ length: totalPages }).map((_, pIdx) => (
+                        <button
+                          key={pIdx}
+                          type="button"
+                          role="tab"
+                          aria-selected={clampedPage === pIdx}
+                          aria-label={`Show suggestions page ${pIdx + 1}`}
+                          onClick={() => goToSuggestionPage(pIdx, totalPages)}
+                          className={`h-1 rounded-full transition-all duration-200 ${
+                            clampedPage === pIdx
+                              ? 'w-6 bg-cyan-400'
+                              : 'w-2 bg-white/15 hover:bg-white/30'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         )}
 
@@ -1058,18 +1600,19 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     </div>
                   )}
 
-                  {/* Interactive Follow-Up Suggestions */}
+                  {/* Interactive Follow-Up Suggestions (Single swipeable horizontal row) */}
                   {!msg.isUser && msg.text && msg.text.trim().length > 0 && msg.suggestions && msg.suggestions.length > 0 && !isGenerating && (
                     <div className="mt-4 pt-3 border-t border-white/[0.06] space-y-2">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold block">
                         Continue Studying:
                       </span>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-0.5">
                         {msg.suggestions.slice(0, 3).map((sug, sIdx) => (
                           <button
                             key={sIdx}
                             onClick={() => handleSendMessage(sug)}
-                            className="px-3 py-1.5 rounded-xl bg-cyan-950/50 hover:bg-cyan-900/60 border border-cyan-500/25 hover:border-cyan-400/50 text-xs text-cyan-200 font-medium text-left transition-all active:scale-98"
+                            title={sug}
+                            className="shrink-0 snap-start max-w-[260px] truncate px-3.5 py-1.5 rounded-full bg-cyan-950/50 hover:bg-cyan-900/60 border border-cyan-500/25 hover:border-cyan-400/50 text-xs text-cyan-200 font-medium text-left transition-all active:scale-98"
                           >
                             {sug}
                           </button>
@@ -1127,7 +1670,27 @@ export const ChatView: React.FC<ChatViewProps> = ({
           </div>
         ))}
 
-        <div ref={messagesEndRef} />
+        <div ref={messagesEndRef} className="h-2" />
+        </div>
+      </div>
+
+      {/* Floating Scroll-to-Latest Button when reading above (zero layout shift) */}
+      {showScrollToBottom && messages.length > 0 && (
+        <div className="absolute bottom-3 left-0 right-0 flex justify-center pointer-events-none z-20 px-4">
+          <button
+            type="button"
+            onClick={scrollToBottomSmooth}
+            aria-label="Scroll to latest message"
+            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-panel-elevated border border-cyan-500/40 hover:border-cyan-400 text-xs font-semibold text-cyan-200 hover:text-white shadow-xl transition-all active:scale-95"
+          >
+            {isGenerating && (
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+            )}
+            <span>{isGenerating ? 'Live answer below' : 'Jump to latest'}</span>
+            <ArrowDown className="w-3.5 h-3.5 text-cyan-400" />
+          </button>
+        </div>
+      )}
       </div>
 
       {/* Daily Limit Banner if reached */}
@@ -1149,60 +1712,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
       )}
 
       {/* Floating Bottom Command Bar / Input Dock */}
-      <div className="px-3 sm:px-6 pb-2 max-w-4xl w-full mx-auto space-y-1.5 shrink-0">
-        {/* Study Mode Selector + Math/Science Symbol Pad Toggle */}
-        <div className="flex items-center justify-between gap-2 overflow-x-auto scrollbar-none px-0.5">
-          <div className="flex items-center gap-1">
-            {TUTOR_MODE_OPTIONS.map((mode) => {
-              const active = tutorMode === mode.id;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => setTutorMode(mode.id)}
-                  title={mode.shortDesc}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                      : 'bg-white/[0.03] text-slate-400 hover:text-slate-200 border border-white/[0.06]'
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowSymbolPad(!showSymbolPad)}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all whitespace-nowrap shrink-0 border ${
-              showSymbolPad
-                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                : 'bg-white/[0.03] text-slate-300 hover:text-white border-white/[0.08]'
-            }`}
-            title="Toggle Math & Science Symbols Keypad"
-          >
-            ∑ √ π Symbols
-          </button>
-        </div>
-
-        {/* Collapsible Math & Science Symbol Keypad */}
-        {showSymbolPad && (
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none p-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/25">
-            {MATH_SCIENCE_SYMBOLS.map((sym) => (
-              <button
-                key={sym}
-                type="button"
-                onClick={() => handleInsertSymbol(sym)}
-                className="min-w-[34px] h-8 px-2 rounded-lg bg-white/[0.05] hover:bg-cyan-500/25 border border-white/[0.08] text-xs font-mono font-bold text-cyan-200 transition-colors shrink-0"
-              >
-                {sym}
-              </button>
-            ))}
-          </div>
-        )}
-
+      <div className="px-3 sm:px-6 pb-2 max-w-4xl w-full mx-auto shrink-0">
         <div className="glass-panel-elevated rounded-2xl p-1.5 sm:p-2 border border-white/[0.1] shadow-2xl">
           <form
             onSubmit={(e) => {

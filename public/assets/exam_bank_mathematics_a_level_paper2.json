@@ -16,7 +16,7 @@
       "questionText": "Solve completely the inequality x² − 2x + 3 < 0. Give your answer in interval notation where appropriate.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "The discriminant is negative and the leading coefficient is positive, so the quadratic is always positive.",
+      "explanation": "**Method 1 — Discriminant Analysis (Completing the Square Proof):** Inspect quadratic expression **f(x) = x² - 2x + 3** (**a = 1, b = -2, c = 3**). Completing the square transforms **x² - 2x + 3 = (x - 1)² - 1 + 3 = (x - 1)² + 2**. Since real squares ALWAYS satisfy **(x - 1)² ≥ 0** for every real number **x ∈ ℝ**, adding 2 ensures **(x - 1)² + 2 ≥ 2 > 0** strictly everywhere! Confirming via discriminant gives **Δ = b² - 4ac = (-2)² - 4(1)(3) = 4 - 12 = -8 < 0**, paired with positive leading coefficient **a = 1 > 0** (upward-opening parabola sitting permanently above the x-axis with vertex **(1, 2)**!).\n\n**Conclusion in Exact Solution Set / Interval Notation:** Because **x² - 2x + 3** takes strictly positive values **≥ 2** for EVERY real value of **x**, there is **NO real value of x** satisfying **x² - 2x + 3 < 0**! Express cleanly as the **Empty Set: ∅** (or explicitly **\"No real solution, x ∈ ∅\"**).\n\n**Complex Contrast & Inequality Direction Check:** Watch inequality flips keenly in A-Level Paper 2: had the prompt asked **x² - 2x + 3 > 0**, the answer would immediately flip completely to **all real numbers: (-∞, ∞)** (*ℝ*)! Always sketch a tiny rough parabola first whenever **Δ < 0** so you don’t hunt non-existent roots blindly.",
       "answerConfidence": "high",
       "topic": "Inequalities"
     },
@@ -26,7 +26,7 @@
       "questionText": "Find the stationary points of y=x³−3x²+4x and classify them.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "The discriminant of 3x²−6x+4 is negative, so dy/dx=0 has no real solution.",
+      "explanation": "**Differentiating & Testing First-Order Stationary Condition (dy/dx = 0):** Given cubic polynomial **y = x³ - 3x² + 4x**, differentiate term-by-term with respect to **x**: **dy/dx = 3x² - 6x + 4**. Stationary points occur strictly where tangent gradient vanishes (**dy/dx = 0**), yielding quadratic equation **3x² - 6x + 4 = 0** (**a = 3, b = -6, c = 4**).\n\n**Proving Zero Real Stationary Points via Discriminant & Completing Square:** Compute the discriminant of **3x² - 6x + 4**: **Δ = b² - 4ac = (-6)² - 4(3)(4) = 36 - 48 = -12 < 0**! Alternatively, complete the square directly: **3(x - 1)² + 1**, proving **dy/dx ≥ 1 > 0 strictly everywhere** across ALL real **x**! Consequently, equation **dy/dx = 0 has NO real roots**—meaning the curve has **ZERO stationary points (and NO points of inflection with horizontal tangent either!)**.\n\n**Monotonic Graph Interpretation & Inflection Point Distinction:** Because gradient **dy/dx = 3(x - 1)² + 1 ≥ 1** stays strictly positive forever, **y = x³ - 3x² + 4x is strictly increasing everywhere** (**-∞** to **+∞**)—notice carefully though that **d²y/dx² = 6x - 6 = 0 at (1, 2)** gives an *oblique* (slanted gradient **1**) point of inflection, NOT a stationary point!",
       "answerConfidence": "high",
       "topic": "Calculus"
     },
@@ -36,7 +36,7 @@
       "questionText": "Evaluate ∫ x(4+x)² dx.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Expand to 16x+8x²+x³, then integrate term by term.",
+      "explanation": "**Step 1 — Expanding Polynomial Binomial Product Cleanly:** Before applying power-rule antidifferentiation, expand **(4 + x)²** carefully (*avoid forgetting the middle **8x** term!*): **(4 + x)² = 16 + 8x + x²**. Multiply smoothly through by outer factor **x**: **x(16 + 8x + x²) = 16x + 8x² + x³**.\n\n**Step 2 — Term-by-Term Indefinite Integration With Constant C:** Apply **∫ xⁿ dx = xⁿ⁺¹ / (n + 1)** cleanly to each polynomial term (**remembering mandatory + C on every indefinite integral!**): **∫ (16x + 8x² + x³) dx = 16(x²/2) + 8(x³/3) + (x⁴/4) + C = 8x² + (8/3)x³ + ¼x⁴ + C** (equivalently factorised neatly via substitution **u = 4 + x**, checking equivalence!).\n\n**Verification by Back-Differentiation & Substitution Check:** Differentiating **8x² + (8/3)x³ + ¼x⁴ + C** returns **16x + 8x² + x³ = x(4 + x)²** cleanly identically! Also note substitution check (**u = 4 + x → ∫(u-4)u² du = u⁴/4 - 4u³/3 + C'**), which differs purely inside constant **C** (**expanding gives identical **x**-terms + **64/3 - 64 = -128/3** constant!**).",
       "answerConfidence": "high",
       "topic": "Integration"
     },
@@ -46,7 +46,7 @@
       "questionText": "Prove the identity: (1−cos 2θ)/sin 2θ = tan θ, where defined.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Use 1−cos2θ=2sin²θ and sin2θ=2sinθcosθ. The quotient becomes (2sin²θ)/(2sinθcosθ)=tanθ.",
+      "explanation": "**Step 1 — Selecting Optimal Double-Angle Trigonometric Substitutions:** Start strictly from Left-Hand Side **LHS = (1 - cos 2θ) / sin 2θ** (valid whenever **sin 2θ ≠ 0**, i.e. **2θ ≠ kπ**). Although **cos 2θ** wears three valid guises, **select the cosine identity specifically designed to cancel the **1** cleanly**: **cos 2θ ≡ 1 - 2 sin² θ**, giving numerator **1 - cos 2θ = 1 - (1 - 2 sin² θ) = 2 sin² θ**! Simultaneously replace denominator using **sin 2θ ≡ 2 sin θ cos θ**.\n\n**Step 2 — Algebraic Cancellation Straight to tan θ:** Substituting both double-angle expressions cleanly into **LHS** produces **LHS = (2 sin² θ) / (2 sin θ cos θ)**. Cancelling factor **2** and one active factor **sin θ** (valid where **sin θ ≠ 0**) yields **sin θ / cos θ ≡ tan θ = RHS** (**Q.E.D.**)!\n\n**Useful Exam Spin-Off Identity (**tan(θ)** Half-Angle Formulas):** Remember this proven identity immediately gives exact half-angle values effortlessly without messy radicals—for instance setting **θ = 15° (so 2θ = 30°)** instantly computes **tan 15° = (1 - cos 30°) / sin 30° = (1 - √3/2) / (1/2) = 2 - √3** cleanly!",
       "answerConfidence": "high",
       "topic": "Trigonometric identities"
     },
@@ -56,7 +56,7 @@
       "questionText": "Let z=6+1i. Find z², |z| and 1/z.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Use (a+bi)²=(a²−b²)+2abi, |z|=√(a²+b²), and 1/z=(a−bi)/(a²+b²).",
+      "explanation": "**Part 1 — Squaring Complex Number z² & Modulus |z|:** Given **z = 6 + i**, expand **z² = (6 + i)(6 + i) = 36 + 6i + 6i + i²**. Applying the defining imaginary identity **i² = -1** yields **z² = (36 - 1) + 12i = 35 + 12i**! Next compute Euclidean **Modulus |z|** cleanly on the Argand plane via Pythagoras (**NEVER square i inside modulus!**): **|z| = √(6² + 1²) = √(36 + 1) = √37** (approx **6.083**).\n\n**Part 2 — Computing Complex Reciprocal 1/z by Conjugate Rationalisation:** Write **1 / z = 1 / (6 + i)** and multiply BOTH numerator and denominator cleanly by its **Complex Conjugate z* = 6 - i** (exploiting **z · z* = |z|² = a² + b² = 37**, eliminating **i** cleanly from the denominator!): **1 / z = (6 - i) / [(6 + i)(6 - i)] = (6 - i) / (36 - i²) = (6 - i) / (36 + 1) = 6/37 - (1/37)i**.\n\n**Verification Product Check z · (1/z) = 1:** Verify cleanly: **(6 + i)(6 - i)/37 = (36 + 1)/37 = 37/37 = 1**! Also compute **arg(z) = tan⁻¹(1/6) ≈ 9.46° (0.165 rad)** smoothly whenever Polar Form **r e^(iθ)** appears later in Paper 2.",
       "answerConfidence": "high",
       "topic": "Complex numbers"
     },
@@ -66,7 +66,7 @@
       "questionText": "An arithmetic sequence has first term 2 and common difference 4. Derive its nth term and sum of the first n terms.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Use Tn=a+(n−1)d and Sn=n/2[2a+(n−1)d].",
+      "explanation": "**Deriving the General nth Term Tₙ Cleanly:** An **Arithmetic Progression (AP)** begins at first term **a = 2** and adds constant **common difference d = 4** each step (**2, 6, 10, 14, ...**). Observing the jump count (**T₁ = a + 0d, T₂ = a + 1d, T₃ = a + 2d, ..., Tₙ = a + (n - 1)d**), substitute **a = 2** and **d = 4**: **Tₙ = 2 + (n - 1)(4) = 2 + 4n - 4 = 4n - 2**! Checking early values verifies **T₁ = 4(1)-2 = 2, T₂ = 4(2)-2 = 6, T₃ = 4(3)-2 = 10** identically!\n\n**Deriving Sum of First n Terms Sₙ From Gauss’ Pairing Proof:** Write **Sₙ = 2 + 6 + ... + (4n - 6) + (4n - 2)** forwards and identically backwards underneath: adding each vertical column produces identical pair sums **2 + (4n - 2) = 4n** repeated **n** times! Hence **2 Sₙ = n(4n) = 4n² → Sₙ = 2n²**! Confirm cleanly via formula **Sₙ = (n/2)[2a + (n - 1)d] = (n/2)[4 + 4(n - 1)] = (n/2)(4n) = 2n²**!\n\n**Famous Odd-Doubles Sanity Check:** Notice a neat pattern: **S₁ = 2(1²) = 2** (**2**); **S₂ = 2(2²) = 8** (**2+6**); **S₃ = 2(3²) = 18** (**2+6+10**)—and reversing **Tₙ = Sₙ - Sₙ₋₁ = 2n² - 2(n - 1)² = 2(2n - 1) = 4n - 2** proves both formulas agree seamlessly!",
       "answerConfidence": "high",
       "topic": "Sequences and series"
     },
@@ -76,7 +76,7 @@
       "questionText": "Find the term independent of x in the expansion of (2x + 1/x)^7.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Since 7 is odd, the exponent 7−2k can never be zero for integer k.",
+      "explanation": "**Setting Up the General Binomial Expansion Term T_{k+1}:** For **(2x + 1/x)⁷ = (2x + x⁻¹)⁷**, write the **(k + 1)**-th term neatly using **ⁿC_k**: **T_{k+1} = ⁷C_k (2x)^(7 - k) (x⁻¹)^k = ⁷C_k · 2^(7 - k) · x^(7 - k - k) = ⁷C_k · 2^(7 - k) · x^(7 - 2k)**, where valid integer indices satisfy **k ∈ {0, 1, 2, 3, 4, 5, 6, 7}**.\n\n**Proving ZERO Constant Term Exists Independent of x:** A term **independent of x** carries power **x⁰**, requiring exponent equation **7 - 2k = 0 → 2k = 7 → k = 3.5**! Crucially, binomial summation index **k MUST be a non-negative INTEGER**; because **3.5 is NOT an integer** (odd exponent 7 guarantees **7 - 2k** stays strictly odd **∈ {7, 5, 3, 1, -1, -3, -5, -7}**, never 0!), **NO term independent of x exists in the expansion of (2x + 1/x)⁷** (equivalently its constant term coefficient equals **0**)!\n\n**Examiner Insight on Non-Existent Terms vs Arithmetic Misreads:** Do NOT invent fake coefficients or guess **k = 3** (**x¹**) or **k = 4** (**x⁻¹**) blindly—explicitly proving ****2k = 7** has no integer solution** earns full analytical credit in ZIMSEC A-Level algebra!",
       "answerConfidence": "high",
       "topic": "Binomial expansion"
     },
@@ -86,7 +86,7 @@
       "questionText": "Given A=[[4,1],[2,6]], find A⁻¹ and verify AA⁻¹=I.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "det(A)=4×6−2=22; the inverse is (1/det)[[6,−1],[−2,4]]. Multiplication with A gives I.",
+      "explanation": "**Calculating Determinant & Adjugate to Obtain A⁻¹:** For 2 × 2 matrix **A = [[4, 1], [2, 6]]**, compute determinant first: **det(A) = (4)(6) - (1)(2) = 24 - 2 = 22 ≠ 0**, confirming **A is non-singular and invertible**! Swap main-diagonal entries (**4 ↔ 6**), negate off-diagonal entries (**1 → -1, 2 → -2**), and scale by **1 / det(A)**: **A⁻¹ = (1/22) [[6, -1], [-2, 4]]** (equivalently **[[3/11, -1/22], [-1/11, 2/11]]**).\n\n**Explicit Matrix Multiplication Verification (AA⁻¹ = I):** Multiply row-by-column rigorously: **A · A⁻¹ = (1/22) [[4, 1], [2, 6]] [[6, -1], [-2, 4]]**. Compute all four inner dot products cleanly: **Row1·Col1 = (4)(6) + (1)(-2) = 24 - 2 = 22**; **Row1·Col2 = (4)(-1) + (1)(4) = -4 + 4 = 0**; **Row2·Col1 = (2)(6) + (6)(-2) = 12 - 12 = 0**; and **Row2·Col2 = (2)(-1) + (6)(4) = -2 + 24 = 22**. Scaling cleanly by **1/22** leaves **(1/22)[[22, 0], [0, 22]] = [[1, 0], [0, 1]] = I₂** cleanly (**verified!**).\n\n**Checking Reverse Product A⁻¹A = I:** Notice also that although matrix multiplication is generally non-commutative (**AB ≠ BA**), an inverse strictly commutes with its host (**A⁻¹ · A = A · A⁻¹ = I₂**), solving linear system **Ax = b** instantaneously cleanly via left-multiplication **x = A⁻¹b**!",
       "answerConfidence": "high",
       "topic": "Matrices"
     },
@@ -96,7 +96,7 @@
       "questionText": "Find the equation of the normal to y=x²−2x+4 at x=5.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Curve gradient is 2x−2=8; normal gradient is −1/8=-0.125. Use point (5,19) to form the line.",
+      "explanation": "**Finding Exact Point Coordinates & Tangent Gradient at x = 5:** Substitute **x = 5** into curve **y = x² - 2x + 4**: **y = (5)² - 2(5) + 4 = 25 - 10 + 4 = 19**, pinning exact tangency point **P(5, 19)**. Differentiate cleanly: **dy/dx = 2x - 2**. Evaluating at **x = 5** gives **Tangent Gradient m_T = 2(5) - 2 = 8**.\n\n**Finding Normal Gradient & Complete Line Equation:** Because the **Normal line** intersects the curve strictly perpendicular to the tangent (**m_T · m_N = -1**), compute perpendicular gradient **m_N = -1 / 8** (exact decimal **-0.125**). Using point-slope equation **y - 19 = -(1/8)(x - 5)**: clear fraction cleanly multiplying by 8 (**8y - 152 = -x + 5 → x + 8y - 157 = 0**, or slope-intercept **y = -0.125x + 19.625 / y = -⅛x + 157/8**).\n\n**Quick Normal vs Tangent Exam Trap Check:** Verify **P(5, 19)** inside **x + 8y = 5 + 8(19) = 5 + 152 = 157** exact! Always double-check whether the prompt demands **Tangent (**y - 19 = 8(x - 5) → y = 8x - 21**)** vs **Normal (**m = -1/8**)**—mixing those loses method marks instantaneously.",
       "answerConfidence": "high",
       "topic": "Differentiation"
     },
@@ -106,7 +106,7 @@
       "questionText": "Find the area between y=x² and y=6x for x≥0.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Intersections are x=0 and x=6. Area=∫₀^6(6x−x²)dx=36.",
+      "explanation": "**Finding Intersection Limits for x ≥ 0:** Equate line and parabola **x² = 6x**, shifting onto zero (NEVER divide out **x** dropping **x = 0**!): **x² - 6x = 0 → x(x - 6) = 0**, fixing intersection limits cleanly at **x = 0** (origin **(0, 0)**) and **x = 6** (point **(6, 36)**).\n\n**Determining Upper vs Lower Boundary & Integrating Area:** Over open interval **x ∈ (0, 6)**, test midpoint **x = 3**: line **y = 6(3) = 18** sits cleanly **ABOVE** parabola **y = 3² = 9**! Therefore integrate **Upper minus Lower**: **Area = ∫₀⁶ (6x - x²) dx = [3x² - x³/3]₀⁶ = [3(36) - 216/3] - [0] = 108 - 72 = 36 square units**.\n\n**Cross-Check via Archimedes Triangle-to-Parabolic Segment Theorem:** Fun geometric verification: the triangle **(0,0)–(6,0)–(6,36)** has area **½ × 6 × 36 = 108**, minus **∫₀⁶ x² dx = 72** equals **36**, matching Archimedes’ exact **2/3 × chord-bounding parallelogram** rule (**two-thirds of half-base parabola**)!",
       "answerConfidence": "high",
       "topic": "Applications of integration"
     },
@@ -116,7 +116,7 @@
       "questionText": "Using mathematical induction, prove that 1+2+…+n = n(n+1)/2.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Base case n=1: 1=1(2)/2. Assume true for n=k. Then 1+…+k+(k+1)=k(k+1)/2+(k+1)=(k+1)(k+2)/2, proving the statement for k+1.",
+      "explanation": "**Step 1 — Base Case Verification (n = 1):** State the inductive proposition **P(n): 1 + 2 + ... + n = n(n + 1) / 2** clearly for positive integers **n ∈ ℤ⁺**. Testing **n = 1**: **LHS = 1**; **RHS = 1(1 + 1)/2 = 2/2 = 1**. Since **LHS = RHS**, **P(1)** holds **TRUE**!\n\n**Step 2 — Inductive Hypothesis & Inductive Step (n = k → n = k + 1):** **Assume P(k) holds TRUE** for some arbitrary integer **k ≥ 1**: that is, assume **1 + 2 + ... + k = k(k + 1) / 2**. Now test **LHS of P(k + 1)** by substituting that exact hypothesis into the first **k** terms plus the **(k+1)**-th term: **LHS = [1 + 2 + ... + k] + (k + 1) = k(k + 1)/2 + (k + 1)**. Factor out common factor **(k + 1)** cleanly (**avoid clumsy full expansion!**): **LHS = (k + 1)[k/2 + 1] = (k + 1)(k + 2) / 2 = (k + 1)((k + 1) + 1) / 2 = RHS of P(k + 1)**!\n\n**Step 3 — Mandatory Rigorous Closing Conclusion:** Conclude cleanly in full ZIMSEC proof language: **\"Since P(1) is true, and whenever P(k) is assumed true it implies P(k + 1) is also true, by the Principle of Mathematical Induction, P(n) holds TRUE for ALL positive integers n ≥ 1.\"** (Omitting this closing sentence costs the final logic mark cleanly!)",
       "answerConfidence": "high",
       "topic": "Mathematical induction"
     },
@@ -126,7 +126,7 @@
       "questionText": "Find the general solution of dy/dx + 3y = 6e^(−3x).",
       "options": [],
       "correctAnswer": null,
-      "explanation": "The integrating factor is e^(3x). Thus d/dx(ye^(3x))=6; integration gives ye^(3x)=6x+C.",
+      "explanation": "**Computing Exact Integrating Factor & Collapsing LHS:** Check standard linear ODE form **dy/dx + P(x)y = Q(x)** with **P(x) = 3** and **Q(x) = 6e^(−3x)**. Compute **Integrating Factor IF = e^(∫ 3 dx) = e^(3x)**. Multiply the entire differential equation cleanly by **e^(3x)**: **e^(3x)(dy/dx) + 3e^(3x)y = 6e^(−3x) · e^(3x) = 6**! Recognise the Product Rule collapse on the left cleanly: **d/dx[ y · e^(3x) ] = 6**.\n\n**Integrating & Solving Explicitly for General Solution y(x):** Integrate both sides cleanly with respect to **x**: **y · e^(3x) = ∫ 6 dx = 6x + C** (never omit arbitrary constant **+ C**!). Multiplying smoothly through by **e^(−3x)** yields explicit general solution **y = (6x + C)e^(−3x)** = **6x e^(−3x) + C e^(−3x)**!\n\n**Quick Derivative Check & Physical Damping Intuition:** Differentiating **y = (6x + C)e^(−3x)** gives **dy/dx = 6e^(−3x) - 3(6x + C)e^(−3x) = 6e^(−3x) - 3y → dy/dx + 3y = 6e^(−3x)** exact! Notice structurally why factor **6x e^(−3x)** emerges (*\"resonant forcing\"*) whenever external driving decay **e^(−3x)** matches homogeneous root **r = -3** identically!",
       "answerConfidence": "high",
       "topic": "Differential equations"
     },
@@ -136,7 +136,7 @@
       "questionText": "Find the distance from the point (4,3) to the line 4x + 3y − 12=0.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Use |Ax₁+By₁+C|/√(A²+B²); the distance is approximately 2.600 units.",
+      "explanation": "**Applying Exact Point-to-Line Perpendicular Distance Formula:** Given line **Ax + By + C = 0** (**4x + 3y - 12 = 0**, so **A = 4, B = 3, C = -12**) and external point **(x₁, y₁) = (4, 3)**, apply the shortest perpendicular Euclidean distance formula **d = |Ax₁ + By₁ + C| / √(A² + B²)**.\n\n**Step-by-Step Arithmetic Substitution & Exact Simplification:** Substitute carefully: numerator **|4(4) + 3(3) - 12| = |16 + 9 - 12| = |13| = 13**! Denominator forms a clean 3–4–5 Pythagorean triple: **√(4² + 3²) = √(16 + 9) = √25 = 5**! Dividing cleanly produces **Exact Distance d = 13 / 5 = 2.6 units** (*note exact terminating **2.6**, NOT ~2.600 approximation!*).\n\n**Geometric Sanity Verification via Vector Projection:** Notice **(0, 4)** and **(3, 0)** sit on line **4x + 3y = 12** (**5**-unit hypotenuse!), while **(4, 3)** sits strictly beyond **4(4)+3(3) = 25 > 12** on the far side from the origin! Shifting normal unit vector **u = (4/5, 3/5)** outward cleanly confirms **2.6** exact perpendicular units cleanly.",
       "answerConfidence": "high",
       "topic": "Coordinate geometry"
     },
@@ -146,7 +146,7 @@
       "questionText": "Find dy/dx and the stationary point of y=5ln x−x² for x>0.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "dy/dx=5/x−2x. Setting it to zero gives x²=5/2, so x=√(5/2)≈1.581; substitution gives y≈-0.209.",
+      "explanation": "**Differentiating Logarithmic Term & Solving for Stationary Coordinate:** Given **y = 5 ln x - x²** strictly on natural domain **x > 0**, differentiate term-by-term remembering **d/dx(ln x) = 1/x**: **dy/dx = 5/x - 2x**. Set **dy/dx = 0** for stationary points: **5/x = 2x → 2x² = 5 → x² = 5/2**. Taking strictly positive **x > 0** (since **ln x** is undefined for **x ≤ 0**!) gives exact stationary abscissa **x = √(5/2) = √10 / 2 ≈ 1.5811**! Substitute cleanly into **y**: **y = 5 ln(√(5/2)) - (√(5/2))² = (5/2) ln(5/2) - 5/2 ≈ 2.5(0.91629) - 2.5 = -0.2093** (point **≈ (1.58, -0.21)**).\n\n**Classifying Nature Rigorously via Second Derivative Test:** Differentiate **dy/dx = 5x⁻¹ - 2x** a second time: **d²y/dx² = -5/x² - 2**. Evaluating at **x² = 5/2** gives **d²y/dx² = -5/(5/2) - 2 = -2 - 2 = -4 < 0** strictly negative! Therefore **(√(5/2), (5/2)ln(5/2) - 5/2)** is unambiguously a **Local (and Global!) Maximum Stationary Point**!\n\n**Domain & Asymptote Warning:** Watch domain boundaries closely in log-calculus questions: solving **x² = 5/2** mathematically yields **±√(5/2)**, yet **negative root **-√(5/2)** MUST be explicitly rejected** because real natural logarithms require **x > 0**!",
       "answerConfidence": "high",
       "topic": "Logarithmic differentiation"
     },
@@ -156,7 +156,7 @@
       "questionText": "Evaluate the infinite geometric series 6 + 6/3 + 6/9 + … and state the condition used.",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Here a=6, r=1/3 and |r|<1. Therefore S∞=a/(1−r)=9.",
+      "explanation": "**Extracting First Term a, Ratio r, and Testing Convergence Condition:** Write the infinite series **6 + 6/3 + 6/9 + ...** clearly: first term **a = 6**, second term **6/3 = 2**, third term **6/9 = 2/3**. Dividing consecutive terms confirms **common ratio r = (6/3) ÷ 6 = 1/3**! Crucially state the mandatory convergence criterion for ANY infinite geometric series: the sum converges to a finite limit **if and only if |r| < 1** (**-1 < r < 1**). Because **|1/3| = 1/3 < 1**, successive terms shrink exponentially toward zero and the series **converges cleanly**!\n\n**Computing Exact Infinite Sum S_∞:** Using **S_n = a(1 - rⁿ)/(1 - r)** as **n → ∞**, because **|r| = 1/3 < 1**, the exponential factor **(1/3)ⁿ → 0**, leaving exact limit **S_∞ = a / (1 - r) = 6 / (1 - 1/3) = 6 / (2/3) = 6 × (3/2) = 9** exact!\n\n**Partial-Sum Limit Verification & Common Error Check:** Watch partial sums race smoothly upward toward **9**: **S₁ = 6**, **S₂ = 8**, **S₃ = 8.667**, **S₄ = 8.889**, **S₅ = 8.963**—never exceeding **9**! Always verify **|r| < 1 explicitly in writing** before quoting **a / (1 - r)** since forgetting that condition drops an easy reasoning mark!",
       "answerConfidence": "high",
       "topic": "Infinite series"
     },
@@ -165,7 +165,7 @@
       "questionText": "Implicit Differentiation & Normals:\nA curve has equation x² + 3xy + 2y² = 12.\n(a) Show that dy/dx = -(2x + 3y)/(3x + 4y). [3 marks]\n(b) Find the equation of the normal to the curve at the point (2, 1). [3 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) Differentiate w.r.t. x: 2x + 3y + 3x(dy/dx) + 4y(dy/dx) = 0 -> (3x + 4y)dy/dx = -(2x + 3y) -> dy/dx = -(2x + 3y)/(3x + 4y) [3].\n(b) At (2, 1): gradient of tangent = -(4 + 3)/(6 + 4) = -7/10 -> normal gradient = 10/7 [1.5]. Normal: y - 1 = (10/7)(x - 2) -> 7y - 10x + 13 = 0 [1.5].",
+      "explanation": "**(a) Implicit Differentiation Proof [3 marks]:** Differentiate every term of **x² + 3xy + 2y² = 12** cleanly with respect to **x**, remembering both the **Product Rule** on **3xy** (*d/dx[3xy] = 3y + 3x(dy/dx)*) and the **Chain Rule** on **2y²** (*d/dx[2y²] = 4y(dy/dx)*): this yields **2x + 3y + 3x(dy/dx) + 4y(dy/dx) = 0** (noting derivative of constant 12 is 0!). Group all terms containing **dy/dx** onto the left: **(3x + 4y)(dy/dx) = -(2x + 3y)**, dividing smoothly by **(3x + 4y)** establishes exact identity **dy/dx = -(2x + 3y) / (3x + 4y)**.\n\n**(b) Normal Gradient & Linear Equation at (2, 1) [3 marks]:** First verify point **(2, 1)** lies on the curve (**2² + 3(2)(1) + 2(1)² = 4 + 6 + 2 = 12**!). Evaluate tangent gradient **m_T** at **x = 2, y = 1**: **m_T = -(2(2) + 3(1)) / (3(2) + 4(1)) = -7 / 10**. Because the normal line cuts **strictly perpendicular** to the tangent (**m_T × m_N = -1**), the normal gradient is the negative reciprocal **m_N = +10 / 7**! Applying point-slope form **y - y₁ = m(x - x₁)** through **(2, 1)** yields **y - 1 = (10/7)(x - 2)**, multiplying by 7 gives **7y - 7 = 10x - 20 → 7y - 10x + 13 = 0** (or **10x - 7y = 13**).\n\n**Examiner Pitfalls in Implicit Differentiation:** Never drop the extra **(dy/dx)** factor from **y-terms** or forget **Product Rule** on mixed **xy** terms—a quick numerical check ensures **m_T × m_N = (-7/10)(10/7) = -1** and **(2, 1)** satisfies **10(2) - 7(1) = 13** cleanly!",
       "answerConfidence": "high",
       "topic": "Calculus",
       "questionNumber": 16
@@ -175,7 +175,7 @@
       "questionText": "3D Vectors — Lines & Planes:\nLine L₁ passes through A(1, -2, 3) with direction d₁ = (2, 1, -1). Plane Π has equation 3x - 2y + z = 14.\n(a) Find the coordinates where L₁ intersects plane Π. [4 marks]\n(b) Calculate the acute angle between L₁ and plane Π. [3 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) L₁: r = (1+2t, -2+t, 3-t). Sub into Π: 3(1+2t) - 2(-2+t) + (3-t) = 14 -> 3+6t+4-2t+3-t = 14 -> 3t = 4 -> t = 4/3 [2.5]. Point = (11/3, -2/3, 5/3) [1.5].\n(b) Normal n = (3, -2, 1). sin α = |d₁·n| / (|d₁||n|) = |6 - 2 - 1| / (√6 × √14) = 3 / √84 -> α = 19.1° [3].",
+      "explanation": "**(a) Intersection Point of Line L₁ With Plane Π [4 marks]:** Express line **L₁** cleanly in parametric vector form **r = (1 + 2t, -2 + t, 3 - t)ᵀ**. At the intersection point with plane **3x - 2y + z = 14**, substitute parametric coordinates directly: **3(1 + 2t) - 2(-2 + t) + (3 - t) = 14**. Expanding carefully gives **(3 + 4 + 3) + (6 - 2 - 1)t = 14 → 10 + 3t = 14 → 3t = 4 → t = 4/3** [2.5 marks]. Plugging **t = 4/3** back into **L₁** produces exact intersection coordinates **((1 + 8/3), (-2 + 4/3), (3 - 4/3)) = (11/3, -2/3, 5/3)** [1.5 marks].\n\n**(b) Acute Angle Between Line L₁ and Plane Π [3 marks]:** Extract the plane’s perpendicular normal vector directly from **3x - 2y + z = 14**: **n = (3, -2, 1)ᵀ**, alongside line direction **d₁ = (2, 1, -1)ᵀ**. Crucially, the angle θ between **d₁ and normal n** satisfies **cos θ = |d₁ · n| / (|d₁| |n|)**, whereas the acute angle **α between line L₁ and the plane itself** is its complement (**α = 90° - θ**, hence **sin α = |d₁ · n| / (|d₁| |n|)**)! Computing magnitudes and dot product: **d₁ · n = (2)(3) + (1)(-2) + (-1)(1) = 6 - 2 - 1 = 3**; **|d₁| = √(4 + 1 + 1) = √6**; **|n| = √(9 + 4 + 1) = √14**. Thus **sin α = 3 / √84 = 0.32733 → α = sin⁻¹(0.32733) = 19.1° (to 1 d.p.)**!\n\n**Critical A-Level Geometry Check & Angle-Complement Trap:** Verify intersection **(11/3, -2/3, 5/3)** inside **3x - 2y + z = 11 + 4/3 + 5/3 = 14**! Always watch carefully whether vectors ask for **Line-to-Plane angle (uses sin α!)** versus **Line-to-Line or Plane-to-Plane angle (uses cos θ!)**—taking **cos⁻¹** by reflex drops half the marks cleanly.",
       "answerConfidence": "high",
       "topic": "3D Vectors",
       "questionNumber": 17
@@ -185,7 +185,7 @@
       "questionText": "First-Order Linear Differential Equations:\nSolve the differential equation dy/dx + 2y tan x = sin x, given y = 0 when x = 0, giving y explicitly in terms of cos x. [6 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Integrating factor IF = e^(∫ 2 tan x dx) = e^(-2 ln cos x) = sec² x [2].\nMultiply through: d/dx(y sec² x) = sin x sec² x = sec x tan x [2].\nIntegrate: y sec² x = sec x + C. At x=0, y=0 -> 0 = 1 + C -> C = -1 [1].\ny = cos² x (sec x - 1) = cos x - cos² x [1].",
+      "explanation": "**Integrating Factor Derivation for Standard First-Order Linear ODE [4 marks]:** Confirm the equation matches standard form **dy/dx + P(x)y = Q(x)** with **P(x) = 2 tan x** and **Q(x) = sin x**. Compute the **Integrating Factor IF = e^(∫ P(x) dx)**: since **∫ 2 tan x dx = 2 ∫ (sin x / cos x) dx = -2 ln|cos x| = ln(cos⁻² x) = ln(sec² x)**, simplify cleanly to **IF = e^(ln sec² x) = sec² x** [2 marks]. Multiplying every term of the ODE by **sec² x** transforms the left side seamlessly by Product Rule into an exact derivative: **d/dx[y · sec² x] = sin x · sec² x = (sin x / cos x) · (1 / cos x) = tan x sec x** [2 marks]!\n\n**Integration & Initial Boundary Value Substitution [2 marks]:** Integrate both sides smoothly with respect to **x** (recognising standard integral **∫ sec x tan x dx = sec x**!): **y sec² x = sec x + C**. Apply given initial condition **y = 0 when x = 0** (noting **sec 0 = 1 / cos 0 = 1**): **0 · (1)² = 1 + C → C = -1** [1 mark]. Divide cleanly by **sec² x** (multiply cleanly by **cos² x**!) to express **y** explicitly: **y = cos² x (sec x - 1) = cos x - cos² x** [1 mark]!\n\n**Self-Verification by Direct Differentiation:** Differentiate our solution **y = cos x - cos² x**: **dy/dx = -sin x + 2 cos x sin x**, then compute **dy/dx + 2y tan x = -sin x + 2 cos x sin x + 2(cos x - cos² x)(sin x / cos x) = -sin x + 2 cos x sin x + 2 sin x - 2 cos x sin x = sin x**—exact identity match with **y(0) = 1 - 1 = 0**!",
       "answerConfidence": "high",
       "topic": "Differential Equations",
       "questionNumber": 18
@@ -195,7 +195,7 @@
       "questionText": "Volume of Revolution:\nThe finite region bounded by y = √x, the x-axis, and lines x = 1 and x = 4 is rotated through 2π radians about the x-axis. Calculate the exact volume of the solid generated. [4 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "V = π ∫₁⁴ y² dx = π ∫₁⁴ x dx = π [x²/2]₁⁴ = π (8 - 1/2) = (15/2)π cubic units [4].",
+      "explanation": "**Setting Up the Disc-Method Volume of Revolution Integral [2 marks]:** Rotating the region enclosed under curve **y = √x** around the **x-axis through a full 2π radians (360°)** sweeps thin circular cross-sectional discs of radius **y** and thickness **dx**, yielding standard definite volume integral **V = π ∫ₐᵇ y² dx**. Substituting **y² = (√x)² = x** across given finite boundaries **a = 1 to b = 4** simplifies elegantly to **V = π ∫₁⁴ x dx**.\n\n**Evaluating the Exact Definite Integral Cleanly [2 marks]:** Antidifferentiate **x** using power rule (**∫ x dx = x² / 2**) and apply Fundamental Theorem limits neatly inside brackets: **V = π [x² / 2]₁⁴ = π (4² / 2 - 1² / 2) = π (16/2 - 1/2) = π (8 - 1/2) = (15/2)π** (equivalently **7.5π cubic units**).\n\n**Key A-Level Calculus Reminders:** Watch strictly whether rotation spins around the **x-axis** (**π ∫ y² dx**) versus the **y-axis** (**π ∫ x² dy**), NEVER forget the outer multiplying factor **π** when leaving exact fractional values like **15π/2**, and remember **y² = (√x)² = x** leaves **x** positive cleanly over **[1, 4]**!",
       "answerConfidence": "high",
       "topic": "Integration Applications",
       "questionNumber": 19
@@ -205,7 +205,7 @@
       "questionText": "Complex Loci in the Argand Diagram:\nOn an Argand diagram, sketch and describe the loci satisfying:\n(a) |z - (2 - 3i)| = 4 [2 marks]\n(b) |z - 1| = |z - 5i| [3 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) A circle centred at (2, -3) with radius 4 [2].\n(b) The perpendicular bisector of the line segment joining (1, 0) and (0, 5): midpoint (1/2, 5/2), slope of join = -5 -> bisector gradient = 1/5 -> y - 2.5 = 0.2(x - 0.5) => 5y = x + 12 [3].",
+      "explanation": "**(a) Circle Locus Description & Argand Sketch Features [2 marks]:** Write complex distance cleanly in centre-radius modulus form: **|z - (2 - 3i)| = 4**. Letting complex number **z = x + iy**, this defines all points **P(x, y)** situated at constant Euclidean distance **4 units** away from fixed complex centre **z₀ = 2 - 3i**! On an Argand diagram (**Real axis horizontal, Imaginary axis vertical**), this traces a **Circle centred at Cartesian point (2, -3) with exact radius r = 4** (noting it crosses the positive Real axis cleanly because |-3| = 3 < 4!).\n\n**(b) Perpendicular Bisector Locus & Exact Cartesian Equation [3 marks]:** Interpret **|z - 1| = |z - 5i|** geometrically as **\"the distance from point z to fixed point A(1, 0) equals its distance to fixed point B(0, 5)\"**—which traces the **Perpendicular Bisector of line segment AB**! Verify both ways smoothly: geometrically, **midpoint of AB = ((1+0)/2, (0+5)/2) = (1/2, 5/2)**, gradient of AB **m_AB = (5 - 0)/(0 - 1) = -5**, so perpendicular bisector carries negative reciprocal gradient **m_⊥ = +1/5** yielding **y - 2.5 = 0.2(x - 0.5) → 5y - 12.5 = x - 0.5 → 5y = x + 12**! Algebraically check **(x - 1)² + y² = x² + (y - 5)² → -2x + 1 = -10y + 25 → 10y = 2x + 24 → 5y = x + 12** cleanly identically!\n\n**Common Sign Slip on Complex Modulus Expressions:** ALWAYS factor a strict minus sign out inside modulus brackets first—turning **|z - (2 - 3i)|** cleanly into centre **(2, -3)**, and turning **|z + 5i|** into **|z - (-5i)|** centred at **(0, -5)** rather than misreading signs backwards!",
       "answerConfidence": "high",
       "topic": "Complex Numbers",
       "questionNumber": 20
@@ -215,7 +215,7 @@
       "questionText": "Integration by Substitution:\nUse the substitution u = 1 + √x (so x = (u - 1)²) to find the exact value of ∫₁⁴ 1 / (1 + √x) dx. [5 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "x = (u - 1)² -> dx = 2(u - 1) du. Limits: x=1 -> u=2; x=4 -> u=3 [2].\n∫₂³ 2(u - 1)/u du = 2 ∫₂³ (1 - 1/u) du = 2 [u - ln u]₂³ = 2[(3 - ln 3) - (2 - ln 2)] = 2 - 2 ln(3/2) [3].",
+      "explanation": "**Step 1 — Transforming Differential dx and Definite Limits [2 marks]:** Given substitution **u = 1 + √x**, rearrange cleanly for **√x = u - 1** and square to express **x = (u - 1)²**. Differentiate with respect to **u** cleanly via Chain Rule: **dx/du = 2(u - 1)**, giving differential replacement **dx = 2(u - 1) du**. Crucially update BOTH definite integration limits from **x** straight into **u** so we never need back-substitution later: when **x = 1**, **u = 1 + √1 = 2**; when **x = 4**, **u = 1 + √4 = 3**!\n\n**Step 2 — Algebraic Simplification & Exact Logarithmic Evaluation [3 marks]:** Substitute every piece cleanly into the definite integral: **∫₂³ [1 / u] · 2(u - 1) du = 2 ∫₂³ [(u - 1) / u] du**. Split the rational numerator neatly term-by-term: **2 ∫₂³ (1 - 1/u) du = 2 [u - ln|u|]₂³**. Evaluate upper minus lower bounds carefully: **2 [ (3 - ln 3) - (2 - ln 2) ] = 2 [ 1 - (ln 3 - ln 2) ] = 2 [ 1 - ln(3/2) ] = 2 - 2 ln(3/2)** (equivalently **2 + ln(4/9)**, numerically ≈ **1.189**)!\n\n**Integration Verification & Numerical Trapezium Check:** Always inspect upper-minus-lower signs tightly (**- ln 3 - (-ln 2) = +ln 2 - ln 3 = -ln(3/2)**!) and run a 10-second mental estimate: over **x ∈ [1, 4]**, integrand **1/(1 + √x)** sits smoothly between **1/2 = 0.5** and **1/3 = 0.333**, so **width 3 × avg ~0.40 ≈ 1.20** matches **1.189** tightly!",
       "answerConfidence": "high",
       "topic": "Integration",
       "questionNumber": 21
@@ -225,7 +225,7 @@
       "questionText": "Trigonometric Proofs & Equations:\nProve the identity (sin 3θ / sin θ) - (cos 3θ / cos θ) ≡ 2, where defined. [5 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "LHS = (sin 3θ cos θ - cos 3θ sin θ) / (sin θ cos θ) [2] = sin(3θ - θ) / (½ sin 2θ) [2] = sin 2θ / (½ sin 2θ) = 2 (RHS) [1].",
+      "explanation": "**Step 1 — Common Denominator & Compound-Angle Sine Identity [4 marks]:** Start rigorously from the **Left-Hand Side (LHS)**: **LHS = (sin 3θ / sin θ) - (cos 3θ / cos θ)** (valid wherever **sin θ ≠ 0** and **cos θ ≠ 0**, i.e. **2θ ≠ kπ**). Combine both fractions cleanly over common denominator **sin θ cos θ**: **LHS = (sin 3θ cos θ - cos 3θ sin θ) / (sin θ cos θ)** [2 marks]. Recognise immediately the exact **Compound-Angle Difference Formula** across the numerator (**sin(A - B) ≡ sin A cos B - cos A sin B** with **A = 3θ, B = θ**!), compressing the numerator cleanly to **sin(3θ - θ) = sin 2θ**! Simultaneously apply double-angle identity **sin 2θ ≡ 2 sin θ cos θ → sin θ cos θ = ½ sin 2θ** across the denominator! [2 marks].\n\n**Step 2 — Final Algebraic Cancellation Directly to RHS [1 mark]:** Substituting both compressed numerator and denominator gives **LHS = sin 2θ / (½ sin 2θ) = 2 = RHS** cleanly (**Q.E.D.**)!\n\n**Alternative Double-Angle Route & Domain Precision Note:** One can also expand **sin 3θ = 3 sin θ - 4 sin³ θ** and **cos 3θ = 4 cos³ θ - 3 cos θ**, giving **(3 - 4 sin² θ) - (4 cos² θ - 3) = 6 - 4(sin² θ + cos² θ) = 6 - 4(1) = 2**! Notice how clean compound-angle **sin(3θ - θ)** finishes in three crisp lines while remembering **domain exclusions (**θ ≠ nπ/2**)** strictly justify where division is defined!",
       "answerConfidence": "high",
       "topic": "Trigonometry",
       "questionNumber": 22
@@ -235,7 +235,7 @@
       "questionText": "Series — Method of Differences:\nUse partial fractions to express 1 / [r(r + 2)] cleanly and hence find ∑_{r=1}^n 1 / [r(r + 2)] in simplified form, stating its limit as n → ∞. [6 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "1/[r(r+2)] = ½[1/r - 1/(r+2)] [2]. Telescoping sum leaves first two positive and last two negative terms: ½[1 + 1/2 - 1/(n+1) - 1/(n+2)] = 3/4 - ½[1/(n+1) + 1/(n+2)] [3]. As n → ∞, sum → 3/4 [1].",
+      "explanation": "**Step 1 — Partial Fractions Decomposition [2 marks]:** Decompose general term **1 / [r(r + 2)]** into **A/r + B/(r + 2)**. Multiply through by **r(r + 2)**: **1 ≡ A(r + 2) + Br**. Setting **r = 0** yields **1 = 2A → A = ½**; setting **r = -2** yields **1 = -2B → B = -½**. Thus **1 / [r(r + 2)] ≡ ½ [ 1/r - 1/(r + 2) ]**.\n\n**Step 2 — Writing Explicit Terms & Telescoping Cancellation [3 marks]:** Write out the first three (**r = 1, 2, 3**) and final two (**r = n - 1, n**) rows stacked vertically to reveal spacing-2 cancellation unmistakably! For **r = 1**: **½(1/1 - 1/3)**; **r = 2**: **½(1/2 - 1/4)**; **r = 3**: **½(1/3 - 1/5)**; ... **r = n - 1**: **½(1/(n-1) - 1/(n+1))**; **r = n**: **½(1/n - 1/(n+2))**. Notice cleanly how ****-1/3** cancels **+1/3** two rows below**, leaving strictly the **first TWO positive fractions (**1** and **1/2**)** plus the **final TWO negative fractions (**-1/(n+1)** and **-1/(n+2)**)**: **Sₙ = ½ [ 1 + 1/2 - 1/(n + 1) - 1/(n + 2) ] = 3/4 - ½ [ 1/(n + 1) + 1/(n + 2) ]**!\n\n**Step 3 — Limit as n → ∞ & Sanity Check at n = 1, 2 [1 mark]:** As **n → ∞**, both trailing terms ****1/(n+1) → 0** and **1/(n+2) → 0****, showing the convergent infinite series limit equals **S_∞ = 3/4**! Quickly testing **n = 1** confirms **3/4 - ½(1/2 + 1/3) = 3/4 - 5/12 = 1/3** matching **1/(1×3) = 1/3** exact!",
       "answerConfidence": "high",
       "topic": "Series",
       "questionNumber": 23
@@ -245,7 +245,7 @@
       "questionText": "Matrices & Eigenvalues/Linear Systems:\nDetermine all values of k for which the system x + y + z = 3, 2x - y + 3z = 4, 3x + ky + 4z = 7 does NOT have a unique solution. [4 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "Coefficient determinant = 0: 1(-4 - 3k) - 1(8 - 9) + 1(2k + 3) = 0 [2] -> -4 - 3k + 1 + 2k + 3 = 0 -> -k = 0 -> k = 0 [2].",
+      "explanation": "**Algebraic Criterion for Non-Unique Linear Systems [1 mark]:** Write the 3×3 system in matrix form **A x = b** where coefficient matrix **A** has rows **[1, 1, 1]**, **[2, -1, 3]**, and **[3, k, 4]**. By linear algebra, a square system **A x = b fails to possess a unique solution if and only if matrix A is SINGULAR—that is, Determinant det(A) = 0**!\n\n**Evaluating the 3 × 3 Determinant Cleanly [3 marks]:** Expand **det(A)** cleanly along Row 1 (*watching alternating cofactor signs **+ - +** strictly!*): **det(A) = 1 · [(-1)(4) - (3)(k)] - 1 · [(2)(4) - (3)(3)] + 1 · [(2)(k) - (3)(-1)] = 0**. Simplify each bracket carefully: **1(-4 - 3k) - 1(8 - 9) + 1(2k + 3) = -4 - 3k + 1 + 2k + 3 = (-4 + 1 + 3) + (-3k + 2k) = -k = 0**, solving uniquely to **k = 0**!\n\n**Geometric Meaning Verification at k = 0 (Consistent Line vs Inconsistent):** Look directly at the equations when **k = 0**: Eq.1 (**x + y + z = 3**) PLUS Eq.2 (**2x - y + 3z = 4**) adds cleanly to **3x + 0y + 4z = 7**—which equals **Eq.3 IDENTICALLY when k = 0!** Because Eq.3 is linearly dependent upon Eqs 1 & 2, the three planes intersect smoothly along an **entire infinite line of solutions** rather than a single unique point!",
       "answerConfidence": "high",
       "topic": "Matrices",
       "questionNumber": 24
@@ -255,7 +255,7 @@
       "questionText": "Roots of Polynomials (Vieta's Relations):\nCubic x³ - 4x² + 7x - 2 = 0 has roots α, β, γ. Find the exact values of (a) α + β + γ, (b) α² + β² + γ², and (c) 1/α + 1/β + 1/γ. [5 marks]",
       "options": [],
       "correctAnswer": null,
-      "explanation": "(a) α + β + γ = 4 [1]. (Given αβ + βγ + γα = 7, αβγ = 2).\n(b) α² + β² + γ² = (α+β+γ)² - 2(αβ+βγ+γα) = 16 - 14 = 2 [2].\n(c) 1/α + 1/β + 1/γ = (αβ+βγ+γα)/(αβγ) = 7/2 [2].",
+      "explanation": "**(a) Extracting Elementary Symmetric Polynomials (Vieta’s Relations) [1 mark]:** Match **x³ - 4x² + 7x - 2 = 0** against standard cubic **ax³ + bx² + cx + d = 0** (**a = 1, b = -4, c = +7, d = -2**). Using Vieta’s exact sign-alternating relations: **(a) Sum of Roots α + β + γ = -b / a = -(-4)/1 = 4** [1 mark]; pairwise sum **αβ + βγ + γα = +c / a = 7**; and product **αβγ = -d / a = -(-2)/1 = 2**!\n\n**(b) Computing Sum of Squares α² + β² + γ² [2 marks]:** Expand symmetric square identity **(α + β + γ)² = α² + β² + γ² + 2(αβ + βγ + γα)**. Rearranging cleanly gives **α² + β² + γ² = (α + β + γ)² - 2(αβ + βγ + γα) = (4)² - 2(7) = 16 - 14 = 2**! *(Notice calmly why **α² + β² + γ² = 2** sits smaller than 16 while real/complex cubics still satisfy it cleanly—in fact discriminant check reveals one real root + two complex conjugate roots whose squares sum cleanly to real 2!)*\n\n**(c) Computing Sum of Reciprocals 1/α + 1/β + 1/γ [2 marks]:** Combine the three fractions neatly over common denominator **αβγ**: **1/α + 1/β + 1/γ = (βγ + αγ + αβ) / (αβγ) = 7 / 2** (equivalently **3.5**)! Always guard alternating Vieta signs (****-b/a, +c/a, -d/a****) cleanly before transforming expressions.",
       "answerConfidence": "high",
       "topic": "Polynomials",
       "questionNumber": 25

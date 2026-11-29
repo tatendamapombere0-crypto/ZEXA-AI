@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BookmarkCheck,
   History,
@@ -64,6 +64,8 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
   const [expandedExamId, setExpandedExamId] = useState<string | null>(null);
   const [confirmClearExamQA, setConfirmClearExamQA] = useState(false);
 
+  const prevCountryRef = useRef<string>(country);
+
   const reloadAll = () => {
     setSearchHistory(StorageManager.getSearchHistory(country));
     setExamQA(StorageManager.getExamQAArchive(country));
@@ -72,6 +74,8 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
   };
 
   useEffect(() => {
+    if (prevCountryRef.current === country) return;
+    prevCountryRef.current = country;
     reloadAll();
     setConfirmClearSearch(false);
     setConfirmClearExamQA(false);

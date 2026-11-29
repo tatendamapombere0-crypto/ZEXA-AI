@@ -41,9 +41,10 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET requests or external origins
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Never intercept service worker script updates, Vite dev server HMR modules, or large .gguf files
+  // Never intercept service worker script updates, Vite dev server HMR modules, live model manifests, or large .gguf files
   if (
     url.pathname === '/sw.js' ||
+    url.pathname === '/assets/model_manifest.json' ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/node_modules/') ||

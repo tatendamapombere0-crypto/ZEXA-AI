@@ -2,7 +2,7 @@ import { DiagramId } from '../components/StudyDiagrams';
 
 export interface ComprehensiveStudyModule {
   id: string;
-  level: 'Primary' | 'O-Level' | 'A-Level';
+  level: 'Primary' | 'O-Level' | 'A-Level' | 'Tertiary';
   subject: string;
   topic: string;
   summary: string;
@@ -838,5 +838,269 @@ export const COMPREHENSIVE_STUDY_PACKS: ComprehensiveStudyModule[] = [
     ],
     "source": "ZIMSEC A-Level Divinity Syllabus 9154",
     "examLevel": "A-Level"
+  },
+  {
+    "id": "zw_g7_hbc_social_science_7050",
+    "level": "Primary",
+    "subject": "Social Science",
+    "topic": "Grade 7 HBC Social Science (7050): National Identity, 10 Provinces, Unhu & Rights",
+    "summary": "Core Zimbabwe Heritage-Based Curriculum Grade 7 Social Science revision notes covering Unhu/Ubuntu, Zunde raMambo, all 10 provinces, Farming Regions I–V, and Child Rights.",
+    "hasVisual": true,
+    "diagramId": "great_zimbabwe",
+    "visualTitle": "Zimbabwe National Heritage Architecture & Governance Legacy",
+    "visualCaption": "Great Zimbabwe stone masonry walls symbolising pre-colonial statecraft, trade, and civic identity.",
+    "content": "# ZIMSEC Grade 7 HBC Social Science (7050): Revision Notes\n\n### 1. Heritage-Based Curriculum (2024–2030) Assessment Structure\nUnder **MoPSE**, Grade 7 candidates are examined in **6 core learning areas** (including **Social Science 7050** and **Science and Technology 7150**). Final marks combine **20% School-Based Projects (SBP)** across 6 structured practical stages + **80% ZIMSEC Paper 1 & Paper 2** (**Units 1–9 scale**; Unit 1 = highest distinction, best 4 subjects counted).\n\n---\n\n### 2. Family, Totems & Community Safety Nets\n- **Unhu / Ubuntu:** *\"Munhu munhu nekuda kwevanhu\"* — human dignity rooted in honesty, respect for elders, hospitality, and community duty.\n- **Zunde raMambo / Isiphala seNkosi:** The chief's communal granary tended through *nhimbe/ilima* labour parties to support orphans, widows, and elders during lean seasons.\n- **Children's Rights & Protection:** Every child has the right to birth registration, education, shelter, health care, and protection from child labour and marriage before age **18** (Marriages Act [Chapter 5:17]).\n\n---\n\n### 3. All 10 Provinces & 5 Natural Farming Regions\n- **10 Provinces:** Harare, Bulawayo, Manicaland (*Mutare*), Mashonaland Central (*Bindura*), Mashonaland East (*Marondera*), Mashonaland West (*Chinhoyi*), Masvingo (*Masvingo*), Matabeleland North (*Lupane*), Matabeleland South (*Gwanda*), Midlands (*Gweru*).\n- **5 Farming Regions:** **Region I** (Eastern Highlands: tea/coffee/timber); **Region II** (Highveld: intensive maize/tobacco/wheat); **Region III** (Midlands: semi-intensive maize/cotton/cattle); **Region IV** (Semi-arid: sorghum/millet/beef cattle); **Region V** (Lowveld: sugarcane under irrigation & wildlife).",
+    "keywords": [
+      "grade 7 social science",
+      "7050",
+      "hbc",
+      "heritage based curriculum",
+      "zunde ramambo",
+      "10 provinces",
+      "farming regions"
+    ],
+    "source": "ZIMSEC Grade 7 HBC Social Science Syllabus 7050",
+    "examLevel": "Primary"
+  },
+  {
+    "id": "zw_g7_hbc_indigenous_preservation_ict",
+    "level": "Primary",
+    "subject": "Agric, Science & Tech",
+    "topic": "Grade 7 HBC Science & Technology: Indigenous Food Preservation, Pfumvudza & ICT",
+    "summary": "Practical HBC integration of indigenous knowledge systems (mufushwa, chimukuyu, hodzeko, dura), conservation farming, solar energy, and cyber safety.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# ZIMSEC Grade 7 HBC Science and Technology (7150)\n\n### 1. Indigenous Food Preservation & Storage (IKS)\nZimbabwean communities preserve seasonal harvests without electricity using proven natural techniques:\n- **Mufushwa / Umfushwa:** Blanching and sun-drying leafy vegetables (*covo, nyevhe, pumpkin leaves*) to prevent bacterial decay while keeping vitamins intact.\n- **Chimukuyu / Biltong:** Salting and air-drying meat strips to draw out moisture (*dehydration*), stopping mould and microbes.\n- **Hodzeko / Amasi:** Fermenting fresh milk in clay pots so beneficial lactic acid preserves dairy proteins.\n- **Dura / Isiphala:** Elevated mud-sealed granaries treated with *mutsvairo/wood ash* to seal out maize weevils.\n\n---\n\n### 2. Climate-Smart Agriculture (Pfumvudza / Intwasa) & Soil Horizons\n- **Pfumvudza / Intwasa:** Precision planting holes + organic mulch + manure concentrating rainwater around roots for drought resilience.\n- **4 Soil Horizons:** **Topsoil** (dark, rich humus), **Subsoil** (clay/minerals), **Weathered Rock** (gravel), and **Bedrock** (unweathered parent stone).\n\n---\n\n### 3. Energy & Cyber Safety\n- **Renewable Energy:** Hydro-electricity (*Lake Kariba, Tokwe-Mukosi*), solar photovoltaics for rural schools/clinics, and biogas vs non-renewable **Hwange coal**.\n- **Cyber Safety:** Use strong passwords, verify online sources, never share personal details with strangers, and report cyberbullying.",
+    "keywords": [
+      "grade 7 science and technology",
+      "mufushwa",
+      "chimukuyu",
+      "pfumvudza",
+      "soil horizons",
+      "cyber safety",
+      "hbc"
+    ],
+    "source": "ZIMSEC Grade 7 HBC Science and Technology Syllabus 7150",
+    "examLevel": "Primary"
+  },
+  {
+    "id": "zw_olevel_heritage_4006_socialisation_customs",
+    "level": "O-Level",
+    "subject": "Heritage Studies",
+    "topic": "O-Level Heritage Studies (4006): Socialisation, Ceremonies, Pre-Colonial Tools & NMMZ",
+    "summary": "Compulsory ZIMSEC 4006 Heritage Studies revision covering agents of socialisation, Nhimbe/Zunde raMambo/Mukwerera/Kurova Guva, pre-colonial metallurgy, and NMMZ heritage conservation.",
+    "hasVisual": true,
+    "diagramId": "great_zimbabwe",
+    "visualTitle": "Great Zimbabwe Monument & NMMZ Conservation",
+    "visualCaption": "Conical Tower and dry-stone granite walls conserved by National Museums and Monuments of Zimbabwe (NMMZ).",
+    "content": "# ZIMSEC O-Level Heritage Studies (Syllabus 4006): Socialisation & Cultural Heritage\n\n### 1. Exam Format & Compulsory HBC Status\nUnder the **2024–2030 Heritage-Based Curriculum**, **Heritage Studies (4006)** is one of the **5 Compulsory Core O-Level Subjects**. Final grade combines **20% SBP + 80% ZIMSEC Exams**: **Paper 1 (4006/1 — 40 MCQs)** and **Paper 2 (4006/2 — Section A structured 60 marks + Section B 2 essays x 20 marks)**.\n\n---\n\n### 2. Agents of Socialisation Across Environments\n- **Family:** Primary agent imparting mother tongue (*ChiShona / IsiNdebele*), totems (*mitupo*), and *Unhu/Ubuntu* manners.\n- **School, Peers, Religion & Media:** Secondary agents shaping national loyalty (National School Pledge), peer norms, moral ethics, and global digital habits.\n- **Rural vs High-Density vs Low-Density Settings:** Rural communities nurture communal labour (*nhimbe*), livestock herding, and extended-kin guidance; high-density suburbs cultivate multi-cultural peer solidarity and micro-enterprise; low-density neighbourhoods emphasize nuclear autonomy and digital connectivity.\n\n---\n\n### 3. Indigenous Ceremonies, Tools & NMMZ Conservation\n- **Key Gatherings:** **Nhimbe / Ilima** (cooperative farming), **Mukwerera / Ukucela izulu** (rain-asking ceremony), **Kurova Guva / Umbuyiso** (settling the ancestral spirit ~1 year after burial), and **Bira** (all-night mbira consultation).\n- **Pre-Colonial Craft & Tools:** Iron hoe (*badza*), axe (*demo*), grinding stones (*guyo nehuyo*), mortar (*duri nemutswi*), and *rusero* winnowing tray.\n- **NMMZ Protection:** Safeguards **Great Zimbabwe, Khami, Matobo, Ziwa, Domboshava**, and **National Heroes' Acre** against veld fires, weathering, vandalism, and artefact smuggling while supporting local soapstone/basketry cultural enterprise.",
+    "keywords": [
+      "heritage studies 4006",
+      "socialisation",
+      "nhimbe",
+      "kurova guva",
+      "mukwerera",
+      "bira",
+      "nmmz",
+      "pre-colonial tools"
+    ],
+    "source": "ZIMSEC O-Level Heritage Studies Syllabus 4006",
+    "examLevel": "O-Level"
+  },
+  {
+    "id": "zw_olevel_heritage_4006_constitution_marriages",
+    "level": "O-Level",
+    "subject": "Heritage Studies",
+    "topic": "O-Level Heritage Studies (4006): 2013 Constitution, Marriages Act [Chapter 5:17] & Liberation",
+    "summary": "Master Zimbabwe's supreme law, Bill of Rights, Marriages Act Chapter 5:17 rules, First and Second Chimurenga milestones, and 1980 Independence.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# ZIMSEC O-Level Heritage Studies (4006): Constitution, Marriages Act & Liberation\n\n### 1. From Colonisation to Independence\n- **Colonial Takeover:** **Rudd Concession (1888)**, **BSAC Charter (1889)**, **Pioneer Column (1890)**, and **1893 Anglo-Ndebele War** triggered hut tax, cattle confiscation, and forced labour (*chibharo*).\n- **First Chimurenga / Umvukela (1896–1897):** Led spiritually and militarily by **Mbuya Nehanda, Sekuru Kaguvi, Queen Lozikeyi, Mukwati, and Chief Chingaira**.\n- **Second Chimurenga (1966–1979):** Sparked by the **Chinhoyi Seven (28 April 1966)** and prosecuted by **ZANLA** (*Tongogara*) and **ZIPRA** (*Nkomo, Mangena, Masuku*), culminating in the **1979 Lancaster House Agreement** and **18 April 1980 Independence**.\n\n---\n\n### 2. The 2013 Constitution & National Responsibilities\n- **Supremacy & Bill of Rights (Chapter 4):** Protects life, human dignity, equality, clean environment, healthcare, education, and bans forced/child labour.\n- **Civic Duties:** Paying ZIMRA taxes, respecting national symbols (*Flag, Anthem, Coat of Arms*), conserving resources, and defending Zimbabwe's sovereignty.\n\n---\n\n### 3. Marriages Act [Chapter 5:17]\n- **18-Year Minimum Age:** Criminalises child marriage and girl-child pledging (*kuzvarira / ngozi* marriage) across all marriage regimes.\n- **Three Recognised Regimes:** **(1) Civil Marriage** (monogamous), **(2) Registered Customary Law Marriage** (potentially polygamous), and **(3) Unregistered Customary Law Unions** recognised legally for inheritance and maintenance claims alongside respectful cultural **lobola / roora** negotiations.",
+    "keywords": [
+      "marriages act",
+      "chapter 5 17",
+      "2013 constitution",
+      "first chimurenga",
+      "second chimurenga",
+      "4006",
+      "lobola"
+    ],
+    "source": "ZIMSEC O-Level Heritage Studies Syllabus 4006",
+    "examLevel": "O-Level"
+  },
+  {
+    "id": "zw_alevel_heritage_6087_analytical_mastery",
+    "level": "A-Level",
+    "subject": "Heritage Studies",
+    "topic": "A-Level Heritage Studies (6087): IKS, Biopiracy, Constitutionalism & Land Sovereignty",
+    "summary": "Forms 5–6 analytical framework covering Paper 1 source evaluation and Paper 2 (4 x 25-mark essays) on IKS biopiracy protection, UNESCO sites, separation of powers, and colonial land laws vs Land Reform.",
+    "hasVisual": true,
+    "diagramId": "great_zimbabwe",
+    "visualTitle": "Zimbabwe UNESCO Tangible & Intangible Heritage Architecture",
+    "visualCaption": "Pre-colonial stone architecture anchoring Zimbabwe's 5 UNESCO World Heritage Sites and A-Level Heritage Studies 6087.",
+    "content": "# ZIMSEC A-Level Heritage Studies (Syllabus 6087): Analytical Guide\n\n### 1. Exam Format & 15-Point Grading\n- **Paper 1 (6087/1):** Structured and source-based analytical evaluation.\n- **Paper 2 (6087/2 — 3 Hours):** Candidates write **4 essays x 25 marks = 100 marks**. Strong answers combine balanced historiography (*\"To what extent...\"*), legal statutes, and Zimbabwean case studies.\n- **ZIMSEC A-Level Points:** **A = 5, B = 4, C = 3, D = 2, E = 1** (best 3 Principal subjects; max **15 points**).\n\n---\n\n### 2. IKS, Biopiracy & UNESCO Conservation\n- **Indigenous Knowledge Systems (IKS):** Ecological *rambotemwa* sacred groves, seasonal weather phenology, ethno-medicine (*Zumbani, Gavakava*), and small grains (*rukweza/mhunga*).\n- **Biopiracy Defence:** Protecting local communities against uncompensated foreign patenting of Zimbabwean genetic/botanical heritage through prior informed consent and benefit-sharing frameworks.\n- **5 UNESCO Tangible Sites + Intangible Heritage:** Great Zimbabwe, Khami Ruins, Matobo Hills, Mana Pools, Mosi-oa-Tunya, plus **Mbende-Jerusarema Dance** and the **Art of Crafting & Playing Mbira/Sansi**.\n\n---\n\n### 3. Constitutionalism, Land Laws & Economic Sovereignty\n- **Separation of Powers & Chapter 12 Commissions:** Executive, Legislature, and independent Judiciary checked by **ZEC, ZHRC, ZACC, NPRC, ZMC, ZGC**.\n- **Land Dispossession vs Reform:** Colonial statutes — **Land Apportionment Act (1930)**, **Native Land Husbandry Act (1951)**, **Land Tenure Act (1969)** — contrasted with **Lancaster House restrictions** and **2000 Fast-Track Land Reform (A1 & A2)** alongside **Vision 2030 mineral beneficiation** (Manhize steel, Bikita lithium).",
+    "keywords": [
+      "heritage studies 6087",
+      "biopiracy",
+      "unesco",
+      "constitutionalism",
+      "separation of powers",
+      "land apportionment act",
+      "fast track land reform",
+      "iks"
+    ],
+    "source": "ZIMSEC A-Level Heritage Studies Syllabus 6087",
+    "examLevel": "A-Level"
+  },
+  {
+    "id": "zw_tertiary_nass_education_50",
+    "level": "Tertiary",
+    "subject": "Social Sciences",
+    "topic": "Tertiary NASS & Education 5.0: Innovation, Industrialisation, 7 Modules & Three Cs",
+    "summary": "Essential HEXCO, Polytechnic, Teachers' College, and University NASS revision covering Education 5.0's 5 pillars, all 7 NASS syllabus modules, SADC Electoral Guidelines, and the Three Cs of International Relations.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# National and Strategic Studies (NASS) & Education 5.0 — Tertiary Guide\n\n### 1. From Education 3.0 to Heritage-Based Education 5.0\nUnder **MHTEISTD**, Zimbabwe upgraded higher education from **3 missions** (*Teaching, Research, Community Service*) to **5 missions** by adding **(4) Innovation** and **(5) Industrialisation**. Universities and Polytechnics build **Innovation Hubs and Industrial Parks** guided by **\"Nyika inovakwa nevene vayo / Ilizwe lakhiwa ngabanikazi balo\"**.\n\n---\n\n### 2. All 7 Compulsory NASS Syllabus Modules\n1. **Cultural Heritage & *Unhu/Ubuntu*:** Ethical citizenship, anti-corruption, and conserving tangible/intangible heritage.\n2. **Pre-Colonial to Post-Colonial History:** Great Zimbabwe, Mutapa, Rozvi, Ndebele states; First & Second Chimurenga; post-1980 reconciliation and land reform.\n3. **Colonialism, Imperialism & Neo-Colonialism:** Extractive laws (*chibharo*, hut tax) vs modern unequal trade, conditional aid, and economic resilience.\n4. **Legal, Constitutional & Parliamentary Affairs:** **2013 Constitution**, checks & balances, and **SADC Principles Governing Democratic Elections**.\n5. **Peace, Conflict Management & National Security:** *Dare* restorative justice, mediation, and role of **ZDF, ZRP, ZPCS**.\n6. **Civic Responsibilities & Nation-Building:** Tax literacy, voter participation, and **NDS1 / NDS2 / Vision 2030** delivery.\n7. **Regional & International Relations:** Foreign policy (*\"Friend to all and enemy to none\"*), the **Three Cs** (**Conflict, Co-operation, Competition**), and **SADC, AU, UN** diplomacy.\n\n---\n\n### 3. Assessment Breakdown\n- **30%–40% Continuous Assessment** (assignments, research, community tasks) + **60%–70% Final Written Examination**.",
+    "keywords": [
+      "nass",
+      "education 5.0",
+      "three cs",
+      "sadc electoral guidelines",
+      "hexco",
+      "nyika inovakwa nevene vayo",
+      "innovation hubs"
+    ],
+    "source": "MHTEISTD HEXCO & Teachers' College NASS Syllabus",
+    "examLevel": "Tertiary"
+  },
+  {
+    "id": "zw_primary_hbc_infant_junior_sbp_guide",
+    "level": "Primary",
+    "subject": "Social Science",
+    "topic": "Zimbabwe Primary HBC (ECD–Grade 7): Infant vs Junior Structure, 6 Core Learning Areas & SBP Guide",
+    "summary": "Complete guide for Zimbabwe Primary learners, parents, and teachers explaining the 2024–2030 HBC Infant Module (ECD A/B–Gr 2), Junior Module (Gr 3–7), 6-stage School-Based Projects (20%), and ZIMSEC Units 1–9.",
+    "hasVisual": true,
+    "diagramId": "great_zimbabwe",
+    "visualTitle": "Zimbabwe National Heritage Anchor — Primary HBC (2024–2030)",
+    "visualCaption": "Great Zimbabwe heritage anchors primary learners' pride in Unhu/Ubuntu, local craftsmanship, and national identity across ECD to Grade 7.",
+    "content": "# Zimbabwe Primary Heritage-Based Curriculum (2024–2030)\n\n### 1. Infant Module (ECD A, ECD B, Grade 1–2) vs Junior Module (Grades 3–7)\n- **Infant Module (Ages 3–8):** Play-based, experiential learning built around the child's home and community. Critically, the child's **Indigenous Language** (ChiShona, IsiNdebele, Tonga, Kalanga, Venda, etc.) serves as the **primary medium of instruction** across all learning areas. Assessed via continuous teacher checklists and portfolios (**no written ZIMSEC exam**).\n- **Junior Module (Grades 3–7, Ages 9–13):** Deepens literacy, numeracy, science, civic ethics, and craft skills across **6 streamlined Core Learning Areas**:\n  1. **English Language (7010)**\n  2. **Mathematics (7020 / 002)**\n  3. **Indigenous Language (ChiShona 7040 / IsiNdebele 7060)**\n  4. **Science and Technology (7150)** *(unifies former Agriculture, Science & ICT)*\n  5. **Social Science (7050)** *(unifies Heritage-Social Studies, FAREME & Guidance)*\n  6. **Physical Education and Arts (7130)** *(unifies PESMD & Visual/Performing Arts)*\n\n---\n\n### 2. Primary School-Based Projects (SBP — Circular No. 9 of 2024)\n- **20% SBP + 80% Exam:** Each Grade 3–7 pupil completes **1 SBP per learning area per year** across **6 stages**: *(1) Problem Identification -> (2) Investigation -> (3) Generation of Ideas -> (4) Development -> (5) Presentation -> (6) Evaluation*.\n- **Worked Primary Examples:** Wild fruit (*mauyu/tsubvu*) survey & budget (**Maths**); 2-litre bottle drip irrigation for *Pfumvudza* beds (**Science & Tech**); clay *mugoti/dura* & local shrine map (**Social Science**); 10 elders' *tsumo/izaga* booklet (**Indigenous Language**); hand-tied plastic soccer ball *chikweshe* (**PE & Arts**).\n- **Integrity Rule:** Never pay outside tutors or cybercafes to write SBPs (outsourcing causes disqualification).\n\n---\n\n### 3. Grade 7 Grading & Form 1 Selection\n- **Units 1–9:** **Unit 1** = highest distinction (~80–100%); **Unit 6** = standard pass (~50–54%); **Unit 9** = ungraded (<40%).\n- **6-Subject Total:** Ranges from **6 Units** (best score) to **54 Units** (all 6 subjects shown on Provisional Results Slip; Best-4 benchmark = **4–24 units**).",
+    "keywords": [
+      "primary hbc",
+      "infant module",
+      "ecd",
+      "junior module",
+      "primary sbp",
+      "circular 9",
+      "grade 7 units",
+      "6 learning areas"
+    ],
+    "source": "MoPSE Primary HBC Framework (2024–2030) & Circular No. 9 of 2024",
+    "examLevel": "Primary"
+  },
+  {
+    "id": "zw_primary_isindebele_hbc_mastery",
+    "level": "Primary",
+    "subject": "IsiNdebele",
+    "topic": "Grade 7 HBC IsiNdebele (7060): Ukubingelela, Ubuhlobo, Izithakazelo, Izaga leNcwadi",
+    "summary": "Core Primary IsiNdebele Heritage-Based revision covering Ubuntu greetings, kinship (Ubuhlobo), clan totems (Izithakazelo), proverbs (Izaga), idioms (Izitsho), and Paper 2 letter writing.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# ZIMSEC Primary IsiNdebele HBC Mastery (ECD–Grade 7)\n\n### 1. Inhlonipho loBuntu ekubingeleleni (Greetings & Register)\n- **Ekuphila kwansuku zonke:** *\"Salibonani\"* (plural/elder greeting) / *\"Sawubona\"* (singular); response: *\"Yebo, salibonani\"*. Morning: *\"Livuke njani?\"* -> *\"Sivuke kuhle, lina livuke njani?\"*.\n- **Inhlonipho (Respect):** Children clap softly or bend knees slightly when greeting elders (*abadala*) and address them respectfully using clan names (**izithakazelo**) rather than first names.\n\n---\n\n### 2. Ubuhlobo leZithakazelo (Kinship & Clan Praises)\n- **Ubuhlobo (Kinship Terms):** *Ubaba* (father), *umama* (mother), *ugogo* (grandmother), *ukhulu* (grandfather), *umalume* (maternal uncle), *ubabakazi* (paternal aunt), *umzawami* (cousin), *umnakwethu / udadewethu* (brother / sister).\n- **Izithakazelo (Clan Praises / Totems):** Preserve identity and marriage rules (*ukuzila ukutshada isibongo esifanayo*), e.g., **Khumalo** (*Mntungwa*), **Ncube** (*Mpofu*), **Ndlovu** (*Gatsheni*), **Sibanda** (*Mahlangu*), **Moyo** (*Dewa*), **Dube** (*Nyathi*), **Nyoni** (*Gambu*).\n\n---\n\n### 3. Izaga (Proverbs) leZitsho (Idioms) zeGrade 7\n- ***Isizwe saziwa ngezaga lasemasikweni aso:*** Heritage-based proverbs teach wisdom and discipline:\n  - *\"Inyoni itshayelwa abadala\"* — Respect and care for elders.\n  - *\"Ukubona kanye yikubona kabili\"* — Learn carefully from past mistakes.\n  - *\"Umuntu ngumuntu ngabantu\"* — Ubuntu: human dignity grows through community support.\n  - *\"Isikhuni sibuya lomkhwezeli\"* — Trouble comes back upon the person who starts it.\n  - *\"Umthwentwe uhlaba usamila\"* — Good character is shaped while children are still young.\n\n---\n\n### 4. Paper 1 & Paper 2 Exam Tips (ZIMSEC IsiNdebele)\n- **Paper 1 (40 MCQs):** Watch noun-class concord prefixes (**aba-**, **imi-**, **ama-**, **izi-**) and tense negatives accurately.\n- **Paper 2 Section A (Indaba / Incwadi — 20 marks):** For a friendly letter (*incwadi yobungane*), use **one address** (writer's address + date on top right), warm salutation (*Mzala wami othandekayo*), 3 clear paragraphs, and proper closing (*Yimi umngane wakho, ...*).\n- **Paper 2 Section B (Ukuzwisisa leSifinqo):** Read twice, answer in full IsiNdebele sentences using your own words where asked.",
+    "keywords": [
+      "isindebele",
+      "izaga",
+      "izitsho",
+      "izithakazelo",
+      "ubuhlobo",
+      "ubuntu",
+      "incwadi",
+      "7060",
+      "grade 7 ndebele"
+    ],
+    "source": "ZIMSEC Primary Indigenous Languages (IsiNdebele) HBC Syllabus",
+    "examLevel": "Primary"
+  },
+  {
+    "id": "zw_primary_hbc_pea_7130_heritage_games",
+    "level": "Primary",
+    "subject": "Physical Edu & Arts",
+    "topic": "Grade 7 HBC Physical Education and Arts (7130): Indigenous Games, Craft, Music & Athletics",
+    "summary": "High-yield Grade 7 HBC revision unifying PE, sport safety, indigenous games (Nhodo, Tsoro, Pada), Zimbabwean instruments (Mbira, Hosho, Ngoma), traditional dances, pottery, and basketry.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# Grade 7 HBC Physical Education and Arts (Syllabus 7130)\n\n### 1. Visual Craft & Heritage Enterprise\n- **Indigenous Pottery (*Hari / Ukhamba*):** Moulded by coiling moist **clay** (*rondo*), dried under shade so it does not crack, and fired in slow pits. Used for storing *maheu*, water (*pfuko*), or cooking (*hadyana*).\n- **Binga & Tonga Basketry (*Tswanda / Baskets*):** Woven from palm leaves (*ilala*) and natural bark dyes; develops mathematical symmetry and heritage enterprise income.\n- **Colour Wheel Basics:** **Primary colours** (Red, Blue, Yellow) mix to form **Secondary colours** (Orange, Green, Purple).\n\n---\n\n### 2. Zimbabwean Music, Instruments & Traditional Dances\n- **4 Traditional Instrument Families:**\n  1. **Idiophones (self-sounding shakers/bars):** *Hosho* (gourd rattles), *Makwa* (clappers), *Marimba* (wooden keys), and **Mbira Dzavadzimu** (*lamellophone* with metal keys + gourd resonator *deze* — UNESCO Intangible Cultural Heritage).\n  2. **Membranophones (stretched skin drums):** *Ngoma / Ingungu* (cowhide drum).\n  3. **Aerophones (wind):** *Nyere / Mikwati* (panpipes), *Hwamanda* (kudu horn).\n  4. **Chordophones (string):** *Chipendani / Umqangala* (mouth bow).\n- **Traditional Dances & Origins:** **Mbende / Jerusarema** (Murehwa/Uzumba fertility & victory dance), **Mbakumba** (Masvingo harvest thanksgiving), **Muchongoyo** (Chipinge/Ndau warrior dance), **Isitshikitsha** (Matabeleland celebration dance), **Dinhe** (Korekore agricultural dance).\n- **Tonic Solfa Scale:** **d : r : m : f : s : l : t : d'** and **Time Signatures** (*2/4 march, 3/4 waltz, 4/4 common time*).\n\n---\n\n### 3. Indigenous Games, Athletics & Sports Safety\n- **Indigenous Games:** **Nhodo / Igwini** (stone-tossing builds hand-eye coordination), **Tsoro / Intsoro** (two/four-row pebble strategy builds arithmetic logic), **Pada** (hopping balance), **Chihwandehwande / Umacashelana** (agility), **Ingqathu** (skipping rope stamina).\n- **Track & Field + First Aid:** Crouch start commands (*\"On your marks, Set, Go\"*), baton relay exchange zones, **R.I.C.E.** treatment for sprains (*Rest, Ice, Compression, Elevation*), and warm-up / cool-down stretches to prevent muscle tears.",
+    "keywords": [
+      "7130",
+      "physical education and arts",
+      "mbira",
+      "hosho",
+      "nhodo",
+      "tsoro",
+      "mbende jerusarema",
+      "muchongoyo",
+      "isitshikitsha",
+      "hari pottery",
+      "rice first aid"
+    ],
+    "source": "ZIMSEC Grade 7 Physical Education and Arts HBC Syllabus 7130",
+    "examLevel": "Primary"
+  },
+  {
+    "id": "zw_primary_hbc_maths_financial_sbp",
+    "level": "Primary",
+    "subject": "Mathematics",
+    "topic": "Grade 7 HBC Mathematics (7020): Financial Literacy, Profit/Loss, Percentages, Ratios & Data",
+    "summary": "Step-by-step Grade 7 HBC numerical mastery using clean calculations for profit, loss, simple interest, ratios, speed-distance-time, and SBP tally/bar-chart analysis.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# ZIMSEC Grade 7 HBC Mathematics (7020): Financial Literacy & Data Mastery\n\n### 1. Financial Literacy: Profit, Loss & Percentages\nUnder the **Heritage-Based Curriculum**, Primary learners connect arithmetic to real Zimbabwean tuckshop, farming, and entrepreneurship budgets:\n- **Profit = Selling Price − Buying Price** (when Selling Price > Buying Price).\n- **Loss = Buying Price − Selling Price** (when Buying Price > Selling Price).\n- **Percentage Profit = (Profit ÷ Buying Price) × 100%**.\n- **Worked Example:** A Grade 7 pupil buys 20 packets of dried *mufushwa* for $10.00 and sells them for $0.75 each.\n  - Total Selling Price = 20 × $0.75 = **$15.00**.\n  - Profit = $15.00 − $10.00 = **$5.00**.\n  - Percentage Profit = (5 ÷ 10) × 100% = **50%**.\n\n---\n\n### 2. Simple Interest, Discounts & Ratios\n- **Simple Interest (I) = (Principal × Rate × Time) ÷ 100** *(remember Time in years!)*.\n- **Worked Interest Example:** Find the Simple Interest on **$200** invested for **3 years** at **5% per annum**:\n  - I = (200 × 5 × 3) ÷ 100 = 3000 ÷ 100 = **$30**.\n  - Total Amount = $200 + $30 = **$230**.\n- **Sharing in a Ratio:** Share **60 oranges** between Chipo and Tatenda in the ratio **2 : 3**:\n  - Total parts = 2 + 3 = **5 parts** -> 1 part = 60 ÷ 5 = **12**.\n  - Chipo gets 2 × 12 = **24 oranges**; Tatenda gets 3 × 12 = **36 oranges**.\n\n---\n\n### 3. Speed, Time, Measures & SBP Tally Graphs\n- **Speed = Distance ÷ Time** | **Distance = Speed × Time** | **Time = Distance ÷ Speed**.\n- **Metric Conversions:** 1 km = 1 000 m | 1 m = 100 cm | 1 kg = 1 000 g | 1 tonne = 1 000 kg | 1 litre = 1 000 ml.\n- **SBP Data Handling Tip:** Always give your tally table or bar graph a **clear title**, label both **horizontal (categories)** and **vertical (frequency)** axes, and keep bar widths equal!",
+    "keywords": [
+      "grade 7 maths",
+      "7020",
+      "profit and loss",
+      "simple interest",
+      "ratios",
+      "financial literacy",
+      "speed distance time",
+      "bar graphs"
+    ],
+    "source": "ZIMSEC Grade 7 Mathematics HBC Syllabus 7020",
+    "examLevel": "Primary"
+  },
+  {
+    "id": "zw_primary_hbc_english_7010_composition_sbp",
+    "level": "Primary",
+    "subject": "English",
+    "topic": "Grade 7 HBC English (7010): Paper 2 Guided Composition, Friendly/Formal Letters & Summary",
+    "summary": "Practical Grade 7 English 7010 Paper 2 preparation covering letter layouts, reports, speeches, 5-step summary writing, and high-frequency concord/question-tag grammar traps.",
+    "hasVisual": false,
+    "diagramId": null,
+    "visualTitle": null,
+    "visualCaption": null,
+    "content": "# ZIMSEC Grade 7 English (7010): Paper 2 Composition & Language Guide\n\n### 1. Section A — Guided Composition Formats (Paper 2)\nAlways read every bullet point in the question and weave **all given points** smoothly into **3–4 tidy paragraphs**:\n- **Friendly (Informal) Letter:**\n  1. **One address + date** in the top-right corner.\n  2. Salutation on the left: *Dear Rudo,* (comma).\n  3. Opening greeting -> Main body covering every bullet point -> Closing (*Your loving friend,* / *Yours sincerely,* + first name).\n- **Formal (Business) Letter:**\n  1. **Two addresses:** Writer's address + date (top right), then Recipient's title & address (left margin).\n  2. Salutation: *Dear Sir/Madam,* -> **RE: CAPITALISED SUBJECT LINE**.\n  3. Formal paragraphs (**no slang/contractions like \"don't\"**) -> Sign-off: *Yours faithfully,* + signature + full printed name.\n- **Incident Report / Speech:** Include heading (**TO, FROM, DATE, TOPIC** for reports; **salutation to Head, teachers, and fellow learners** for speeches) and stick strictly to clear facts.\n\n---\n\n### 2. Section B — Comprehension & Summary Mastery\n- **Comprehension:** Answer in full grammatical sentences, match the **tense** of the question, and never copy whole chunks blindly when a single phrase or reason is asked.\n- **Summary (Usually 50–80 words):** Count exact words! Use a rough draft to list the **5 key points** asked in the prompt, join them with linking words (*firstly, furthermore, finally*), and keep strictly within the word limit.\n\n---\n\n### 3. Top Paper 1 Grammar Rules Tested Every Year\n- **Subject-Verb Concord:** *\"Neither Tatenda nor his friends **are** going\"* (verb matches the closer noun); *\"Each of the pupils **has** a book\"* (*each/every/either/neither* take singular verbs!).\n- **Question Tags:** Positive statement -> negative tag (*\"She reads well, **doesn't she?**\"*); Negative statement -> positive tag (*\"They didn't arrive, **did they?**\"*).\n- **Direct to Indirect Speech:** Shift back one tense + change time words (*\"today\" -> \"that day\"*, *\"tomorrow\" -> \"the following day\"*, *\"yesterday\" -> \"the previous day\"*).",
+    "keywords": [
+      "english 7010",
+      "guided composition",
+      "friendly letter",
+      "formal letter",
+      "summary writing",
+      "subject verb concord",
+      "question tags",
+      "direct and indirect speech"
+    ],
+    "source": "ZIMSEC Grade 7 English Language HBC Syllabus 7010",
+    "examLevel": "Primary"
   }
 ];

@@ -94,13 +94,13 @@ const COUNTRY_SPECS: Record<string, CountryLevelSpec> = {
     tiers: {
       Primary: {
         shortLabel: 'Primary',
-        headerLabel: 'Primary (Grade 1–7)',
-        badge: 'GRADE 1 – 7',
-        label: 'Primary Education (Grade 1 – 7)',
-        sublabel: 'Grade 1 to Grade 7 (Heritage-Based Curriculum)',
-        subjects: 'Official 6-Subject Format: English, Mathematics, Agric, Science & Tech, Shona, Social Science, Physical Edu & Arts.',
+        headerLabel: 'Primary (ECD–Gr 7)',
+        badge: 'ECD – GR 7',
+        label: 'Primary Education (ECD – Grade 7)',
+        sublabel: 'Infant (ECD A/B–Gr 2) & Junior (Gr 3–7) • HBC (2024–2030)',
+        subjects: '6 Core Learning Areas: English, Mathematics, Indigenous Language (Shona/IsiNdebele), Science & Tech, Social Science, Physical Edu & Arts.',
         boardTag: 'ZIMSEC Grade 7 HBC',
-        chatTitle: 'Primary Curriculum Revision',
+        chatTitle: 'Primary HBC Revision (ECD–Gr 7)',
         priceLabel: '$4/term'
       },
       'O-Level': {

@@ -10,6 +10,9 @@ import { BOTSWANA_ENCYCLOPEDIA_ENTRIES } from '../data/botswanaEncyclopedia';
 import { BOTSWANA_CURRICULUM_CHUNKS } from '../data/botswanaCurriculum';
 import { SOUTH_AFRICA_ENCYCLOPEDIA_ENTRIES } from '../data/southAfricaEncyclopedia';
 import { SOUTH_AFRICA_CURRICULUM_CHUNKS } from '../data/southAfricaCurriculum';
+import { NIGERIA_ENCYCLOPEDIA_ENTRIES, NIGERIA_CURRICULUM_CHUNKS } from '../data/nigeriaPack';
+import { KENYA_ENCYCLOPEDIA_ENTRIES, KENYA_CURRICULUM_CHUNKS } from '../data/kenyaPack';
+import { ZAMBIA_ENCYCLOPEDIA_ENTRIES, ZAMBIA_CURRICULUM_CHUNKS } from '../data/zambiaPack';
 import assetsKnowledgeIndex from '../data/assets_knowledge_index.json';
 import { extractTopicsFromJsonAsset, ExtractedAssetTopic } from './jsonAssetExtractor';
 
@@ -161,6 +164,32 @@ export class KnowledgeStore {
     }
 
     // 3. Exact word-boundary token matching (longest keys evaluated first)
+    // Only allow partial-key matching when the query is genuinely focused on that term
+    // (avoid hijacking multi-concept "and/vs/compare" questions with subwords like "form", "network", "family", or "climate")
+    const isCompoundOrBroadExplain =
+      /\b(and|vs|versus|compare|contrast|difference|differences|distinguish|explain how|stages of|steps of|causes and|perspectives on|principles,|pathophysiology|epidemiology|quantization|solid|eigenvalues|multivariable|hydrographs|drainage|landforms|world war|industrial revolution|formal letters|trial balance|calvin cycle|integration by parts|carrying capacity|financial reporting|ias 7)\b/i.test(
+        query
+      );
+
+    if (isCompoundOrBroadExplain) {
+      return null;
+    }
+
+    const GLOSSARY_STOP = new Set([
+      'what', 'is', 'are', 'was', 'were', 'the', 'a', 'an', 'of', 'in', 'to', 'for', 'and', 'or',
+      'how', 'why', 'do', 'does', 'did', 'you', 'can', 'please', 'tell', 'me', 'about', 'explain',
+      'describe', 'define', 'give', 'state', 'list', 'name', 'discuss', 'analyze', 'analyse',
+      'summarize', 'outline', 'mean', 'means', 'meaning', 'definition', 'concept', 'system',
+      'process', 'work', 'works', 'used', 'with', 'from', 'into', 'like', 'such', 'their', 'they'
+    ]);
+    const qSubstantive = (stripped || qClean)
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !GLOSSARY_STOP.has(w));
+
+    if (qSubstantive.length > 4) {
+      return null;
+    }
+
     if (this.sortedGlossaryKeys.length === 0) {
       this.sortedGlossaryKeys = Array.from(this.universalGlossary.entries()).sort(
         (a, b) => b[0].length - a[0].length
@@ -168,7 +197,13 @@ export class KnowledgeStore {
     }
 
     for (const [key, entry] of this.sortedGlossaryKeys) {
-      if (key.length >= 3) {
+      if (key.length >= 4) {
+        const keyWords = key.split(/\s+/).filter((w) => w.length >= 3 && !GLOSSARY_STOP.has(w));
+        if (keyWords.length === 0) continue;
+        // Require matched glossary key to cover the majority of the student's actual query terms
+        if (qSubstantive.length > 0 && keyWords.length / qSubstantive.length < 0.6) {
+          continue;
+        }
         const escaped = key.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
         const reg = new RegExp(`(^|\\s)${escaped}(\\s|$)`);
         if (reg.test(qClean) || reg.test(stripped)) {
@@ -254,9 +289,30 @@ export class KnowledgeStore {
     if (!query) return null;
     const cleanKey = (str: string) => str.toLowerCase().replace(/[^a-z0-9]/g, ' ').replace(/\s+/g, ' ').trim();
     const qClean = cleanKey(query);
+    const qLower = query.toLowerCase();
+
+    // Guard 0: Immediately exclude non-biology academic subjects so Biology QA never hijacks Chemistry,
+    // Economics, Law, History, Geography, Math, Physics, Computer Science, or Agriculture queries.
+    if (
+      /\b(climate change|global warming|greenhouse|french revolution|estates general|world war|monopoly|oligopoly|perfect competition|market structure|born haber|enthalpy|chemical equilibria|thermodynamics|buffer equilibria|contract|roman dutch|customary law|makgotla|separation of powers|constitutionalism|ias 7|cash flow|balance sheet|trial balance|double entry|doppler|snell|total internal reflection|refraction|ohm'?s law|series vs parallel|circular motion|simple harmonic|solid|quantization|neural network|eigenvalue|multivariable|integration by parts|integration by substitution|differential equation|farming region|soil type|sandy|loam|flood management|hydrograph|swot|pestle|porter|ansoff|shakespeare|functionalist|marxist|feminist|constructivist|bloom|qualitative|quantitative|pythagoras|sohcahtoa|quadratic|bodmas|logic gate|binary)\b/i.test(
+        qClean
+      )
+    ) {
+      return null;
+    }
+
+    // Broad conceptual/multi-topic prompts need full textbook handlers rather than 1-sentence MCQ cards
+    const isBroadOverviewPrompt =
+      /^(what is|what are|explain|describe|discuss|compare|contrast|outline|how do|how does|why do|why does)\b/i.test(
+        qLower.trim()
+      ) &&
+      /\b(photosynthesis|calvin cycle|light[- ]dependent|mitosis|meiosis|digestive system|cellular respiration|cell ultra[- ]?structure|organelles|osmosis|diffusion|active transport|primary health care|epidemiology|pathophysiology|homeostasis|dna replication|green plants make food)\b/i.test(
+        qLower
+      );
 
     // 1. Direct match on question text or normalized variations
     for (const item of (oLevelBiologyQAData as any[])) {
+      if (isBroadOverviewPrompt && (item.answer || '').length < 420) continue;
       if (cleanKey(item.question) === qClean) return item;
       if (Array.isArray(item.normalizedQuestions)) {
         for (const nq of item.normalizedQuestions) {
@@ -273,6 +329,7 @@ export class KnowledgeStore {
 
     if (stripped) {
       for (const item of (oLevelBiologyQAData as any[])) {
+        if (isBroadOverviewPrompt && (item.answer || '').length < 420) continue;
         const itemStrip = cleanKey(item.question)
           .replace(/^(identify|describe|explain|list|state|define|suggest|examine|outline|name|give|how does|why does|how do|why do)\s+/, '')
           .replace(/^(a|an|the)\s+/, '')
@@ -291,19 +348,24 @@ export class KnowledgeStore {
       }
     }
 
-    // 3. Substring match for distinct multi-word biology queries
+    if (isBroadOverviewPrompt) {
+      return null;
+    }
+
+    // 3. Substring match for distinct multi-word biology queries (only when answer is substantive or exact length aligns)
     for (const item of (oLevelBiologyQAData as any[])) {
+      if ((item.answer || '').length < 320 && qClean.split(/\s+/).length >= 5) continue;
       if (Array.isArray(item.normalizedQuestions)) {
         for (const nq of item.normalizedQuestions) {
           const cNq = cleanKey(nq);
-          if (cNq.length >= 8 && (qClean.includes(cNq) || cNq.includes(qClean))) {
+          if (cNq.length >= 12 && (qClean.includes(cNq) || cNq.includes(qClean))) {
             return item;
           }
         }
       }
     }
 
-    // 4. Token-based keyword matching with stop-word filtration
+    // 4. Token-based keyword matching with strict academic stop-word filtration & coverage check
     const STOP_WORDS = new Set([
       'what', 'is', 'an', 'the', 'of', 'in', 'why', 'does', 'to', 'be', 'for', 'and', 'or', 'a',
       'are', 'how', 'do', 'can', 'you', 'explain', 'describe', 'define', 'outline', 'state',
@@ -312,7 +374,16 @@ export class KnowledgeStore {
       'answer', 'according', 'mark', 'scheme', 'who', 'was', 'were', 'first', 'second', 'third',
       'many', 'much', 'some', 'all', 'any', 'not', 'has', 'have', 'had', 'will', 'would', 'should',
       'could', 'also', 'more', 'most', 'other', 'than', 'then', 'into', 'onto', 'over', 'under',
-      'used', 'using', 'during', 'through'
+      'used', 'using', 'during', 'through',
+      // Generic academic/structural nouns that must not trigger cross-subject collisions
+      'cause', 'causes', 'effect', 'effects', 'result', 'results', 'structure', 'structures',
+      'compare', 'contrast', 'difference', 'differences', 'discuss', 'analyze', 'analyse',
+      'chemical', 'lack', 'made', 'contain', 'common', 'law', 'principle', 'principles',
+      'function', 'functions', 'system', 'systems', 'process', 'processes', 'stage', 'stages',
+      'detail', 'detailed', 'main', 'major', 'role', 'roles', 'factor', 'factors',
+      'method', 'methods', 'mechanism', 'mechanisms', 'type', 'types', 'form', 'forms',
+      'human', 'living', 'organism', 'organisms', 'plant', 'plants', 'water', 'light',
+      'energy', 'cycle', 'cycles', 'theory', 'model', 'models', 'green', 'make', 'food'
     ]);
 
     const qWords = qClean.split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.has(w));
@@ -361,9 +432,10 @@ export class KnowledgeStore {
         }
       }
 
-      // Require at least 2 direct word matches for multi-word queries; for single-word queries avoid incidental non-biology collisions (e.g. "gravity" -> peristalsis)
-      const NON_SOLO_BIO_WORDS = new Set(['gravity', 'force', 'light', 'heat', 'mass', 'work', 'power', 'rate', 'space', 'earth', 'water', 'time']);
-      if (qWords.length >= 2 && directWordMatches >= 2 && bestScore >= 8) {
+      // Require >= 50% coverage of substantive biology tokens (min 2 for multi-word queries)
+      const NON_SOLO_BIO_WORDS = new Set(['gravity', 'force', 'light', 'heat', 'mass', 'work', 'power', 'rate', 'space', 'earth', 'water', 'time', 'blood', 'acid', 'base', 'salt', 'cell', 'cells']);
+      const requiredDirectMatches = qWords.length >= 2 ? Math.max(2, Math.ceil(qWords.length * 0.5)) : 1;
+      if (qWords.length >= 2 && directWordMatches >= requiredDirectMatches && bestScore >= 8) {
         return bestItem;
       }
       if (qWords.length === 1 && directWordMatches === 1 && bestScore >= 4 && !NON_SOLO_BIO_WORDS.has(qWords[0])) {
@@ -1935,6 +2007,23 @@ Rules of Debit and Credit:
    - Anaerobic: No O₂ needed, occurs in cytoplasm, partial breakdown, low energy yield (2 ATP), products are lactic acid (animals) or ethanol + CO₂ (yeast).`,
       source: 'ZIMSEC Combined Science 4003 / Biology 4025 Syllabus',
       keywords: ['respiration', 'what is respiration', 'process of respiration', 'cellular respiration', 'aerobic respiration', 'anaerobic respiration', 'fermentation', 'lactic acid', 'oxygen debt', 'mitochondria', 'difference between respiration and breathing', 'equation for respiration', 'stages of respiration']
+    },
+    {
+      id: 'zw_hbc_olevel_sbp_framework',
+      level: 'O-Level',
+      subject: 'Heritage Studies',
+      topic: 'ZIMSEC Heritage-Based Curriculum (HBC) 6-Stage School-Based Project (SBP) Guide',
+      content: `### ZIMSEC HBC School-Based Project (SBP) — 20% Continuous Assessment Framework
+Under the Ministry of Primary and Secondary Education (MoPSE) Heritage-Based Curriculum (2024–2030), every candidate completes a practical **School-Based Project (SBP)** weighted at **20% of the final ZIMSEC grade** (alongside 80% external examination), assessed out of **50 marks** across six stages:
+
+1. **Stage 1 — Problem Identification (5 Marks):** State the exact real-world school or community problem, affected locality in Zimbabwe, clear project title, and intended objective.
+2. **Stage 2 — Investigation of Related Ideas (10 Marks):** Research at least three existing solutions (indigenous knowledge, local practices, or modern alternatives) and evaluate their strengths and weaknesses.
+3. **Stage 3 — Generation of Ideas (10 Marks):** Propose three candidate solutions tailored to local materials and budget, listing pros and cons for each option.
+4. **Stage 4 — Refinement of Selected Idea (10 Marks):** Justify the winning design choice, draw/explain its specifications, bill of locally sourced materials, and safety steps.
+5. **Stage 5 — Presentation of Final Solution (10 Marks):** Present the built model, field trial data, community feedback, or prototype testing results clearly.
+6. **Stage 6 — Evaluation & Recommendations (5 Marks):** Reflect honestly on real-world impact, limitations, cost control, and recommendations for scaling across Zimbabwe.`,
+      source: 'MoPSE & ZIMSEC Heritage-Based Curriculum (HBC) SBP Official Framework',
+      keywords: ['sbp', 'school based project', 'school-based project', 'hbc', 'heritage based curriculum', '6 stages', 'six stages', '20%', '50 marks', 'stage 1', 'stage 6', 'problem identification', 'mopse']
     }
   ];
 
@@ -2147,6 +2236,9 @@ Modern teacher education integrates cognitive science with competency-based inst
       ...(COMPREHENSIVE_STUDY_PACKS as any[]),
       ...(BOTSWANA_CURRICULUM_CHUNKS as any[]),
       ...(SOUTH_AFRICA_CURRICULUM_CHUNKS as any[]),
+      ...(NIGERIA_CURRICULUM_CHUNKS as any[]),
+      ...(KENYA_CURRICULUM_CHUNKS as any[]),
+      ...(ZAMBIA_CURRICULUM_CHUNKS as any[]),
       ...this.PRIMARY_SEED_CHUNKS,
       ...this.SECONDARY_SEED_CHUNKS,
       ...this.TERTIARY_SEED_CHUNKS,
@@ -2219,6 +2311,34 @@ Modern teacher education integrates cognitive science with competency-based inst
               topic: entry.topic,
               content: entry.content,
               source: 'ZEXA Verified South Africa Encyclopedia • DBE CAPS National Studies',
+              keywords: entry.keywords
+            });
+          }
+        }
+      }
+    }
+
+    // Ingest complete offline Nigeria, Kenya, and Zambia Encyclopedias (0ms, 100% offline)
+    const panAfricanEncyclopedias: Array<{ entries: any[]; source: string }> = [
+      { entries: NIGERIA_ENCYCLOPEDIA_ENTRIES, source: 'ZEXA Verified Nigeria Encyclopedia • WAEC & NERDC Studies' },
+      { entries: KENYA_ENCYCLOPEDIA_ENTRIES, source: 'ZEXA Verified Kenya Encyclopedia • KNEC CBC & KCSE Studies' },
+      { entries: ZAMBIA_ENCYCLOPEDIA_ENTRIES, source: 'ZEXA Verified Zambia Encyclopedia • ECZ National Studies' }
+    ];
+    for (const pack of panAfricanEncyclopedias) {
+      if (!Array.isArray(pack.entries)) continue;
+      for (const entry of pack.entries) {
+        const levels = Array.isArray(entry.levels) ? entry.levels : ['Primary', 'O-Level', 'A-Level', 'Tertiary'];
+        for (const lvl of levels) {
+          const chunkId = `${entry.id}_${lvl.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+          if (!seenIds.has(chunkId)) {
+            seenIds.add(chunkId);
+            this.chunks.push({
+              id: chunkId,
+              level: lvl,
+              subject: entry.subject,
+              topic: entry.topic,
+              content: entry.content,
+              source: pack.source,
               keywords: entry.keywords
             });
           }
@@ -2325,7 +2445,18 @@ Modern teacher education integrates cognitive science with competency-based inst
     if (
       id.startsWith('bw_') ||
       id.startsWith('za_') ||
+      id.startsWith('ng_') ||
+      id.startsWith('ke_') ||
+      id.startsWith('zm_') ||
+      file.startsWith('ng_') ||
+      file.startsWith('ke_') ||
+      file.startsWith('zm_') ||
       subject.includes('setswana') ||
+      subject.includes('kiswahili') ||
+      subject === 'basic science & technology' ||
+      subject === 'civic education' ||
+      subject === 'agricultural science' ||
+      subject === 'integrated science' ||
       subject === 'development studies' ||
       subject === 'moral education' ||
       subject === 'capa' ||
@@ -2339,7 +2470,18 @@ Modern teacher education integrates cognitive science with competency-based inst
       source.includes('bec ') ||
       source.includes('south africa') ||
       source.includes('dbe caps') ||
-      source.includes('saqa')
+      source.includes('saqa') ||
+      source.includes('nigeria') ||
+      source.includes('waec') ||
+      source.includes('neco') ||
+      source.includes('jamb') ||
+      source.includes('nerdc') ||
+      source.includes('kenya') ||
+      source.includes('knec') ||
+      source.includes('kicd') ||
+      source.includes('kcse') ||
+      source.includes('zambia') ||
+      source.includes('ecz ')
     ) {
       return false;
     }
@@ -2533,30 +2675,170 @@ Modern teacher education integrates cognitive science with competency-based inst
     );
   }
 
+  public static isNigeriaSpecificItem(item: {
+    id?: string;
+    subject?: string;
+    topic?: string;
+    source?: string;
+    file?: string;
+  }): boolean {
+    const id = (item.id || '').toLowerCase();
+    const subject = (item.subject || '').toLowerCase();
+    const topic = (item.topic || '').toLowerCase();
+    const source = (item.source || '').toLowerCase();
+    const file = (item.file || '').toLowerCase();
+    if (
+      id.startsWith('ng_') ||
+      file.startsWith('ng_') ||
+      subject === 'basic science & technology' ||
+      subject === 'agricultural science' ||
+      source.includes('nigeria') ||
+      source.includes('waec') ||
+      source.includes('nerdc')
+    ) {
+      return true;
+    }
+    const meta = `${topic} ${source} ${file}`;
+    return (
+      meta.includes('nigeria') ||
+      meta.includes('waec') ||
+      meta.includes('jamb') ||
+      meta.includes('neco') ||
+      meta.includes('abuja') ||
+      meta.includes('ecowas')
+    );
+  }
+
+  public static isKenyaSpecificItem(item: {
+    id?: string;
+    subject?: string;
+    topic?: string;
+    source?: string;
+    file?: string;
+  }): boolean {
+    const id = (item.id || '').toLowerCase();
+    const subject = (item.subject || '').toLowerCase();
+    const topic = (item.topic || '').toLowerCase();
+    const source = (item.source || '').toLowerCase();
+    const file = (item.file || '').toLowerCase();
+    if (
+      id.startsWith('ke_') ||
+      file.startsWith('ke_') ||
+      subject.includes('kiswahili') ||
+      source.includes('kenya') ||
+      source.includes('knec') ||
+      source.includes('kicd') ||
+      source.includes('kcse')
+    ) {
+      return true;
+    }
+    const meta = `${topic} ${source} ${file}`;
+    return (
+      meta.includes('kenya') ||
+      meta.includes('kcse') ||
+      meta.includes('kpsea') ||
+      meta.includes('kjsea') ||
+      meta.includes('olkaria') ||
+      meta.includes('m-pesa') ||
+      meta.includes('fanya juu') ||
+      meta.includes('zai pits') ||
+      meta.includes('ngeli')
+    );
+  }
+
+  public static isZambiaSpecificItem(item: {
+    id?: string;
+    subject?: string;
+    topic?: string;
+    source?: string;
+    file?: string;
+  }): boolean {
+    const id = (item.id || '').toLowerCase();
+    const topic = (item.topic || '').toLowerCase();
+    const source = (item.source || '').toLowerCase();
+    const file = (item.file || '').toLowerCase();
+    if (
+      id.startsWith('zm_') ||
+      file.startsWith('zm_') ||
+      source.includes('zambia') ||
+      source.includes('ecz ')
+    ) {
+      return true;
+    }
+    const meta = `${topic} ${source} ${file}`;
+    return (
+      meta.includes('zambia') ||
+      meta.includes('copperbelt') ||
+      meta.includes('kwacha') ||
+      meta.includes('kafue gorge') ||
+      meta.includes('kaunda') ||
+      meta.includes('zema')
+    );
+  }
+
   public static sanitizeChunkForCountry(
     chunk: KnowledgeChunk,
     isZim: boolean,
     isBw: boolean = false,
-    isZa: boolean = false
+    isZa: boolean = false,
+    isNg: boolean = false,
+    isKe: boolean = false,
+    isZm: boolean = false
   ): KnowledgeChunk {
     if (isZim) return chunk;
+    const cid = String(chunk.id || '');
+    if (
+      cid.startsWith('bw_') ||
+      cid.startsWith('za_') ||
+      cid.startsWith('ng_') ||
+      cid.startsWith('ke_') ||
+      cid.startsWith('zm_')
+    ) {
+      return chunk;
+    }
+    const countryName = isBw
+      ? 'Botswana'
+      : isZa
+      ? 'South Africa'
+      : isNg
+      ? 'Nigeria'
+      : isKe
+      ? 'Kenya'
+      : isZm
+      ? 'Zambia'
+      : 'International';
+    const boardPair = isBw
+      ? 'Cambridge / BEC'
+      : isZa
+      ? 'DBE CAPS / NSC'
+      : isNg
+      ? 'WAEC / NECO'
+      : isKe
+      ? 'KNEC / KCSE'
+      : isZm
+      ? 'ECZ'
+      : 'Cambridge / International';
+    const boardShort = isBw ? 'BEC' : isZa ? 'CAPS' : isNg ? 'WAEC' : isKe ? 'KNEC' : isZm ? 'ECZ' : 'International';
     const cleanMultiline = (val: string) =>
       val
-        .replace(/Cambridge\s*\(?(\d+)\)?\s*&\s*ZIMSEC\s*(O-Level|A-Level)?\s*/gi, isBw ? 'Cambridge / BEC $2 ' : isZa ? 'DBE CAPS / NSC $2 ' : 'Cambridge / International $2 ')
-        .replace(/Cambridge IGCSE\s*(\d+)?\s*&\s*ZIMSEC\s*(O-Level|A-Level)?\s*/gi, isBw ? 'Cambridge IGCSE $1 / BEC $2 ' : isZa ? 'DBE CAPS / NSC $2 ' : 'Cambridge IGCSE $1 / International $2 ')
-        .replace(/ZIMSEC\s*Universal\s*Curriculum\s*Knowledge\s*Base/gi, isBw ? 'BEC Curriculum Knowledge Base' : isZa ? 'DBE CAPS Curriculum Knowledge Base' : 'International Curriculum Knowledge Base')
-        .replace(/ZIMSEC\s*Grade\s*7\s*Primary\s*Curriculum/gi, isBw ? 'BEC PSLE Primary Curriculum' : isZa ? 'DBE CAPS GET Primary Curriculum' : 'Primary International Curriculum')
-        .replace(/In\s+ZIMSEC\s+Grade\s*7\b/gi, isBw ? 'In BEC PSLE Primary' : isZa ? 'In CAPS Primary' : 'In Primary')
-        .replace(/ZIMSEC\s*Combined\s*Science\s*\d*\s*&\s*/gi, isBw ? 'BEC Science & ' : isZa ? 'CAPS Natural Sciences & ' : 'International Combined Science & ')
-        .replace(/ZIMSEC\s*(Grade\s*7|Primary|O-Level|A-Level)\s*/gi, isBw ? 'BEC $1 ' : isZa ? 'CAPS $1 ' : 'International $1 ')
+        .replace(/Cambridge\s*\(?(\d+)\)?\s*&\s*ZIMSEC\s*(O-Level|A-Level)?\s*/gi, `${boardPair} $2 `)
+        .replace(/Cambridge IGCSE\s*(\d+)?\s*&\s*ZIMSEC\s*(O-Level|A-Level)?\s*/gi, isBw ? 'Cambridge IGCSE $1 / BEC $2 ' : isZa ? 'DBE CAPS / NSC $2 ' : `${boardPair} $2 `)
+        .replace(/ZIMSEC\s*Universal\s*Curriculum\s*Knowledge\s*Base/gi, `${boardShort} Curriculum Knowledge Base`)
+        .replace(/ZIMSEC\s*Grade\s*7\s*Primary\s*Curriculum/gi, isBw ? 'BEC PSLE Primary Curriculum' : isZa ? 'DBE CAPS GET Primary Curriculum' : `${boardShort} Primary Curriculum`)
+        .replace(/In\s+ZIMSEC\s+Grade\s*7\b/gi, isBw ? 'In BEC PSLE Primary' : isZa ? 'In CAPS Primary' : `In ${boardShort} Primary`)
+        .replace(/ZIMSEC\s*Combined\s*Science\s*\d*\s*&\s*/gi, isBw ? 'BEC Science & ' : isZa ? 'CAPS Natural Sciences & ' : `${boardShort} Science & `)
+        .replace(/ZIMSEC\s*(Grade\s*7|Primary|O-Level|A-Level)\s*/gi, `${boardShort} $1 `)
         .replace(/\bZIMSEC\s*&\s*/gi, '')
         .replace(/\bZIMSEC\b[ \t]*/gi, '')
         .replace(/Education 5\.0 & Heritage-Based Pedagogy/gi, 'Competency & Outcomes-Based Pedagogy')
         .replace(/[ \t]*\(HBC Topic \d+[^)]*\)/gi, '')
-        .replace(/[ \t]*\((?:International[ \t]*|BEC[ \t]*|CAPS[ \t]*)?(?:7010|7030|4001|4003|4004|4021|4025|4026|1122|2248|6042|6046|9153|9154|9155|9156|9158|9188|9189|9190|9197|9198)\)/gi, '')
+        .replace(/[ \t]*\((?:International[ \t]*|BEC[ \t]*|CAPS[ \t]*|WAEC[ \t]*|KNEC[ \t]*|ECZ[ \t]*)?(?:7010|7030|4001|4003|4004|4021|4025|4026|1122|2248|6042|6046|9153|9154|9155|9156|9158|9188|9189|9190|9197|9198)\)/gi, '')
         .replace(/\b(Syllabus|Biology|Chemistry|Physics|Mathematics|Geography|History|Agriculture|Accounting|Commerce|Economics|Literature|Computer Science)[ \t]+(?:7010|7030|4001|4003|4004|4021|4025|4026|1122|2248|6042|6046|9153|9154|9155|9156|9158|9188|9189|9190|9197|9198)\b/gi, '$1')
         .replace(/\(ZiG vs USD\)/gi, '(FX & inflation)')
-        .replace(/ and practical erosion control in Zimbabwe\./gi, isBw ? ' and practical soil erosion control in Botswana.' : isZa ? ' and practical soil erosion control in South Africa.' : ' and practical soil erosion control.')
+        .replace(/ and practical erosion control in Zimbabwe\./gi, isBw ? ' and practical soil erosion control in Botswana.' : isZa ? ' and practical soil erosion control in South Africa.' : isNg ? ' and practical soil erosion control in Nigeria.' : isKe ? ' and practical soil erosion control in Kenya.' : isZm ? ' and practical soil erosion control in Zambia.' : ' and practical soil erosion control.')
+        .replace(/\bZimbabwean\b/gi, 'local')
+        .replace(/\bZimbabwe's\b/gi, `${countryName}'s`)
+        .replace(/\bZimbabwe\b/gi, countryName)
         .replace(/[ \t]{2,}/g, ' ');
 
     const cleanSingleLine = (val: string) => cleanMultiline(val).replace(/\s+/g, ' ').trim();
@@ -2581,6 +2863,9 @@ Modern teacher education integrates cognitive science with competency-based inst
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
     return (COMPREHENSIVE_STUDY_PACKS as KnowledgeChunk[])
       .filter((p) => {
         const pLvl = this.normalizeLevel(p.level);
@@ -2594,9 +2879,18 @@ Modern teacher education integrates cognitive science with competency-based inst
         if (!isZa && this.isSouthAfricaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
           return false;
         }
+        if (!isNg && this.isNigeriaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
+          return false;
+        }
+        if (!isKe && this.isKenyaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
+          return false;
+        }
+        if (!isZm && this.isZambiaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
+          return false;
+        }
         return true;
       })
-      .map((p) => this.sanitizeChunkForCountry(p, isZim, isBw, isZa));
+      .map((p) => this.sanitizeChunkForCountry(p, isZim, isBw, isZa, isNg, isKe, isZm));
   }
 
   /**
@@ -2840,7 +3134,11 @@ Modern teacher education integrates cognitive science with competency-based inst
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
-    const cacheKey = `${query}|${level}|${isZim ? 'zw' : isBw ? 'bw' : isZa ? 'za' : 'intl'}`;
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
+    const countryCode = isZim ? 'zw' : isBw ? 'bw' : isZa ? 'za' : isNg ? 'ng' : isKe ? 'ke' : isZm ? 'zm' : 'intl';
+    const cacheKey = `${query}|${level}|${countryCode}`;
     if (this.cache.has(cacheKey)) {
       return this.cache.get(cacheKey)!;
     }
@@ -2903,6 +3201,15 @@ Modern teacher education integrates cognitive science with competency-based inst
         return false;
       }
       if (!isZa && this.isSouthAfricaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
+        return false;
+      }
+      if (!isNg && this.isNigeriaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
+        return false;
+      }
+      if (!isKe && this.isKenyaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
+        return false;
+      }
+      if (!isZm && this.isZambiaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
         return false;
       }
       const cLevel = this.normalizeLevel(c.level);
@@ -3020,6 +3327,15 @@ Modern teacher education integrates cognitive science with competency-based inst
       if (!isZa && this.isSouthAfricaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
         return false;
       }
+      if (!isNg && this.isNigeriaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
+        return false;
+      }
+      if (!isKe && this.isKenyaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
+        return false;
+      }
+      if (!isZm && this.isZambiaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
+        return false;
+      }
       const cLevel = this.normalizeLevel(item.l);
       if (normLevel === 'primary') return cLevel === 'primary' || cLevel === 'grade7';
       if (normLevel === 'alevel') return cLevel === 'alevel';
@@ -3118,7 +3434,7 @@ Modern teacher education integrates cognitive science with competency-based inst
     // For the top matching asset items, resolve their full in-depth content from the JSON asset file
     for (const match of scoredAssetMatches.slice(0, 3)) {
       const fullContent = await this.loadAssetFileContent(match.item.f, match.item.idx, match.item.snip);
-      const syllabusPrefix = isZim ? 'ZIMSEC Syllabus' : isBw ? 'BEC Syllabus' : isZa ? 'DBE CAPS Syllabus' : 'International Syllabus';
+      const syllabusPrefix = isZim ? 'ZIMSEC Syllabus' : isBw ? 'BEC Syllabus' : isZa ? 'DBE CAPS Syllabus' : isNg ? 'WAEC / NERDC Syllabus' : isKe ? 'KNEC / KICD Syllabus' : isZm ? 'ECZ Syllabus' : 'International Syllabus';
       const chunk: KnowledgeChunk = {
         id: match.item.id,
         level: match.item.l,
@@ -3138,7 +3454,7 @@ Modern teacher education integrates cognitive science with competency-based inst
     scored.sort((a, b) => b.score - a.score);
     const topResults = scored.slice(0, 5).map((item) => ({
       ...item,
-      chunk: this.sanitizeChunkForCountry(item.chunk, isZim, isBw, isZa)
+      chunk: this.sanitizeChunkForCountry(item.chunk, isZim, isBw, isZa, isNg, isKe, isZm)
     }));
     const finalResult = { results: topResults, queryWords: effectiveWords };
     this.cache.set(cacheKey, finalResult);
@@ -3257,6 +3573,7 @@ Modern teacher education integrates cognitive science with competency-based inst
       if (s.includes('setswana')) return 'Setswana';
       if (s.includes('agric')) return 'Agriculture';
     }
+    if (!isBw && !isZa && (s.includes('heritage') || s.includes('curriculum overview'))) return 'Heritage Studies';
     if (s.includes('stat') || t.includes('hypothesis') || t.includes('distribution')) return 'Statistics';
     if (s.includes('math') || t.includes('calculus') || t.includes('algebra') || t.includes('differential') || t.includes('integral')) {
       return isZa ? 'Mathematics' : 'Pure Mathematics';
@@ -3452,8 +3769,38 @@ Modern teacher education integrates cognitive science with competency-based inst
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
 
     if (normLevel === 'primary') {
+      if (isNg) {
+        return [
+          'English',
+          'Mathematics',
+          'Basic Science & Technology',
+          'Social Studies',
+          'Civic Education'
+        ];
+      }
+      if (isKe) {
+        return [
+          'English',
+          'Kiswahili',
+          'Mathematics',
+          'Social Studies',
+          'Geography'
+        ];
+      }
+      if (isZm) {
+        return [
+          'English',
+          'Mathematics',
+          'Integrated Science',
+          'Civic Education',
+          'Geography'
+        ];
+      }
       if (isZa) {
         return [
           'English',
@@ -3495,6 +3842,52 @@ Modern teacher education integrates cognitive science with competency-based inst
     }
 
     if (normLevel === 'olevel') {
+      if (isNg) {
+        return [
+          'Civic Education',
+          'Agricultural Science',
+          'Social Studies',
+          'Biology',
+          'Chemistry',
+          'Physics',
+          'Mathematics',
+          'English Language',
+          'Geography',
+          'History',
+          'Computer Science'
+        ];
+      }
+      if (isKe) {
+        return [
+          'Integrated Science',
+          'Agriculture',
+          'Social Studies',
+          'Geography',
+          'Biology',
+          'Chemistry',
+          'Physics',
+          'Mathematics',
+          'English Language',
+          'History',
+          'Computer Science'
+        ];
+      }
+      if (isZm) {
+        return [
+          'Integrated Science',
+          'Social Studies',
+          'Civic Education',
+          'Geography',
+          'Biology',
+          'Chemistry',
+          'Physics',
+          'Mathematics',
+          'English Language',
+          'Agriculture',
+          'History',
+          'Computer Science'
+        ];
+      }
       if (isZa) {
         return [
           'Mathematics',
@@ -3558,6 +3951,55 @@ Modern teacher education integrates cognitive science with competency-based inst
     }
 
     if (normLevel === 'alevel') {
+      if (isNg) {
+        return [
+          'Biology',
+          'Economics',
+          'Chemistry',
+          'Physics',
+          'Pure Mathematics',
+          'Geography',
+          'History',
+          'Accounting',
+          'Business Studies',
+          'Statistics',
+          'Literature in English',
+          'Civic Education',
+          'Social Studies'
+        ];
+      }
+      if (isKe) {
+        return [
+          'Biology',
+          'Chemistry',
+          'Business Studies',
+          'Physics',
+          'Pure Mathematics',
+          'Geography',
+          'History',
+          'Accounting',
+          'Economics',
+          'Statistics',
+          'Literature in English',
+          'Social Studies'
+        ];
+      }
+      if (isZm) {
+        return [
+          'Civic Education',
+          'Geography',
+          'Pure Mathematics',
+          'Biology',
+          'Chemistry',
+          'Physics',
+          'History',
+          'Accounting',
+          'Economics',
+          'Business Studies',
+          'Statistics',
+          'Literature in English'
+        ];
+      }
       if (isZa) {
         return [
           'Mathematics',
@@ -3613,7 +4055,7 @@ Modern teacher education integrates cognitive science with competency-based inst
         'Sociology',
         'Technical & Vocational Education'
       ];
-      return isZim ? [...base.slice(0, 12), 'Shona', ...base.slice(12)] : base;
+      return isZim ? [...base.slice(0, 6), 'Heritage Studies', ...base.slice(6, 12), 'Shona', ...base.slice(12)] : base;
     }
 
     if (normLevel === 'tertiary') {
@@ -3649,6 +4091,10 @@ Modern teacher education integrates cognitive science with competency-based inst
     const isZim = StorageManager.isZimbabweAccount(country);
     const isBw = StorageManager.isBotswanaAccount(country);
     const isZa = StorageManager.isSouthAfricaAccount(country);
+    const isNg = StorageManager.isNigeriaAccount(country);
+    const isKe = StorageManager.isKenyaAccount(country);
+    const isZm = StorageManager.isZambiaAccount(country);
+    const isPanAfricanPacked = isNg || isKe || isZm;
 
     // 1. Pick from COMPREHENSIVE_STUDY_PACKS (high-depth textbook lessons with visual diagrams)
     const primaryPacks = (COMPREHENSIVE_STUDY_PACKS as KnowledgeChunk[]).filter((p) => {
@@ -3661,6 +4107,15 @@ Modern teacher education integrates cognitive science with competency-based inst
         return false;
       }
       if (!isZa && this.isSouthAfricaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
+        return false;
+      }
+      if (!isNg && this.isNigeriaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
+        return false;
+      }
+      if (!isKe && this.isKenyaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
+        return false;
+      }
+      if (!isZm && this.isZambiaSpecificItem({ id: p.id, subject: p.subject, topic: p.topic, source: p.source })) {
         return false;
       }
       if (isBw) {
@@ -3704,6 +4159,19 @@ Modern teacher education integrates cognitive science with competency-based inst
       if (!isZa && this.isSouthAfricaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
         return false;
       }
+      if (!isNg && this.isNigeriaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
+        return false;
+      }
+      if (!isKe && this.isKenyaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
+        return false;
+      }
+      if (!isZm && this.isZambiaSpecificItem({ id: c.id, subject: c.subject, topic: c.topic, source: c.source })) {
+        return false;
+      }
+
+      if (isPanAfricanPacked && c.subject.toLowerCase() === subLower) {
+        return true;
+      }
 
       if (isZa) {
         const csLower = c.subject.toLowerCase();
@@ -3731,7 +4199,7 @@ Modern teacher education integrates cognitive science with competency-based inst
 
     // 3. Draw matching topics from all indexed syllabus asset files (excluding exam banks & universal dictionary)
     const isAlevelTve =
-      !isBw && !isZa && normLevel === 'alevel' && subLower === 'technical & vocational education';
+      !isBw && !isZa && !isPanAfricanPacked && normLevel === 'alevel' && subLower === 'technical & vocational education';
     const indexMatches = this.assetsIndex
       .filter((item) => {
         const fLower = item.f.toLowerCase();
@@ -3745,6 +4213,15 @@ Modern teacher education integrates cognitive science with competency-based inst
           return false;
         }
         if (!isZa && this.isSouthAfricaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
+          return false;
+        }
+        if (!isNg && this.isNigeriaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
+          return false;
+        }
+        if (!isKe && this.isKenyaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
+          return false;
+        }
+        if (!isZm && this.isZambiaSpecificItem({ id: item.id, subject: item.s, topic: item.t, file: item.f })) {
           return false;
         }
         const cLvl = this.normalizeLevel(item.l);
@@ -3763,7 +4240,7 @@ Modern teacher education integrates cognitive science with competency-based inst
         topic: item.t,
         content: item.snip,
         summary: item.snip,
-        source: `${isZim ? 'ZIMSEC Syllabus' : isBw ? 'BEC Syllabus' : isZa ? 'DBE CAPS Syllabus' : 'International Syllabus'} (${item.f.replace('.json', '').replace(/_/g, ' ').replace(/^zimsec\s+/i, '')})`,
+        source: `${isZim ? 'ZIMSEC Syllabus' : isBw ? 'BEC Syllabus' : isZa ? 'DBE CAPS Syllabus' : isNg ? 'WAEC / NERDC Syllabus' : isKe ? 'KNEC / KICD Syllabus' : isZm ? 'ECZ Syllabus' : 'International Syllabus'} (${item.f.replace('.json', '').replace(/_/g, ' ').replace(/^zimsec\s+/i, '')})`,
         keywords: item.kw || [item.t.toLowerCase()],
         assetFile: item.f,
         assetIdx: item.idx
@@ -3774,7 +4251,7 @@ Modern teacher education integrates cognitive science with competency-based inst
     const results: KnowledgeChunk[] = [];
 
     for (const item of [...primaryPacks, ...extraChunks, ...indexMatches]) {
-      const sanitized = this.sanitizeChunkForCountry(item, isZim, isBw, isZa);
+      const sanitized = this.sanitizeChunkForCountry(item, isZim, isBw, isZa, isNg, isKe, isZm);
       const normTopic = sanitized.topic.toLowerCase().trim();
       if (!seenTopics.has(normTopic)) {
         seenTopics.add(normTopic);
