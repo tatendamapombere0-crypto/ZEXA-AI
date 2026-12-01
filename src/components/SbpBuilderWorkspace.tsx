@@ -7,8 +7,7 @@ import {
   Copy,
   FileText,
   Printer,
-  Save,
-  Search
+  Save
 } from 'lucide-react';
 import { StorageManager } from '../lib/storage';
 import {
@@ -19,8 +18,7 @@ import { formatOfficialSbpMarkdown } from '../data/sbpOfficialAssembler';
 import {
   getOfficialSbpProjectFromBlueprint,
   getSbpBlueprintsForSubject,
-  getSbpSubjectsByLevel,
-  searchSbpBlueprints
+  getSbpSubjectsByLevel
 } from '../data/sbpReadyCatalog';
 import { SbpPrintablePortfolioModal } from './SbpPrintablePortfolioModal';
 
@@ -31,13 +29,6 @@ interface SbpBuilderWorkspaceProps {
   onRevisionUpdated?: () => void;
 }
 
-const RANGE_CHUNKS = [
-  { id: '1-25', label: '#001–025', min: 1, max: 25 },
-  { id: '26-50', label: '#026–050', min: 26, max: 50 },
-  { id: '51-75', label: '#051–075', min: 51, max: 75 },
-  { id: '76-100', label: '#076–100', min: 76, max: 100 }
-] as const;
-
 export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   contentLevel,
   onRevisionUpdated
@@ -47,8 +38,6 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   const subjectsForLevel = useMemo(() => getSbpSubjectsByLevel(activeLevel), [activeLevel]);
 
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeRangeId, setActiveRangeId] = useState<(typeof RANGE_CHUNKS)[number]['id']>('1-25');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [showPrintPreview, setShowPrintPreview] = useState<boolean>(false);
 
@@ -61,8 +50,6 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   useEffect(() => {
     setSelectedSubjectId(null);
     setSelectedProjectId(null);
-    setSearchQuery('');
-    setActiveRangeId('1-25');
     setShowPrintPreview(false);
   }, [activeLevel]);
 
@@ -93,14 +80,6 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
     [currentSubjectMeta]
   );
 
-  const filteredBlueprints = useMemo(() => {
-    if (!currentSubjectMeta) return [];
-    const matching = searchSbpBlueprints(activeLevel, currentSubjectMeta.id, searchQuery);
-    if (searchQuery.trim().length > 0) return matching;
-    const range = RANGE_CHUNKS.find((r) => r.id === activeRangeId) || RANGE_CHUNKS[0];
-    return matching.filter((bp) => bp.index >= range.min && bp.index <= range.max);
-  }, [activeLevel, currentSubjectMeta, searchQuery, activeRangeId]);
-
   const activeBlueprint = useMemo(() => {
     if (!selectedProjectId || !currentSubjectMeta) return null;
     return (
@@ -118,15 +97,11 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   const handleEnterSubject = (subjId: string) => {
     setSelectedSubjectId(subjId);
     setSelectedProjectId(null);
-    setSearchQuery('');
-    setActiveRangeId('1-25');
   };
 
   const handleExitSubject = () => {
     setSelectedSubjectId(null);
     setSelectedProjectId(null);
-    setSearchQuery('');
-    setActiveRangeId('1-25');
   };
 
   const handleCopyFullDossier = async () => {
@@ -340,112 +315,59 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
             </span>
           </div>
 
-          <div className="pt-3 border-t border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-mono text-cyan-300">
-                <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {activeLevel.toUpperCase()} · SYLLABUS {currentSubjectMeta.syllabusCode}
-                </span>
-              </div>
-              <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                {currentSubjectMeta.subject}
-              </h2>
-              <p className="text-xs text-slate-400">{currentSubjectMeta.focusSummary}</p>
+          <div className="pt-3 border-t border-white/[0.08] space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-xs font-mono text-cyan-300">
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {activeLevel.toUpperCase()} · SYLLABUS {currentSubjectMeta.syllabusCode}
+              </span>
             </div>
-
-            {/* Search 100 Projects Inside Selected Subject */}
-            <div className="relative w-full md:w-80 shrink-0">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Search ${currentSubjectMeta.subject} projects...`}
-                aria-label={`Search ${currentSubjectMeta.subject} projects`}
-                className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-[#080d1a] border border-white/[0.1] focus:border-cyan-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
-              />
-            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+              {currentSubjectMeta.subject}
+            </h2>
+            <p className="text-xs text-slate-400">{currentSubjectMeta.focusSummary}</p>
           </div>
-
-          {/* Range Tabs (#001-025, #026-050, #051-075, #076-100) */}
-          {!searchQuery.trim() && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-              {RANGE_CHUNKS.map((chunk) => {
-                const active = activeRangeId === chunk.id;
-                return (
-                  <button
-                    key={chunk.id}
-                    type="button"
-                    onClick={() => setActiveRangeId(chunk.id)}
-                    className={`min-h-[44px] px-3 py-2 rounded-xl font-mono text-xs font-bold border transition-colors ${
-                      active
-                        ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
-                        : 'bg-[#080d1a] border-white/[0.08] text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Projects {chunk.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
 
-        {/* Project List Cards for This Subject */}
-        {filteredBlueprints.length === 0 ? (
-          <div className="rounded-2xl bg-[#0e1628]/85 border border-white/[0.08] p-8 text-center space-y-3">
-            <p className="text-xs sm:text-sm text-slate-300">
-              No project matched &ldquo;{searchQuery}&rdquo; in {currentSubjectMeta.subject}.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#040814] text-xs font-bold"
-            >
-              Show All 100 Projects
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filteredBlueprints.map((bp) => {
-              const projectId = `${bp.subjectId}_${String(bp.index).padStart(3, '0')}`;
-              return (
-                <button
-                  key={projectId}
-                  type="button"
-                  onClick={() => setSelectedProjectId(projectId)}
-                  className="text-left rounded-2xl bg-[#0e1628]/90 hover:bg-[#131e36] border border-white/[0.08] hover:border-cyan-500/45 p-4 transition-colors space-y-2.5 flex flex-col justify-between min-h-[112px]"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                      <span className="text-cyan-300 font-bold tabular-nums">
-                        PROJECT #{String(bp.index).padStart(3, '0')}
-                      </span>
-                      <span className="text-slate-400 shrink-0 tabular-nums">
-                        Stages 01–06 · 50 Marks
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-white leading-snug">
-                      {bp.title.replace(/\*([A-Za-z][A-Za-z\s/'-]{1,45})\*/g, '$1')}
-                    </h3>
-                    <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                      {bp.problemDetail.replace(/\*([A-Za-z][A-Za-z\s/'-]{1,45})\*/g, '$1')}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-400 truncate">{bp.setting}</span>
-                    <span className="font-semibold text-cyan-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>View Official Project</span>
+        {/* All 100 Project List Cards for This Subject */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {allSubjectBlueprints.map((bp) => {
+            const projectId = `${bp.subjectId}_${String(bp.index).padStart(3, '0')}`;
+            return (
+              <button
+                key={projectId}
+                type="button"
+                onClick={() => setSelectedProjectId(projectId)}
+                className="text-left rounded-2xl bg-[#0e1628]/90 hover:bg-[#131e36] border border-white/[0.08] hover:border-cyan-500/45 p-4 transition-colors space-y-2.5 flex flex-col justify-between min-h-[112px]"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <span className="text-cyan-300 font-bold tabular-nums">
+                      PROJECT #{String(bp.index).padStart(3, '0')}
+                    </span>
+                    <span className="text-slate-400 shrink-0 tabular-nums">
+                      Stages 01–06 · 50 Marks
                     </span>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                  <h3 className="text-sm font-bold text-white leading-snug">
+                    {bp.title.replace(/\*([A-Za-z][A-Za-z\s/'-]{1,45})\*/g, '$1')}
+                  </h3>
+                  <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                    {bp.problemDetail.replace(/\*([A-Za-z][A-Za-z\s/'-]{1,45})\*/g, '$1')}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-slate-400 truncate">{bp.setting}</span>
+                  <span className="font-semibold text-cyan-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>View Official Project</span>
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
