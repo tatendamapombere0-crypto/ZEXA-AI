@@ -36,6 +36,10 @@ const STATIC_SYSTEM_PROMPT =
   'You are ZEXA AI, a concise offline study tutor. Answer clearly, accurately, and directly.';
 
 const ASSET_MODEL_CANDIDATES = [
+  'assets/qwen.gguf',
+  'assets/qwen2.5.gguf',
+  'assets/qwen3.gguf',
+  'assets/models/qwen.gguf',
   'assets/zexa_ai.gguf',
   'assets/zexa-ai.gguf',
   'assets/zexa.gguf',
@@ -439,19 +443,28 @@ export class ZexaNeuralEngine {
    */
   private static async inspectManifestModels(): Promise<{
     urls: string[];
+    qwenUrls: string[];
     sizeByUrl: Map<string, number>;
     authoritativeEmpty: boolean;
   }> {
     try {
       const manifestUrl = this.resolveRelativeAssetUrl('assets/model_manifest.json');
       const res = await fetch(manifestUrl, { cache: 'no-store' });
-      if (!res.ok) return { urls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
+      if (!res.ok) return { urls: [], qwenUrls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
       const contentType = (res.headers?.get('content-type') || '').toLowerCase();
-      if (contentType.includes('text/html')) return { urls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
+      if (contentType.includes('text/html')) {
+        return { urls: [], qwenUrls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
+      }
 
       const json = await res.json();
       const rawEntries: Array<{ path: string; sizeBytes?: number }> = [];
 
+      if (typeof json?.qwenModelFile === 'string' && json.qwenModelFile.trim()) {
+        rawEntries.push({
+          path: json.qwenModelFile.trim(),
+          sizeBytes: typeof json?.qwenSizeBytes === 'number' && json.qwenSizeBytes > 0 ? json.qwenSizeBytes : undefined
+        });
+      }
       if (typeof json?.modelFile === 'string' && json.modelFile.trim()) {
         rawEntries.push({
           path: json.modelFile.trim(),
@@ -469,6 +482,7 @@ export class ZexaNeuralEngine {
       }
 
       const urls = new Set<string>();
+      const qwenUrls = new Set<string>();
       const sizeByUrl = new Map<string, number>();
       for (const entry of rawEntries) {
         if (!entry.path.toLowerCase().endsWith('.gguf')) continue;
@@ -476,22 +490,36 @@ export class ZexaNeuralEngine {
           ? this.resolveRelativeAssetUrl(entry.path)
           : this.resolveRelativeAssetUrl(`assets/${entry.path.replace(/^\/+/, '')}`);
         urls.add(resolved);
+        if (/qwen/i.test(resolved)) {
+          qwenUrls.add(resolved);
+        }
         if (entry.sizeBytes && !sizeByUrl.has(resolved)) {
           sizeByUrl.set(resolved, entry.sizeBytes);
         }
       }
 
       const authoritativeEmpty = Boolean(json?.autoDiscovered) && urls.size === 0;
-      return { urls: Array.from(urls), sizeByUrl, authoritativeEmpty };
+      return {
+        urls: Array.from(urls),
+        qwenUrls: Array.from(qwenUrls),
+        sizeByUrl,
+        authoritativeEmpty
+      };
     } catch {
-      return { urls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
+      return { urls: [], qwenUrls: [], sizeByUrl: new Map(), authoritativeEmpty: false };
     }
+  }
+
+  public static isQwenAsset(fileNameOrUrl?: string): boolean {
+    return Boolean(fileNameOrUrl && /qwen/i.test(fileNameOrUrl));
   }
 
   /**
    * Verifies whether a real GGUF binary exists inside the bundled `assets/` directory.
    */
-  public static async checkLocalGGUFExists(): Promise<{
+  public static async checkLocalGGUFExists(options?: {
+    preferQwen?: boolean;
+  }): Promise<{
     exists: boolean;
     url?: string;
     sizeBytes?: number;
@@ -506,7 +534,18 @@ export class ZexaNeuralEngine {
       return { exists: false, reason: 'No .gguf file mounted in assets/ yet' };
     }
 
-    const candidates: string[] = [...manifestInfo.urls];
+    const candidates: string[] = [];
+    if (options?.preferQwen) {
+      for (const q of manifestInfo.qwenUrls) {
+        if (!candidates.includes(q)) candidates.push(q);
+      }
+      for (const c of this.getCandidateModelUrls()) {
+        if (/qwen/i.test(c) && !candidates.includes(c)) candidates.push(c);
+      }
+    }
+    for (const u of manifestInfo.urls) {
+      if (!candidates.includes(u)) candidates.push(u);
+    }
     for (const c of this.getCandidateModelUrls()) {
       if (!candidates.includes(c)) candidates.push(c);
     }
@@ -675,10 +714,41 @@ export class ZexaNeuralEngine {
   }
 
   /**
+   * Ensures Tertiary Education loads the Qwen GGUF model from `assets/` (preferring any `*qwen*.gguf` binary).
+   */
+  public static async ensureTertiaryQwenReady(
+    onProgress?: (state: ZexaProgressState) => void
+  ): Promise<boolean> {
+    if (this.getActiveNativeBridge()) {
+      return this.autoConnectLocalGGUF(onProgress);
+    }
+
+    if (this.loadPromise) {
+      await this.loadPromise;
+    }
+
+    const manifestInfo = await this.inspectManifestModels();
+    const qwenUrl = manifestInfo.qwenUrls[0];
+    if (this.isReady() && qwenUrl && this.resolvedAssetUrl !== qwenUrl) {
+      await this.unload();
+    }
+
+    if (this.isReady()) {
+      return true;
+    }
+
+    this.loadPromise = this.loadModel(onProgress, { preferQwen: true }).finally(() => {
+      this.loadPromise = null;
+    });
+    return this.loadPromise;
+  }
+
+  /**
    * Loads ZEXA AI from Android Native Bridge OR bundled `assets/` GGUF file.
    */
   public static async loadModel(
-    onProgress?: (state: ZexaProgressState) => void
+    onProgress?: (state: ZexaProgressState) => void,
+    options?: { preferQwen?: boolean }
   ): Promise<boolean> {
     // Path A: Native Android Studio Bridge
     if (this.getActiveNativeBridge()) {
@@ -700,11 +770,13 @@ export class ZexaNeuralEngine {
 
     this.currentStatus = 'checking';
     this.currentProgress = 5;
-    this.statusMessage = 'Checking assets for local ZEXA AI model...';
+    this.statusMessage = options?.preferQwen
+      ? 'Checking assets for local Qwen GGUF model...'
+      : 'Checking assets for local ZEXA AI model...';
     if (onProgress) onProgress(this.getStatus());
     this.notifySubscribers();
 
-    const probe = await this.checkLocalGGUFExists();
+    const probe = await this.checkLocalGGUFExists(options);
     if (!probe.exists || !probe.url) {
       this.modelFoundInAssets = false;
       this.resolvedAssetUrl = null;

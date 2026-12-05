@@ -9,12 +9,14 @@ import { ChatView } from './components/ChatView';
 import { StudyPackView } from './components/StudyPackView';
 import { ExamModeView } from './components/ExamModeView';
 import { RevisionHubView } from './components/RevisionHubView';
+import { SbpBuilderWorkspace } from './components/SbpBuilderWorkspace';
 import { LevelSelectModal } from './components/LevelSelectModal';
 import { PremiumModal } from './components/PremiumModal';
 import { SettingsModal } from './components/SettingsModal';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { StudyNotificationModal } from './components/StudyNotificationModal';
 import { NotificationManager } from './lib/notificationManager';
+import { MonotonicClock } from './lib/monotonicClock';
 
 export const App: React.FC = () => {
   // Warm up offline knowledge store, auto-connect bundled ZEXA AI weights if present, & initialize reminders
@@ -49,13 +51,16 @@ export const App: React.FC = () => {
       };
 
       const syncSubscriptionAndQueries = () => {
+        setSubscriptionStatus(StorageManager.getSubscriptionStatus());
         setQueriesUsedToday(StorageManager.getDailyQueriesUsed());
         setDailyLimit(StorageManager.getDailyLimit());
-        setSubscriptionStatus(StorageManager.getSubscriptionStatus());
       };
+
+      const stopClockHeartbeat = MonotonicClock.startHeartbeat(syncSubscriptionAndQueries);
 
       const handleFocusOrVisible = () => {
         if (document.visibilityState === 'hidden') return;
+        syncSubscriptionAndQueries();
         if (!ZexaNeuralEngine.isReady() && !ZexaNeuralEngine.isLoading()) {
           void ZexaNeuralEngine.checkAndAutoConnectIfPresent();
         }
@@ -71,6 +76,7 @@ export const App: React.FC = () => {
       }
 
       return () => {
+        stopClockHeartbeat();
         window.removeEventListener('zexa-subscription-updated', syncSubscriptionAndQueries);
         window.removeEventListener('storage', syncSubscriptionAndQueries);
         window.removeEventListener('focus', handleFocusOrVisible);
@@ -112,6 +118,22 @@ export const App: React.FC = () => {
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const isTertiary = educationLevel === 'Tertiary Education' || contentLevel === 'Tertiary';
+    const isZim = StorageManager.isZimbabweAccount(country);
+    if (isTertiary && activeTab !== 'chat') {
+      setActiveTab('chat');
+      return;
+    }
+    if (!isTertiary && isZim && activeTab === 'revision') {
+      setActiveTab('hbc');
+      return;
+    }
+    if (!isTertiary && !isZim && activeTab === 'hbc') {
+      setActiveTab('revision');
+    }
+  }, [educationLevel, contentLevel, country, activeTab]);
+
+  useEffect(() => {
     if (mainRef.current) {
       mainRef.current.scrollTop = 0;
     }
@@ -134,7 +156,12 @@ export const App: React.FC = () => {
 
   const computeRevisionTotal = (c: string) => {
     const stats = StorageManager.getStudyStats(c);
-    return stats.searchHistoryCount + stats.examQACount + stats.bookmarksCount;
+    return (
+      stats.searchHistoryCount +
+      stats.examQACount +
+      stats.bookmarksCount +
+      stats.savedNotesCount
+    );
   };
 
   const [revisionCount, setRevisionCount] = useState<number>(() =>
@@ -155,10 +182,11 @@ export const App: React.FC = () => {
   const handleLevelSelect = (newLevel: EducationLevel) => {
     StorageManager.setEducationLevel(newLevel);
     setEducationLevel(newLevel);
-    setContentLevel(mapEducationToContentLevel(newLevel));
-    // If Tertiary, switch back to chat if currently in studypack/exam
-    if (newLevel === 'Tertiary Education' && (activeTab === 'studypack' || activeTab === 'exam')) {
+    const mapped = mapEducationToContentLevel(newLevel);
+    setContentLevel(mapped);
+    if (newLevel === 'Tertiary Education' || mapped === 'Tertiary') {
       setActiveTab('chat');
+      void ZexaNeuralEngine.ensureTertiaryQwenReady();
     }
   };
 
@@ -192,6 +220,11 @@ export const App: React.FC = () => {
       localStorage.removeItem('zexa_active_paper_answers');
       localStorage.removeItem('zexa_active_paper_revealed');
     } catch {}
+    if (StorageManager.isZimbabweAccount(newCountry) && activeTab === 'revision') {
+      setActiveTab('hbc');
+    } else if (!StorageManager.isZimbabweAccount(newCountry) && activeTab === 'hbc') {
+      setActiveTab('revision');
+    }
     refreshRevisionCount(newCountry);
   };
 
@@ -295,6 +328,20 @@ export const App: React.FC = () => {
           />
         )}
 
+        {activeTab === 'hbc' && (
+          <div className="max-w-6xl mx-auto px-4 py-5 pb-28">
+            <SbpBuilderWorkspace
+              contentLevel={contentLevel}
+              country={country}
+              isSubscribed={subscriptionStatus === 'PREMIUM' || subscriptionStatus === 'HOLIDAY_FREE'}
+              subscriptionStatus={subscriptionStatus}
+              onOpenPremium={() => setIsPremiumModalOpen(true)}
+              onAskZexa={handleAskZexaFromStudyPack}
+              onRevisionUpdated={() => refreshRevisionCount()}
+            />
+          </div>
+        )}
+
         {activeTab === 'revision' && (
           <RevisionHubView
             country={country}
@@ -310,6 +357,7 @@ export const App: React.FC = () => {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         educationLevel={educationLevel}
+        country={country}
         revisionCount={revisionCount}
       />
 
@@ -322,7 +370,7 @@ export const App: React.FC = () => {
         country={country}
         onSelectLevel={handleLevelSelect}
         onOpenUpgrade={handleOpenUpgrade}
-        isPremium={subscriptionStatus === 'PREMIUM'}
+        isPremium={subscriptionStatus === 'PREMIUM' || subscriptionStatus === 'HOLIDAY_FREE'}
       />
 
       <PremiumModal
@@ -337,15 +385,6 @@ export const App: React.FC = () => {
         isOpen={isNotificationModalOpen}
         onClose={() => setIsNotificationModalOpen(false)}
         country={country}
-        onOpenPremium={() => {
-          setIsNotificationModalOpen(false);
-          setIsPremiumModalOpen(true);
-        }}
-        onAskQuestion={(q) => {
-          setIsNotificationModalOpen(false);
-          setActiveExamPrompt({ question: q });
-          setActiveTab('chat');
-        }}
       />
 
       <SettingsModal

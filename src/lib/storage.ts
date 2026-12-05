@@ -14,6 +14,7 @@ import {
 } from '../types';
 import { TermCalendarManager } from './termCalendar';
 import { OfflineActivationManager } from './offlineActivation';
+import { MonotonicClock, ClockStatus } from './monotonicClock';
 
 const STORAGE_KEYS = {
   EDUCATION_LEVEL: 'zexa_education_level',
@@ -23,6 +24,7 @@ const STORAGE_KEYS = {
   HAS_PAID_BEFORE: 'zexa_has_paid',
   TERM_END_DATE: 'zexa_term_end_date',
   PAID_FOR_LEVEL: 'zexa_paid_for_level',
+  PAID_TERM_ID: 'zexa_paid_term_id',
   OFFLINE_QUERY_COUNT: 'zexa_offline_query_count',
   LAST_QUERY_DATE: 'zexa_last_query_date',
   DAILY_LIMIT: 'zexa_daily_limit',
@@ -90,12 +92,25 @@ export class StorageManager {
     return mapEducationToContentLevel(this.getEducationLevel());
   }
 
+  static getClockStatus(): ClockStatus {
+    return MonotonicClock.getClockStatus();
+  }
+
   static isPremium(): boolean {
     const premiumFlag = localStorage.getItem(STORAGE_KEYS.IS_PREMIUM) === 'true';
-    const termEnd = parseInt(localStorage.getItem(STORAGE_KEYS.TERM_END_DATE) || '0', 10);
-    if (premiumFlag && termEnd > 0) {
-      if (Date.now() > termEnd) {
-        // Expired
+    if (!premiumFlag) return false;
+
+    const rawTermEnd = localStorage.getItem(STORAGE_KEYS.TERM_END_DATE) || '0';
+    const termEnd = parseInt(rawTermEnd, 10);
+    if (!Number.isFinite(termEnd) || termEnd < 0) {
+      this.setPremiumStatus(false, 0);
+      return false;
+    }
+
+    if (termEnd > 0) {
+      const effectiveNowMs = MonotonicClock.getEffectiveNowMs();
+      if (effectiveNowMs > termEnd) {
+        // Expired under monotonic effective time
         this.setPremiumStatus(false, 0);
         return false;
       }
@@ -108,23 +123,76 @@ export class StorageManager {
     return localStorage.getItem(STORAGE_KEYS.HAS_PAID_BEFORE) === 'true';
   }
 
+  private static inferTermIdForTimestamp(expiryMs: number): string {
+    if (!Number.isFinite(expiryMs) || expiryMs <= 0) {
+      return TermCalendarManager.getSubscriptionTargetTerm().id;
+    }
+    const expiryDate = new Date(expiryMs);
+    const expiryIso = MonotonicClock.formatLocalDateString(expiryDate);
+    const years = [expiryDate.getFullYear() - 1, expiryDate.getFullYear(), expiryDate.getFullYear() + 1];
+    for (const yr of years) {
+      const terms = Object.values(TermCalendarManager.getTermsForYear(yr));
+      for (const term of terms) {
+        if (expiryIso >= term.startDate && expiryIso <= term.endDate) {
+          return term.id;
+        }
+      }
+    }
+    return TermCalendarManager.getSubscriptionTargetTerm().id;
+  }
+
+  private static resetExpiredHolidayUserToFree(todayStr: string): void {
+    localStorage.setItem(STORAGE_KEYS.IS_PREMIUM, 'false');
+    localStorage.removeItem(STORAGE_KEYS.HAS_PAID_BEFORE);
+    localStorage.removeItem(STORAGE_KEYS.PAID_TERM_ID);
+    localStorage.removeItem(STORAGE_KEYS.TERM_END_DATE);
+    localStorage.removeItem(STORAGE_KEYS.PAID_FOR_LEVEL);
+    localStorage.setItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT, '0');
+    localStorage.setItem(STORAGE_KEYS.DAILY_LIMIT, '2');
+    localStorage.setItem(STORAGE_KEYS.LAST_QUERY_DATE, todayStr);
+  }
+
   static getSubscriptionStatus(): SubscriptionStatus {
     if (this.isPremium()) {
       return 'PREMIUM';
     }
-    // Holiday check: Returning users get free unlimited access during holiday
-    const isHoliday = TermCalendarManager.isHolidayPeriod();
-    if (isHoliday && this.hasPaidBefore()) {
+
+    const now = MonotonicClock.getEffectiveDate();
+    const currentPeriod = TermCalendarManager.getCurrentPeriod(now);
+    const isHoliday = currentPeriod.id.startsWith('holiday');
+
+    if (isHoliday) {
       return 'HOLIDAY_FREE';
+    }
+
+    // Active term is open: any user who relied on Free Holiday Access or a previous term
+    // without paying for this new term resets automatically to Basic Access until they pay again.
+    const paidTermId = localStorage.getItem(STORAGE_KEYS.PAID_TERM_ID);
+    if (this.hasPaidBefore() || (paidTermId && paidTermId !== currentPeriod.id)) {
+      this.resetExpiredHolidayUserToFree(MonotonicClock.formatLocalDateString(now));
     }
     return 'FREE';
   }
 
-  static setPremiumStatus(isPremium: boolean, termEndDate: number, paidForLevel?: EducationLevel): void {
+  static canAccessHbcProjects(): boolean {
+    const status = this.getSubscriptionStatus();
+    return status === 'PREMIUM' || status === 'HOLIDAY_FREE';
+  }
+
+  static setPremiumStatus(
+    isPremium: boolean,
+    termEndDate: number,
+    paidForLevel?: EducationLevel,
+    paidTermId?: string
+  ): void {
     localStorage.setItem(STORAGE_KEYS.IS_PREMIUM, isPremium ? 'true' : 'false');
     if (isPremium) {
       localStorage.setItem(STORAGE_KEYS.HAS_PAID_BEFORE, 'true');
       localStorage.setItem(STORAGE_KEYS.TERM_END_DATE, String(termEndDate));
+      localStorage.setItem(
+        STORAGE_KEYS.PAID_TERM_ID,
+        paidTermId || this.inferTermIdForTimestamp(termEndDate)
+      );
       if (paidForLevel) {
         localStorage.setItem(STORAGE_KEYS.PAID_FOR_LEVEL, paidForLevel);
       }
@@ -135,7 +203,7 @@ export class StorageManager {
   }
 
   static getTodayString(): string {
-    return new Date().toISOString().slice(0, 10);
+    return MonotonicClock.formatLocalDateString(MonotonicClock.getEffectiveDate());
   }
 
   static getDailyLimit(): number {
@@ -150,16 +218,23 @@ export class StorageManager {
   static getDailyQueriesUsed(): number {
     const today = this.getTodayString();
     const lastDate = localStorage.getItem(STORAGE_KEYS.LAST_QUERY_DATE);
-    if (lastDate !== today) {
+
+    // Reset daily quota cleanly whenever device local calendar day differs (also heals stale future dates)
+    if (!lastDate || today !== lastDate) {
       localStorage.setItem(STORAGE_KEYS.LAST_QUERY_DATE, today);
       localStorage.setItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT, '0');
       return 0;
     }
-    const count = localStorage.getItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT);
-    return count ? parseInt(count, 10) : 0;
+    const count = parseInt(localStorage.getItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT) || '0', 10);
+    return Number.isFinite(count) && count >= 0 ? count : 0;
   }
 
-  static checkCanQuery(): { allowed: boolean; remaining: number; reason?: string } {
+  static checkCanQuery(): {
+    allowed: boolean;
+    remaining: number;
+    reason?: string;
+    clockRollback?: boolean;
+  } {
     const status = this.getSubscriptionStatus();
     if (status === 'PREMIUM' || status === 'HOLIDAY_FREE') {
       return { allowed: true, remaining: -1 };
@@ -176,7 +251,7 @@ export class StorageManager {
     return {
       allowed: false,
       remaining: 0,
-      reason: `You have used your ${limit} free offline queries for today. Upgrade to Unlimited Premium or enter an offline activation code!`
+      reason: `You have used your ${limit} Basic Access offline queries for today. Upgrade to Unlimited Access or enter an offline activation code!`
     };
   }
 
@@ -376,30 +451,50 @@ export class StorageManager {
     }
     // Ensure fresh account starts on Free tier with 2 free questions
     localStorage.removeItem(STORAGE_KEYS.IS_PREMIUM);
+    localStorage.removeItem(STORAGE_KEYS.HAS_PAID_BEFORE);
+    localStorage.removeItem(STORAGE_KEYS.TERM_END_DATE);
+    localStorage.removeItem(STORAGE_KEYS.PAID_FOR_LEVEL);
+    localStorage.removeItem(STORAGE_KEYS.PAID_TERM_ID);
     localStorage.setItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT, '0');
     localStorage.setItem(STORAGE_KEYS.DAILY_LIMIT, '2');
     localStorage.setItem(STORAGE_KEYS.LAST_QUERY_DATE, this.getTodayString());
   }
 
-  static activateWithCode(code: string): { success: boolean; message: string } {
-    const clean = code.trim();
+  static activateWithCode(
+    code: string,
+    paidForLevel?: EducationLevel
+  ): { success: boolean; message: string } {
+    const clean = (code || '').trim();
     if (!clean) {
       return { success: false, message: 'Please enter an activation code.' };
     }
 
-    if (OfflineActivationManager.validateCode(clean)) {
-      // 1-year unlimited access
-      const oneYearExpiry = Date.now() + 365 * 24 * 60 * 60 * 1000;
-      this.setPremiumStatus(true, oneYearExpiry);
+    const now = MonotonicClock.getEffectiveDate();
+    const diag = OfflineActivationManager.validateCodeWithDiagnostics(clean);
+
+    if (diag.valid) {
+      const targetTerm = TermCalendarManager.getSubscriptionTargetTerm(now);
+      const targetExpiry = MonotonicClock.parseLocalDateEndMs(targetTerm.endDate);
+      const isHoliday = TermCalendarManager.isHolidayPeriod(now);
+      this.setPremiumStatus(true, targetExpiry, paidForLevel, targetTerm.id);
       return {
         success: true,
-        message: 'Activation successful! Your account is now upgraded to Unlimited Offline Access.'
+        message: isHoliday
+          ? `Activation successful! Holiday payment applied to ${targetTerm.name} (active now through ${targetTerm.endDate}).`
+          : `Activation successful! ${targetTerm.name} Unlimited Access active through ${targetTerm.endDate}.`
       };
     }
 
+    console.warn('[ZEXA Activation] Rejected activation code', {
+      reason: diag.reason,
+      deviceDate: diag.deviceDateStr,
+      activeTerm: diag.activeTerm,
+      inputLength: clean.length
+    });
+
     return {
       success: false,
-      message: 'Invalid activation code. Please check and try again.'
+      message: `Invalid activation code for ${diag.deviceDateStr} (Term ${diag.activeTerm}). Check your device date or contact ZEXA AI Support.`
     };
   }
 
@@ -415,6 +510,7 @@ export class StorageManager {
     localStorage.removeItem(STORAGE_KEYS.HAS_PAID_BEFORE);
     localStorage.removeItem(STORAGE_KEYS.TERM_END_DATE);
     localStorage.removeItem(STORAGE_KEYS.PAID_FOR_LEVEL);
+    localStorage.removeItem(STORAGE_KEYS.PAID_TERM_ID);
     localStorage.setItem(STORAGE_KEYS.OFFLINE_QUERY_COUNT, '0');
     localStorage.setItem(STORAGE_KEYS.DAILY_LIMIT, '2');
     localStorage.setItem(STORAGE_KEYS.LAST_QUERY_DATE, this.getTodayString());

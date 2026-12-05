@@ -5,8 +5,8 @@
     "subject": "Agric, Science & Tech",
     "level": "Primary",
     "paperCode": "703/1",
-    "paperName": "Grade 7 Agric, Science & Tech Paper 1 (MCQ Bank)",
-    "paperType": "Original ZIMSEC-aligned Exam Bank",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 1 (MCQ Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 150
   },
   {
@@ -15,68 +15,68 @@
     "subject": "Agric, Science & Tech",
     "level": "Primary",
     "paperCode": "703/2",
-    "paperName": "Grade 7 Agric, Science & Tech Paper 2 (Structured Bank)",
-    "paperType": "Original ZIMSEC-aligned Exam Bank",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 2 (Structured Bank)",
+    "paperType": "Structured",
     "questionCount": 55
   },
   {
     "id": "exam_bank_agriculture_grade7_p2_practice_b",
     "file": "exam_bank_agriculture_grade7_p2_practice_b.json",
-    "subject": "Agriculture",
+    "subject": "Agric, Science & Tech",
     "level": "Primary",
-    "paperCode": "G7-AGRIC-2B",
-    "paperName": "Grade 7 Agriculture Paper 2 - Practice Set B (original questions, real Ministry/ZIMSEC-style format)",
-    "paperType": "Practice Paper (original questions, written in the real Grade 7 Agriculture Paper 2 structure/format, grounded in a verified real mark scheme)",
+    "paperCode": "703/2C",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 2 (Practice Set B)",
+    "paperType": "Structured",
     "questionCount": 25
   },
   {
     "id": "exam_bank_agriculture_grade7_p2_practice",
     "file": "exam_bank_agriculture_grade7_p2_practice.json",
-    "subject": "Agriculture",
+    "subject": "Agric, Science & Tech",
     "level": "Primary",
-    "paperCode": "G7-AGRIC-2",
-    "paperName": "Grade 7 Agriculture Paper 2 - Practice Set (original questions, real ZIMSEC format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC Grade 7 Agriculture Paper 2 structure/format)",
+    "paperCode": "703/2B",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 2 (Practice Set A)",
+    "paperType": "Structured",
     "questionCount": 25
   },
   {
     "id": "exam_bank_primary_agriculture_paper1",
     "file": "exam_bank_primary_agriculture_paper1.json",
-    "subject": "Agriculture",
+    "subject": "Agric, Science & Tech",
     "level": "Primary",
-    "paperCode": "703/01_PRACTICE",
-    "paperName": "Grade 7 Agriculture - Paper 1",
-    "paperType": "Original ZIMSEC-aligned Expanded Practice Bank (2023-June 2026 topic/pattern coverage)",
+    "paperCode": "703/1A",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 1 (Agriculture Practice)",
+    "paperType": "Multiple Choice",
     "questionCount": 100
   },
   {
     "id": "exam_bank_primary_agriculture_paper2",
     "file": "exam_bank_primary_agriculture_paper2.json",
-    "subject": "Agriculture",
+    "subject": "Agric, Science & Tech",
     "level": "Primary",
-    "paperCode": "703/02_PRACTICE",
-    "paperName": "Grade 7 Agriculture - Paper 2",
-    "paperType": "Original ZIMSEC-aligned Expanded Practice Bank (2023-June 2026 topic/pattern coverage)",
+    "paperCode": "703/2A",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 2 (Agriculture Practice)",
+    "paperType": "Structured",
     "questionCount": 150
   },
   {
     "id": "exam_bank_chishona_7040_1_grade7",
     "file": "exam_bank_chishona_7040_1_grade7.json",
-    "subject": "Chishona",
+    "subject": "Shona",
     "level": "Primary",
     "paperCode": "7040/1",
-    "paperName": "Grade 7 Chishona Paper 1 - Expanded Exam Bank",
-    "paperType": "Practice question bank (original ZIMSEC-style multiple choice)",
+    "paperName": "Grade 7 Shona — Paper 1 (MCQ Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 77
   },
   {
     "id": "exam_bank_chishona_7040_2_grade7",
     "file": "exam_bank_chishona_7040_2_grade7.json",
-    "subject": "Chishona",
+    "subject": "Shona",
     "level": "Primary",
     "paperCode": "7040/2",
-    "paperName": "Grade 7 Chishona Paper 2 - Expanded Structured Exam Bank",
-    "paperType": "Practice question bank (original ZIMSEC-style structured questions)",
+    "paperName": "Grade 7 Shona — Paper 2 (Structured Bank)",
+    "paperType": "Structured",
     "questionCount": 63
   },
   {
@@ -84,9 +84,9 @@
     "file": "exam_bank_english_7010_2_practice.json",
     "subject": "English",
     "level": "Primary",
-    "paperCode": "7010/2",
-    "paperName": "Grade 7 English Paper 2 - Practice Set (original content, ZIMSEC 7010/2 format)",
-    "paperType": "Practice Paper (original questions and passage, written in the real ZIMSEC 7010/2 format/structure)",
+    "paperCode": "7010/2P",
+    "paperName": "Grade 7 English — Paper 2 (Practice Set)",
+    "paperType": "Structured",
     "questionCount": 28
   },
   {
@@ -94,9 +94,9 @@
     "file": "exam_bank_english_grade7_2022_p2.json",
     "subject": "English",
     "level": "Primary",
-    "paperCode": "7010/2",
-    "paperName": "Grade 7 English Paper 2 - October 2022",
-    "paperType": "Past Paper (verified via official ZIMSEC Examiners' Report)",
+    "paperCode": "7010/2-2022",
+    "paperName": "Grade 7 English — Paper 2 (October 2022)",
+    "paperType": "Past Paper (Verified Mark Scheme)",
     "questionCount": 28
   },
   {
@@ -105,8 +105,8 @@
     "subject": "English",
     "level": "Primary",
     "paperCode": "7010/1",
-    "paperName": "Grade 7 English Paper 1 (MCQ Bank)",
-    "paperType": "Original ZIMSEC-aligned Exam Bank",
+    "paperName": "Grade 7 English — Paper 1 (MCQ Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 42
   },
   {
@@ -115,8 +115,8 @@
     "subject": "English",
     "level": "Primary",
     "paperCode": "7010/2",
-    "paperName": "Grade 7 English Paper 2 (Comprehension & Language Bank)",
-    "paperType": "Original ZIMSEC-aligned Exam Bank",
+    "paperName": "Grade 7 English — Paper 2 (Comprehension & Language Bank)",
+    "paperType": "Structured",
     "questionCount": 33
   },
   {
@@ -124,9 +124,9 @@
     "file": "zimsec_grade7_english_paper1_exam_bank_150.json",
     "subject": "English",
     "level": "Primary",
-    "paperCode": "7010/01_PRACTICE_BANK",
-    "paperName": "Grade 7 English - Paper 1",
-    "paperType": "Original ZIMSEC-aligned practice bank",
+    "paperCode": "7010/1B",
+    "paperName": "Grade 7 English — Paper 1 (Practice Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 64
   },
   {
@@ -134,29 +134,29 @@
     "file": "zimsec_grade7_english_paper2_exam_bank_150.json",
     "subject": "English",
     "level": "Primary",
-    "paperCode": "7010/02_PRACTICE_BANK",
-    "paperName": "Grade 7 English - Paper 2",
-    "paperType": "Original ZIMSEC-aligned practice bank",
+    "paperCode": "7010/2B",
+    "paperName": "Grade 7 English — Paper 2 (Practice Bank)",
+    "paperType": "Structured",
     "questionCount": 60
   },
   {
     "id": "exam_bank_general_paper_grade7_1_practice",
     "file": "exam_bank_general_paper_grade7_1_practice.json",
-    "subject": "General Paper",
+    "subject": "Social Science",
     "level": "Primary",
-    "paperCode": "G7-GENPAPER-1",
-    "paperName": "Grade 7 General Paper 1 - Practice Set (original questions, real ZIMSEC-style MCQ format)",
-    "paperType": "Practice Paper (original questions, written in the real Grade 7 General Paper 1 MCQ structure/format)",
+    "paperCode": "7050/1B",
+    "paperName": "Grade 7 Social Science — Paper 1 (Practice Set B - Heritage, RME & Social Studies)",
+    "paperType": "Multiple Choice",
     "questionCount": 200
   },
   {
     "id": "exam_bank_general_paper_grade7_2_practice",
     "file": "exam_bank_general_paper_grade7_2_practice.json",
-    "subject": "General Paper",
+    "subject": "Social Science",
     "level": "Primary",
-    "paperCode": "G7-GENPAPER-2",
-    "paperName": "Grade 7 General Paper 2 — Structured (Social Science, Heritage & Science)",
-    "paperType": "Structured Theory",
+    "paperCode": "7050/2B",
+    "paperName": "Grade 7 Social Science — Paper 2 (Practice Set B - Structured Heritage & Social Studies)",
+    "paperType": "Structured",
     "questionCount": 70
   },
   {
@@ -164,9 +164,9 @@
     "file": "exam_bank_mathematics_002_1_practice_1b.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "002/1",
-    "paperName": "Grade 7 Mathematics Paper 1 - Practice Set 1B (original questions, ZIMSEC 002/1 format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC 002/1 format/topic-structure)",
+    "paperCode": "7020/1B",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Set 1B)",
+    "paperType": "Multiple Choice",
     "questionCount": 50
   },
   {
@@ -174,9 +174,9 @@
     "file": "exam_bank_mathematics_002_1_set_a.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "002/1",
-    "paperName": "Grade 7 Mathematics Paper 1 - Practice Set A (MCQ, ZIMSEC 002/1 format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC 002/1 format/style)",
+    "paperCode": "7020/1-A",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Set A)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -184,9 +184,9 @@
     "file": "exam_bank_mathematics_002_1_set_b.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "002/1",
-    "paperName": "Grade 7 Mathematics Paper 1 - Practice Set B (MCQ, ZIMSEC 002/1 format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC 002/1 format/style)",
+    "paperCode": "7020/1-B",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Set B)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -194,9 +194,9 @@
     "file": "exam_bank_mathematics_002_1_set_c.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "002/1",
-    "paperName": "Grade 7 Mathematics Paper 1 - Practice Set C (MCQ, ZIMSEC 002/1 format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC 002/1 format/style)",
+    "paperCode": "7020/1-C",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Set C)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -204,9 +204,9 @@
     "file": "exam_bank_mathematics_002_1_set_d.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "002/1",
-    "paperName": "Grade 7 Mathematics Paper 1 - Practice Set D (MCQ, ZIMSEC 002/1 format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC 002/1 format/style)",
+    "paperCode": "7020/1-D",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Set D)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -214,9 +214,9 @@
     "file": "exam_bank_mathematics_002_1_set_e.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "002/1",
-    "paperName": "Grade 7 Mathematics Paper 1 - Practice Set E (MCQ, ZIMSEC 002/1 format)",
-    "paperType": "Practice Paper (original questions, written in the real ZIMSEC 002/1 format/style)",
+    "paperCode": "7020/1-E",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Set E)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -224,9 +224,9 @@
     "file": "exam_bank_mathematics_grade7_1.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "G7-MATH-1",
-    "paperName": "Grade 7 Mathematics Revision Paper 1",
-    "paperType": "Practice Paper",
+    "paperCode": "7020/1R",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Revision Set)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -234,9 +234,9 @@
     "file": "exam_bank_primary_mathematics_paper1.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "7020/01_PRACTICE",
-    "paperName": "Grade 7 Mathematics - Paper 1",
-    "paperType": "Original ZIMSEC-aligned Practice Bank (2023-June 2026 patterns)",
+    "paperCode": "7020/1",
+    "paperName": "Grade 7 Mathematics — Paper 1 (Practice Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 45
   },
   {
@@ -244,49 +244,49 @@
     "file": "exam_bank_primary_mathematics_paper2.json",
     "subject": "Mathematics",
     "level": "Primary",
-    "paperCode": "7020/02_PRACTICE",
-    "paperName": "Grade 7 Mathematics - Paper 2",
-    "paperType": "Original ZIMSEC-aligned Practice Bank (2023-June 2026 patterns)",
+    "paperCode": "7020/2",
+    "paperName": "Grade 7 Mathematics — Paper 2 (Structured Practice)",
+    "paperType": "Structured",
     "questionCount": 26
   },
   {
     "id": "exam_bank_physical_education_and_arts_7130_1_grade7",
     "file": "exam_bank_physical_education_and_arts_7130_1_grade7.json",
-    "subject": "Physical Education and Arts",
+    "subject": "Physical Edu & Arts",
     "level": "Primary",
     "paperCode": "7130/1",
-    "paperName": "Grade 7 Physical Education and Arts Paper 1 - Expanded Practice Bank",
-    "paperType": "Practice question bank (original questions in ZIMSEC-style MCQ format)",
+    "paperName": "Grade 7 Physical Edu & Arts — Paper 1 (MCQ Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 106
   },
   {
     "id": "exam_bank_physical_education_and_arts_7130_2_grade7",
     "file": "exam_bank_physical_education_and_arts_7130_2_grade7.json",
-    "subject": "Physical Education and Arts",
+    "subject": "Physical Edu & Arts",
     "level": "Primary",
     "paperCode": "7130/2",
-    "paperName": "Grade 7 Physical Education and Arts Paper 2 - Expanded Structured Practice Bank",
-    "paperType": "Practice question bank (original structured questions in ZIMSEC-style format)",
+    "paperName": "Grade 7 Physical Edu & Arts — Paper 2 (Structured Bank)",
+    "paperType": "Structured",
     "questionCount": 63
   },
   {
     "id": "exam_bank_primary_science_technology_paper1",
     "file": "exam_bank_primary_science_technology_paper1.json",
-    "subject": "Science and Technology",
+    "subject": "Agric, Science & Tech",
     "level": "Primary",
-    "paperCode": "7150/01_PRACTICE",
-    "paperName": "Grade 7 Science and Technology - Paper 1",
-    "paperType": "Original ZIMSEC-aligned Practice Bank (2023-June 2026 patterns)",
+    "paperCode": "703/1S",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 1 (Science & Tech Practice)",
+    "paperType": "Multiple Choice",
     "questionCount": 50
   },
   {
     "id": "exam_bank_primary_science_technology_paper2",
     "file": "exam_bank_primary_science_technology_paper2.json",
-    "subject": "Science and Technology",
+    "subject": "Agric, Science & Tech",
     "level": "Primary",
-    "paperCode": "7150/02_PRACTICE",
-    "paperName": "Grade 7 Science and Technology - Paper 2",
-    "paperType": "Original ZIMSEC-aligned Practice Bank (2023-June 2026 patterns)",
+    "paperCode": "703/2S",
+    "paperName": "Grade 7 Agric, Science & Tech — Paper 2 (Science & Tech Practice)",
+    "paperType": "Structured",
     "questionCount": 48
   },
   {
@@ -294,9 +294,9 @@
     "file": "exam_bank_social_science_705_1.json",
     "subject": "Social Science",
     "level": "Primary",
-    "paperCode": "705/1",
-    "paperName": "Grade 7 Social Science Paper 1 (Practice - Multiple Choice)",
-    "paperType": "Practice Paper",
+    "paperCode": "7050/1A",
+    "paperName": "Grade 7 Social Science — Paper 1 (Practice Set A)",
+    "paperType": "Multiple Choice",
     "questionCount": 40
   },
   {
@@ -304,9 +304,9 @@
     "file": "exam_bank_social_science_705_2.json",
     "subject": "Social Science",
     "level": "Primary",
-    "paperCode": "705/2",
-    "paperName": "Grade 7 Social Science Paper 2 (Practice - Structured)",
-    "paperType": "Practice Paper",
+    "paperCode": "7050/2A",
+    "paperName": "Grade 7 Social Science — Paper 2 (Practice Set A)",
+    "paperType": "Structured",
     "questionCount": 68
   },
   {
@@ -315,8 +315,8 @@
     "subject": "Social Science",
     "level": "Primary",
     "paperCode": "7050/1",
-    "paperName": "Grade 7 Social Science Paper 1 (MCQ Bank)",
-    "paperType": "Original ZIMSEC-aligned Exam Bank",
+    "paperName": "Grade 7 Social Science — Paper 1 (MCQ Bank)",
+    "paperType": "Multiple Choice",
     "questionCount": 116
   },
   {
@@ -325,8 +325,8 @@
     "subject": "Social Science",
     "level": "Primary",
     "paperCode": "7050/2",
-    "paperName": "Grade 7 Social Science Paper 2 (Structured Bank)",
-    "paperType": "Original ZIMSEC-aligned Exam Bank",
+    "paperName": "Grade 7 Social Science — Paper 2 (Structured Bank)",
+    "paperType": "Structured",
     "questionCount": 130
   },
   {

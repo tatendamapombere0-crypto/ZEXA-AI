@@ -24,8 +24,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenSettings,
   onNewChat
 }) => {
-  const hasUnlimitedAccess =
-    subscriptionStatus === 'PREMIUM' || subscriptionStatus === 'HOLIDAY_FREE';
+  const isPremium = subscriptionStatus === 'PREMIUM';
+  const isHolidayFree = subscriptionStatus === 'HOLIDAY_FREE';
   const remaining = Math.max(0, dailyLimit - queriesUsedToday);
 
   return (
@@ -62,7 +62,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             </span>
           </button>
 
-          {hasUnlimitedAccess ? (
+          {isPremium ? (
             <button
               type="button"
               onClick={onOpenSettings}
@@ -72,15 +72,25 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
               <span>Unlimited Access</span>
             </button>
+          ) : isHolidayFree ? (
+            <button
+              type="button"
+              onClick={onOpenPremium}
+              className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold tracking-wide text-cyan-300 hover:text-cyan-200 transition-colors whitespace-nowrap leading-tight mt-0.5"
+              title="Free Holiday Access · Full app & HBC Projects open — tap to pay for next term"
+            >
+              <CheckCircle2 className="w-3 h-3 text-cyan-400 shrink-0" />
+              <span>Free Holiday Access</span>
+            </button>
           ) : (
             <button
               type="button"
               onClick={onOpenPremium}
               className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold tracking-wide text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap leading-tight mt-0.5 tabular-nums"
-              title="Free Access · Tap to upgrade to Unlimited Access"
+              title="Basic Access · Tap to upgrade to Unlimited Access"
             >
               <Crown className="w-2.5 h-2.5 text-amber-400 shrink-0" />
-              <span>Free Access</span>
+              <span>Basic Access</span>
               <span className="text-[10px] font-mono text-slate-400">
                 · {remaining}/{dailyLimit}
               </span>

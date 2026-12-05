@@ -8,7 +8,10 @@ import {
   Trash2,
   MessageSquare,
   Bookmark,
-  Search
+  Search,
+  FileText,
+  Copy,
+  Check
 } from 'lucide-react';
 import { StorageManager } from '../lib/storage';
 import { getExamBoardProfile } from '../data/africanExamBoards';
@@ -16,7 +19,8 @@ import { getTierForContentLevel } from '../data/countryEducationLevels';
 import type {
   SavedSearchQA,
   SavedExamQA,
-  BookmarkedExamQuestion
+  BookmarkedExamQuestion,
+  SavedStudyNote
 } from '../types';
 import { MarkdownArticle } from './MarkdownArticle';
 import { formatMathNotation } from '../lib/mathFormatter';
@@ -28,7 +32,7 @@ interface RevisionHubViewProps {
   onDataUpdated?: () => void;
 }
 
-type HubSection = 'search' | 'exam-qa';
+type HubSection = 'search' | 'exam-qa' | 'notes';
 
 export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
   country,
@@ -40,8 +44,6 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
   const activeTier = getTierForContentLevel(country, contentLevel);
   const hasPack = StorageManager.hasCountryCurriculumPack(country);
 
-  const [section, setSection] = useState<HubSection>('search');
-
   // Persistent archives (never cleared automatically — manual clear only)
   const [searchHistory, setSearchHistory] = useState<SavedSearchQA[]>(() =>
     StorageManager.getSearchHistory(country)
@@ -52,6 +54,17 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
   const [bookmarks, setBookmarks] = useState<BookmarkedExamQuestion[]>(() =>
     StorageManager.getBookmarkedQuestions(country)
   );
+  const [savedNotes, setSavedNotes] = useState<SavedStudyNote[]>(() =>
+    StorageManager.getSavedNotes(country)
+  );
+
+  const [section, setSection] = useState<HubSection>(() => {
+    const sh = StorageManager.getSearchHistory(country);
+    const eq = StorageManager.getExamQAArchive(country);
+    const sn = StorageManager.getSavedNotes(country);
+    if (sh.length === 0 && eq.length === 0 && sn.length > 0) return 'notes';
+    return 'search';
+  });
 
   // Search Q&A state
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
@@ -64,12 +77,18 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
   const [expandedExamId, setExpandedExamId] = useState<string | null>(null);
   const [confirmClearExamQA, setConfirmClearExamQA] = useState(false);
 
+  // Saved Notes state
+  const [notesFilter, setNotesFilter] = useState('');
+  const [expandedNoteId, setExpandedNoteId] = useState<string | null>(null);
+  const [copiedNoteId, setCopiedNoteId] = useState<string | null>(null);
+
   const prevCountryRef = useRef<string>(country);
 
   const reloadAll = () => {
     setSearchHistory(StorageManager.getSearchHistory(country));
     setExamQA(StorageManager.getExamQAArchive(country));
     setBookmarks(StorageManager.getBookmarkedQuestions(country));
+    setSavedNotes(StorageManager.getSavedNotes(country));
     if (onDataUpdated) onDataUpdated();
   };
 
@@ -79,6 +98,7 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
     reloadAll();
     setConfirmClearSearch(false);
     setConfirmClearExamQA(false);
+    setExpandedNoteId(null);
   }, [country]);
 
   const filteredSearchHistory = searchHistory.filter((item) => {
@@ -105,10 +125,32 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
     );
   });
 
+  const filteredNotes = savedNotes.filter((note) => {
+    if (!notesFilter.trim()) return true;
+    const q = notesFilter.toLowerCase();
+    return (
+      note.title.toLowerCase().includes(q) ||
+      note.subject.toLowerCase().includes(q) ||
+      note.content.toLowerCase().includes(q)
+    );
+  });
+
+  const handleCopySavedNote = async (note: SavedStudyNote) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(note.content);
+      }
+      setCopiedNoteId(note.id);
+      setTimeout(() => setCopiedNoteId(null), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-3.5 sm:px-4 pt-3 pb-24 animate-fadeIn space-y-3">
       {/* Compact Header & Section Switcher so saved Q&As start right near the top */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <BookmarkCheck className="w-4 h-4 text-cyan-400 shrink-0" />
@@ -122,29 +164,54 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
         </div>
 
         {/* Sub-tab Segmented Bar */}
-        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/80 border border-white/[0.08] w-full sm:w-auto shrink-0">
+        <div
+          role="tablist"
+          aria-label="Revision Sections"
+          className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/80 border border-white/[0.08] w-full md:w-auto shrink-0"
+        >
           <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'search'}
             onClick={() => setSection('search')}
-            className={`flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-3.5 min-h-[36px] rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            className={`flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 px-2 sm:px-3 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap ${
               section === 'search'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                 : 'text-slate-400 hover:text-slate-200 border border-transparent'
             }`}
           >
-            <History className="w-3.5 h-3.5 shrink-0" />
-            <span className="tabular-nums">Searched Q&amp;As ({searchHistory.length})</span>
+            <History className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+            <span className="tabular-nums truncate">Searched ({searchHistory.length})</span>
           </button>
 
           <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'exam-qa'}
             onClick={() => setSection('exam-qa')}
-            className={`flex items-center justify-center sm:justify-start gap-1.5 px-3 sm:px-3.5 min-h-[36px] rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            className={`flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 px-2 sm:px-3 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap ${
               section === 'exam-qa'
                 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                 : 'text-slate-400 hover:text-slate-200 border border-transparent'
             }`}
           >
-            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-            <span className="tabular-nums">Exam Q&amp;As ({examQA.length})</span>
+            <GraduationCap className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+            <span className="tabular-nums truncate">Exam Q&amp;As ({examQA.length})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'notes'}
+            onClick={() => setSection('notes')}
+            className={`flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 px-2 sm:px-3 min-h-[36px] rounded-lg text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap ${
+              section === 'notes'
+                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
+            <span className="tabular-nums truncate">Saved Notes ({savedNotes.length})</span>
           </button>
         </div>
       </div>
@@ -544,6 +611,116 @@ export const RevisionHubView: React.FC<RevisionHubViewProps> = ({
         </div>
       )}
 
+      {/* SECTION 3: SAVED NOTES & HBC PROJECT DOSSIERS */}
+      {section === 'notes' && (
+        <div className="space-y-3" data-testid="revision-notes-section">
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={notesFilter}
+              onChange={(e) => setNotesFilter(e.target.value)}
+              placeholder="Search saved notes & HBC projects..."
+              className="w-full glass-panel border border-white/[0.08] focus:border-cyan-400/80 text-slate-100 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm placeholder:text-slate-500 outline-none"
+            />
+          </div>
+
+          {filteredNotes.length === 0 ? (
+            <div className="glass-panel rounded-3xl p-8 text-center space-y-2.5 border border-white/[0.06]">
+              <FileText className="w-8 h-8 text-cyan-400 mx-auto" />
+              <h3 className="text-base font-bold text-white">
+                {savedNotes.length === 0 ? 'No saved study notes or projects yet' : 'No matching saved notes'}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                {savedNotes.length === 0
+                  ? 'Save any official HBC Ready Project or study note from Study Pack and it will appear right here offline.'
+                  : 'Try another keyword or clear your search filter.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredNotes.map((note, idx) => {
+                const isExpanded =
+                  expandedNoteId === note.id ||
+                  (expandedNoteId === null && idx === 0 && filteredNotes.length <= 2);
+                return (
+                  <div
+                    key={note.id}
+                    data-testid={idx === 0 ? 'first-saved-note' : undefined}
+                    className="glass-panel rounded-2xl p-4 sm:p-5 border border-white/[0.08] space-y-2.5"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-cyan-400 mb-1">
+                          <span>{note.subject}</span>
+                          <span className="text-slate-500">·</span>
+                          <span className="text-slate-400">
+                            {new Date(note.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-white text-sm sm:text-base leading-snug">
+                          {formatMathNotation(note.title)}
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedNoteId(isExpanded ? '__none__' : note.id)}
+                          className="px-3 min-h-[34px] rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-slate-200"
+                        >
+                          {isExpanded ? 'Hide Note' : 'Open Note'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopySavedNote(note)}
+                          className="px-3 min-h-[34px] rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-cyan-300 text-xs font-semibold flex items-center gap-1"
+                        >
+                          {copiedNoteId === note.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <span className="text-emerald-300">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            StorageManager.deleteSavedNote(note.id);
+                            reloadAll();
+                          }}
+                          className="min-w-[34px] min-h-[34px] rounded-xl bg-white/[0.04] hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 flex items-center justify-center"
+                          title="Delete saved note"
+                          aria-label={`Delete ${note.title}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {isExpanded ? (
+                      <div className="pt-3 border-t border-white/[0.08]">
+                        <MarkdownArticle content={note.content} />
+                      </div>
+                    ) : (
+                      <p className="text-xs sm:text-sm text-slate-400 line-clamp-2 leading-relaxed">
+                        {formatMathNotation(
+                          note.content.replace(/^#+\s*/gm, '').replace(/\*\*/g, '')
+                        )}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -2,16 +2,13 @@
 // Modal interface allowing students to configure and test daily Harare study reminders (6 AM, 12 PM, 6 PM)
 
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  Bell, 
-  BellRing, 
-  Clock, 
-  Sparkles, 
-  CheckCircle2, 
-  AlertCircle, 
-  Zap, 
-  Send, 
+import {
+  X,
+  Bell,
+  BellRing,
+  Clock,
+  Sparkles,
+  Send,
   Crown,
   Smartphone,
   Calendar
@@ -23,16 +20,12 @@ interface StudyNotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
   country?: string;
-  onOpenPremium: () => void;
-  onAskQuestion: (question: string) => void;
 }
 
 export const StudyNotificationModal: React.FC<StudyNotificationModalProps> = ({
   isOpen,
   onClose,
-  country = 'Zimbabwe',
-  onOpenPremium,
-  onAskQuestion
+  country = 'Zimbabwe'
 }) => {
   const isZim = StorageManager.isZimbabweAccount(country);
   const isBw = StorageManager.isBotswanaAccount(country);
@@ -48,8 +41,15 @@ export const StudyNotificationModal: React.FC<StudyNotificationModalProps> = ({
     const interval = setInterval(() => {
       setClock(NotificationManager.getHarareClockInfo(country));
     }, 1000);
-    return () => clearInterval(interval);
-  }, [isOpen, country]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, country, onClose]);
 
   if (!isOpen) return null;
 
@@ -89,7 +89,15 @@ export const StudyNotificationModal: React.FC<StudyNotificationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notification-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn"
+    >
       <div className="w-full max-w-lg glass-panel rounded-3xl border border-white/[0.12] p-5 sm:p-7 relative shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
         {/* Ambient Top Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-24 bg-cyan-500/15 rounded-full blur-2xl pointer-events-none" />
@@ -101,7 +109,7 @@ export const StudyNotificationModal: React.FC<StudyNotificationModalProps> = ({
               <BellRing className="w-5 h-5 animate-pulse" />
             </div>
             <div>
-              <h3 className="font-bold text-base sm:text-lg text-white">
+              <h3 id="notification-modal-title" className="font-bold text-base sm:text-lg text-white">
                 {isZim
                   ? 'Daily ZIMSEC Study Reminders'
                   : isBw
@@ -122,7 +130,9 @@ export const StudyNotificationModal: React.FC<StudyNotificationModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close reminders"
             className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] transition"
           >
             <X className="w-5 h-5" />
@@ -149,8 +159,23 @@ export const StudyNotificationModal: React.FC<StudyNotificationModalProps> = ({
             </div>
           </div>
 
-          <div className="px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 text-[11px] font-mono text-cyan-300">
-            Next Reminder: <span className="font-bold text-white">{clock.nextSlotName}</span> ({clock.hoursUntilNext}h {clock.minutesUntilNext}m)
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/30 text-[11px] font-mono text-cyan-300">
+              Next: <span className="font-bold text-white">{clock.nextSlotName}</span> ({clock.hoursUntilNext}h {clock.minutesUntilNext}m)
+            </div>
+            <button
+              type="button"
+              onClick={handleToggle}
+              aria-pressed={isEnabled}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition ${
+                isEnabled
+                  ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-900 border-white/[0.1] text-slate-400'
+              }`}
+            >
+              <Bell className="w-3 h-3" />
+              <span>{isEnabled ? 'On' : 'Paused'}</span>
+            </button>
           </div>
         </div>
 

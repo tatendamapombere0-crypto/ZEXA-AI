@@ -71,15 +71,26 @@ function parseMaterialItems(
   });
 }
 
+export interface BuildCatalogOptions {
+  gradeLevel?: import('./sbpCatalogTypes').PrimaryHbcGrade;
+  subjectGroupId?: string;
+  subjectIdOverride?: string;
+  gradeBandOverride?: string;
+}
+
 export function buildSubjectCatalog(
   meta: SbpSubjectMeta,
   profile: SubjectDomainProfile,
-  seeds: readonly SbpProjectSeed[]
+  seeds: readonly SbpProjectSeed[],
+  options?: BuildCatalogOptions
 ): SbpCatalogBlueprint[] {
+  const effectiveSubjectId = options?.subjectIdOverride || meta.id;
+  const effectiveGroupId = options?.subjectGroupId || meta.id;
+
   return seeds.map((seed, idx) => {
     const [
       title,
-      gradeBand,
+      rawGradeBand,
       setting,
       theme,
       problemDetail,
@@ -90,6 +101,7 @@ export function buildSubjectCatalog(
       outcomeMetric
     ] = seed;
 
+    const gradeBand = options?.gradeBandOverride || rawGradeBand;
     const index = idx + 1;
     const zigApprox = Math.round(usdCost * 27);
     const costLabel = usdCost <= 0 ? 'USD 0.00 (Free Local)' : `USD ${usdCost.toFixed(2)} (ZiG ${zigApprox})`;
@@ -98,7 +110,9 @@ export function buildSubjectCatalog(
 
     return {
       index,
-      subjectId: meta.id,
+      subjectId: effectiveSubjectId,
+      subjectGroupId: effectiveGroupId,
+      ...(options?.gradeLevel ? { gradeLevel: options.gradeLevel } : {}),
       level: meta.level,
       subject: meta.subject,
       syllabusCode: meta.syllabusCode,

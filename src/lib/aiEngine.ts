@@ -389,6 +389,104 @@ export class AIEngine {
     };
 
     try {
+      const activeCountry = options.country || StorageManager.getUserCountry();
+      const isTertiary = (options.level || '').toLowerCase().includes('tertiary');
+
+      // Tertiary mode runs strictly on the Qwen GGUF model loaded from assets/ (no KnowledgeStore fallback)
+      if (isTertiary) {
+        const qwenReady = await ZexaNeuralEngine.ensureTertiaryQwenReady();
+        if (this.isCancelled) {
+          safeComplete('Cancelled by user');
+          return;
+        }
+        if (qwenReady && ZexaNeuralEngine.isReady()) {
+          let streamedVisibleText = '';
+          let neuralFailureReason = '';
+
+          const neuralFailedBeforeOutput = await new Promise<boolean>((resolve) => {
+            let promiseSettled = false;
+            const finishPromise = (failed: boolean) => {
+              if (promiseSettled) return;
+              promiseSettled = true;
+              clearTimeout(safetyTimer);
+              resolve(failed);
+            };
+
+            const safetyTimer = setTimeout(() => {
+              try {
+                ZexaNeuralEngine.stopGeneration();
+              } catch {
+                // ignore
+              }
+              if (streamedVisibleText.trim().length > 0) {
+                const totalTime = ((performance.now() - startTime) / 1000).toFixed(1);
+                safeComplete(`Total: ${totalTime}s • Qwen Model`, `Qwen Model · ZEXA AI (${activeCountry})`, []);
+                finishPromise(false);
+              } else {
+                neuralFailureReason = 'DEVICE_TIMEOUT';
+                finishPromise(true);
+              }
+            }, 30000);
+
+            ZexaNeuralEngine.generate(trimmedQuestion, {
+              level: options.level,
+              country: activeCountry,
+              tutorMode: options.tutorMode,
+              contextSnippet: '',
+              sourceTag: `Qwen Model · ZEXA AI (${activeCountry})`,
+              history: options.history,
+              onToken: (token) => {
+                if (this.isCancelled || promiseSettled || !token) return;
+                streamedVisibleText += token;
+                if (streamedVisibleText.trim().length > 0) {
+                  options.onToken(token);
+                }
+              },
+              onComplete: (metrics, source) => {
+                if (promiseSettled) return;
+                if (streamedVisibleText.trim().length === 0) {
+                  neuralFailureReason = 'EMPTY_NEURAL_OUTPUT';
+                  finishPromise(true);
+                  return;
+                }
+                safeComplete(metrics, source || `Qwen Model · ZEXA AI (${activeCountry})`, []);
+                finishPromise(false);
+              },
+              onError: (err) => {
+                if (promiseSettled) return;
+                neuralFailureReason = err || 'Qwen inference error';
+                if (streamedVisibleText.trim().length === 0 && !this.isCancelled) {
+                  finishPromise(true);
+                } else {
+                  safeComplete('Stopped by user', `Qwen Model · ZEXA AI (${activeCountry})`, []);
+                  finishPromise(false);
+                }
+              }
+            });
+          });
+
+          if (!neuralFailedBeforeOutput || this.isCancelled || outerSettled) {
+            return;
+          }
+
+          const retryQwenResult: SynthesisResult = {
+            text: `### Tertiary Education · Qwen Model Required\n\nUnable to generate a live Qwen response right now (${neuralFailureReason || 'Inference stalled'}). Please verify your Qwen **.gguf** file in the **assets/** folder and select **Re-initialize** in **Settings**.`,
+            sourceTag: `Qwen Model · ZEXA AI (${activeCountry})`,
+            suggestions: []
+          };
+          await this.streamResult(retryQwenResult, wrappedOptions, startTime, 'Qwen Model');
+          return;
+        }
+
+        const missingQwenResult: SynthesisResult = {
+          text: `### Tertiary Education · Qwen Model Required\n\nTertiary ZEXA AI uses **only** the local **Qwen (.gguf)** model loaded from the **assets/** folder.\n\nNo Qwen **.gguf** model was detected in **assets/** yet. Add your Qwen **.gguf** file (for example \`qwen2.5.gguf\`) to **assets/** and tap **Check Assets** or **Re-initialize** in **Settings**.`,
+          sourceTag: `Qwen Model · ZEXA AI (${activeCountry})`,
+          suggestions: []
+        };
+        await this.streamResult(missingQwenResult, wrappedOptions, startTime, 'Qwen Model');
+        return;
+      }
+
       const bundle = await this.retrieveGroundedBundle(trimmedQuestion, wrappedOptions);
       if (this.isCancelled) {
         safeComplete('Cancelled by user');
@@ -413,7 +511,6 @@ export class AIEngine {
         }
       }
 
-      const activeCountry = options.country || StorageManager.getUserCountry();
       const useZexaNeural =
         !bundle.isConversationalFastPath &&
         !bundle.lockToVerifiedTruth &&

@@ -9,11 +9,11 @@ export const PRIMARY_ENGLISH_META: SbpSubjectMeta = {
   level: 'Primary',
   subject: 'English Language',
   syllabusCode: '7010',
-  gradeRangeLabel: 'ECD B – Grade 7',
+  gradeRangeLabel: 'Grade 7',
   focusSummary: 'Literacy fluency, phonics, comprehension, grammar, creative composition, and practical communication kits.'
 };
 
-const PRIMARY_ENGLISH_PROFILE: SubjectDomainProfile = {
+export const PRIMARY_ENGLISH_PROFILE: SubjectDomainProfile = {
   beneficiariesDefault: 'Primary learners and literacy teachers',
   existingApproachA: 'Shared whole-class printed textbooks (accurate syllabus content, but worn pages and 4:1 learner sharing limit daily take-home practice).',
   existingApproachB: 'Chalkboard-only copying (zero supply cost, but wipes off before afternoon revision and strains slow readers).',
@@ -138,16 +138,17 @@ export const PRIMARY_ENGLISH_PROJECTS: SbpCatalogBlueprint[] = buildSubjectCatal
   PRIMARY_ENGLISH_PROFILE,
   ENGLISH_TOPICS.map(([title, gradeBand, setting, theme, materialsText], idx): SbpProjectSeed => [
     title,
-    gradeBand,
+    'Grade 7',
     setting,
     theme,
-    `Learners in ${gradeBand} at ${setting} face uneven English reading fluency, spelling confusion, or weak practical writing because shared textbooks stay locked up after school and printed flashcards are scarce.`,
+    `Learners in Grade 7 at ${setting} face uneven English reading fluency, spelling confusion, or weak practical writing because shared textbooks stay locked up after school and printed flashcards are scarce.`,
     `Draws on Zimbabwean oral storytelling (*ngano*), communal peer mentorship (*Unhu/Ubuntu*), and family-to-school language bridging so every learner practices confidently.`,
     materialsText,
     Number((0.5 + ((idx % 5) * 0.4)).toFixed(2)),
     `a portable, teacher-verified "${title}" classroom learning kit`,
-    `In a 10-day classroom trial with 18 ${gradeBand} learners, reading accuracy and target English quiz scores improved by ${28 + (idx % 19)}% while peer participation doubled.`
-  ])
+    `In a 10-day classroom trial with 18 Grade 7 learners, reading accuracy and target English quiz scores improved by ${28 + (idx % 19)}% while peer participation doubled.`
+  ]),
+  { gradeLevel: 'Grade 7', subjectGroupId: 'primary_english', gradeBandOverride: 'Grade 7' }
 );
 
 // ============================================================================
@@ -158,11 +159,11 @@ export const PRIMARY_MATHS_META: SbpSubjectMeta = {
   level: 'Primary',
   subject: 'Mathematics',
   syllabusCode: '7020',
-  gradeRangeLabel: 'ECD B – Grade 7',
+  gradeRangeLabel: 'Grade 7',
   focusSummary: 'Number sense, place value, fractions, ZiG/USD money literacy, measurement, geometry solids, and data handling.'
 };
 
-const PRIMARY_MATHS_PROFILE: SubjectDomainProfile = {
+export const PRIMARY_MATHS_PROFILE: SubjectDomainProfile = {
   beneficiariesDefault: 'Primary mathematics learners and class teachers',
   existingApproachA: 'Pure chalkboard drills (low cost, but abstract numbers without concrete counters leave tactile learners confused).',
   existingApproachB: 'Imported plastic Montessori blocks & abacuses (durable, but cost USD 25–45 per class kit).',
@@ -287,16 +288,17 @@ export const PRIMARY_MATHS_PROJECTS: SbpCatalogBlueprint[] = buildSubjectCatalog
   PRIMARY_MATHS_PROFILE,
   MATHS_TOPICS.map(([title, gradeBand, setting, theme, materialsText], idx): SbpProjectSeed => [
     title,
-    gradeBand,
+    'Grade 7',
     setting,
     theme,
-    `Learners in ${gradeBand} at ${setting} memorize formulas mechanically without grasping concepts visually because hands-on mathematical manipulatives are missing or unaffordable.`,
+    `Learners in Grade 7 at ${setting} memorize formulas mechanically without grasping concepts visually because hands-on mathematical manipulatives are missing or unaffordable.`,
     `Draws on Zimbabwean counting heritage (*Tsoro/Nhodo* strategic grouping, traditional *Great Zimbabwe* geometric balance, and *Mukando* fair calculation) so abstract maths becomes tangible.`,
     materialsText,
     Number((0.4 + ((idx % 5) * 0.45)).toFixed(2)),
     `a calibrated, durable "${title}" classroom manipulative kit`,
-    `In 15-minute diagnostic quizzes across 20 ${gradeBand} learners, procedural accuracy rose by ${30 + (idx % 22)}% and calculation errors dropped markedly.`
-  ])
+    `In 15-minute diagnostic quizzes across 20 Grade 7 learners, procedural accuracy rose by ${30 + (idx % 22)}% and calculation errors dropped markedly.`
+  ]),
+  { gradeLevel: 'Grade 7', subjectGroupId: 'primary_maths', gradeBandOverride: 'Grade 7' }
 );
 
 // ============================================================================
@@ -307,11 +309,11 @@ export const PRIMARY_INDIGENOUS_META: SbpSubjectMeta = {
   level: 'Primary',
   subject: 'Indigenous Language (ChiShona / IsiNdebele)',
   syllabusCode: '7040 / 7050',
-  gradeRangeLabel: 'ECD B – Grade 7',
+  gradeRangeLabel: 'Grade 7',
   focusSummary: 'ChiShona & IsiNdebele reading, tsumo/izaga proverbs, ngano/inganekwane folktales, mitupo, and Unhu communication.'
 };
 
-const PRIMARY_INDIGENOUS_PROFILE: SubjectDomainProfile = {
+export const PRIMARY_INDIGENOUS_PROFILE: SubjectDomainProfile = {
   beneficiariesDefault: 'Primary Indigenous Language learners and community elders',
   existingApproachA: 'Single prescribed language textbook per 3–4 learners (accurate grammar, but minimal local dialect & visual storytelling aids).',
   existingApproachB: 'Casual spoken slang mixed with English ("Shonglish" / urban slang) that lowers ZIMSEC Paper 1 and Paper 2 marks.',
@@ -436,14 +438,15 @@ export const PRIMARY_INDIGENOUS_PROJECTS: SbpCatalogBlueprint[] = buildSubjectCa
   PRIMARY_INDIGENOUS_PROFILE,
   INDIGENOUS_TOPICS.map(([title, gradeBand, setting, theme, materialsText], idx): SbpProjectSeed => [
     title,
-    gradeBand,
+    'Grade 7',
     setting,
     theme,
-    `Many ${gradeBand} learners at ${setting} mix casual urban slang into formal ChiShona or IsiNdebele essays and forget authentic cultural vocabulary due to limited mother-tongue reading aids.`,
+    `Many Grade 7 learners at ${setting} mix casual urban slang into formal ChiShona or IsiNdebele essays and forget authentic cultural vocabulary due to limited mother-tongue reading aids.`,
     `Rooted directly in elder oral traditions (*vanaSekuru naGogo*), ancestral proverbs (*tsumo / izaga*), and *Unhu/Ubuntu* etiquette taught across Zimbabwean communities.`,
     materialsText,
     Number((0.5 + ((idx % 4) * 0.4)).toFixed(2)),
     `an elder-verified "${title}" cultural learning pack`,
-    `In peer composition & oral fluency checks with 16 ${gradeBand} learners, accurate use of pure Indigenous terms and proverbs rose by ${34 + (idx % 20)}%.`
-  ])
+    `In peer composition & oral fluency checks with 16 Grade 7 learners, accurate use of pure Indigenous terms and proverbs rose by ${34 + (idx % 20)}%.`
+  ]),
+  { gradeLevel: 'Grade 7', subjectGroupId: 'primary_indigenous', gradeBandOverride: 'Grade 7' }
 );

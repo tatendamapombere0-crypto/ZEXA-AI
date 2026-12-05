@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Check, BookOpen, GraduationCap, School } from 'lucide-react';
 import { EducationLevel } from '../types';
 import { findCountryConfig } from '../data/worldCountries';
@@ -26,6 +26,15 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
   onOpenUpgrade,
   isPremium
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
   const isZim = StorageManager.isZimbabweAccount(country);
   const hasPack = StorageManager.hasCountryCurriculumPack(country);
@@ -65,11 +74,21 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
   const tertiaryTier = eduSystem.tiers.Tertiary;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="level-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn"
+    >
       <div className="glass-panel-elevated rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto space-y-4">
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close level selection"
           className="absolute top-5 right-5 p-2 rounded-xl bg-slate-800/60 hover:bg-slate-700/80 text-slate-400 hover:text-white transition-colors"
           title="Close"
         >
@@ -84,7 +103,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
             className="w-10 h-9 object-contain animate-brain-glow shrink-0"
           />
           <div>
-            <h3 className="text-base sm:text-lg font-bold text-white">
+            <h3 id="level-modal-title" className="text-base sm:text-lg font-bold text-white">
               Select {country} Education Level
             </h3>
             <p className="text-xs text-slate-400">
@@ -97,9 +116,10 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
 
         <div className="space-y-3 pt-1">
           {/* Primary Tier Card */}
-          <div
+          <button
+            type="button"
             onClick={() => handlePickLevel('Primary Education')}
-            className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+            className={`w-full text-left p-4 rounded-2xl border cursor-pointer transition-all ${
               isPrimaryActive
                 ? 'bg-cyan-950/40 border-cyan-400/80 shadow-[0_0_20px_rgba(6,182,212,0.15)]'
                 : 'glass-panel hover:border-white/[0.15]'
@@ -134,7 +154,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                 {primaryTier.priceLabel}
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Secondary Tiers Section */}
           <div className="p-4 rounded-2xl glass-panel space-y-3">
@@ -152,9 +172,10 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* Lower Secondary / Middle Option */}
-              <div
+              <button
+                type="button"
                 onClick={() => handlePickLevel('O-Level (Form 1 to 4)')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
+                className={`w-full text-left p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
                   isOLevelActive
                     ? 'bg-cyan-950/50 border-cyan-400 shadow-[0_0_16px_rgba(6,182,212,0.15)]'
                     : 'bg-slate-900/60 hover:bg-slate-800/60 border-white/[0.08] hover:border-cyan-500/30'
@@ -178,18 +199,19 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                     {lowerSecTier.subjects}
                   </p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
+                <div className="mt-3 pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px] w-full">
                   <span className="text-slate-500">
                     {lowerSecTier.boardTag}
                   </span>
                   <span className="text-cyan-400 font-mono font-bold">{lowerSecTier.priceLabel}</span>
                 </div>
-              </div>
+              </button>
 
               {/* Upper Secondary / Matric / Matura Option */}
-              <div
+              <button
+                type="button"
                 onClick={() => handlePickLevel('A-Level (Form 5 to 6)')}
-                className={`p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
+                className={`w-full text-left p-3.5 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
                   isALevelActive
                     ? 'bg-purple-950/50 border-purple-400 shadow-[0_0_16px_rgba(168,85,247,0.15)]'
                     : 'bg-slate-900/60 hover:bg-slate-800/60 border-white/[0.08] hover:border-purple-500/30'
@@ -213,20 +235,21 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                     {upperSecTier.subjects}
                   </p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
+                <div className="mt-3 pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px] w-full">
                   <span className="text-slate-500">
                     {upperSecTier.boardTag}
                   </span>
                   <span className="text-purple-400 font-mono font-bold">{upperSecTier.priceLabel}</span>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 
           {/* Tertiary Tier Card */}
-          <div
+          <button
+            type="button"
             onClick={() => handlePickLevel('Tertiary Education')}
-            className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+            className={`w-full text-left p-4 rounded-2xl border cursor-pointer transition-all ${
               isTertiaryActive
                 ? 'bg-cyan-950/40 border-cyan-400/80 shadow-[0_0_20px_rgba(6,182,212,0.15)]'
                 : 'glass-panel hover:border-white/[0.15]'
@@ -261,7 +284,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                 {tertiaryTier.priceLabel}
               </span>
             </div>
-          </div>
+          </button>
         </div>
 
         <p className="text-[11px] text-slate-500 text-center pt-1">

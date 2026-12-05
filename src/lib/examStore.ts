@@ -13,7 +13,6 @@ export class ExamStore {
   private static manifest: ExamManifestItem[] = Array.isArray(bundledExamManifest)
     ? (bundledExamManifest as unknown as ExamManifestItem[])
     : [];
-  private static isLoaded = true;
   private static papersCache = new Map<string, ExamPaper>();
 
   private static normalizeLevel(level: string): string {
@@ -218,6 +217,7 @@ export class ExamStore {
       combined.includes('social science') ||
       combined.includes('general paper') ||
       combined.includes('genpaper') ||
+      f.includes('general_paper') ||
       combined.includes('heritage') ||
       combined.includes('family and religious') ||
       f.includes('705_') ||
@@ -408,9 +408,67 @@ export class ExamStore {
       .trim();
   }
 
+  private static getPrimarySubjectOrder(
+    isZim: boolean,
+    isBw: boolean,
+    isZa: boolean,
+    isKe: boolean,
+    isZm: boolean
+  ): string[] {
+    if (isZim) {
+      return [
+        'English',
+        'Mathematics',
+        'Agric, Science & Tech',
+        'Shona',
+        'IsiNdebele',
+        'Social Science',
+        'Physical Edu & Arts'
+      ];
+    }
+    if (isBw) {
+      return [
+        'English',
+        'Setswana',
+        'Mathematics',
+        'Agric, Science & Tech',
+        'Social Studies',
+        'Physical Edu & Arts'
+      ];
+    }
+    if (isZa) {
+      return [
+        'English',
+        'Mathematics',
+        'Natural Sciences & Technology',
+        'Social Sciences',
+        'Physical Edu & Arts'
+      ];
+    }
+    if (isKe) {
+      return [
+        'English',
+        'Kiswahili',
+        'Mathematics',
+        'Agric, Science & Tech',
+        'Physical Edu & Arts'
+      ];
+    }
+    if (isZm) {
+      return [
+        'English',
+        'Mathematics',
+        'Integrated Science',
+        'Agric, Science & Tech',
+        'Physical Edu & Arts'
+      ];
+    }
+    return ['English', 'Mathematics', 'Agric, Science & Tech', 'Physical Edu & Arts'];
+  }
+
   /**
    * Returns subjects strictly aligned with the chosen level and account country.
-   * Zimbabwe Primary accounts see the official ZIMSEC 6-Subject results slip structure.
+   * Zimbabwe Primary accounts see the official ZIMSEC Grade 7 Core Learning Areas.
    * Botswana accounts see BEC PSLE, JCE & BGCSE subjects.
    * South Africa accounts see DBE CAPS GET (Gr 1–9) & FET / NSC Matric (Gr 10–12) subjects.
    * Countries without packs return empty arrays.
@@ -440,55 +498,7 @@ export class ExamStore {
       : baseManifest;
 
     if (normLevel === 'primary') {
-      return isZim
-        ? [
-            'English',
-            'Mathematics',
-            'Agric, Science & Tech',
-            'Shona',
-            'IsiNdebele',
-            'Social Science',
-            'Physical Edu & Arts'
-          ]
-        : isBw
-        ? [
-            'English',
-            'Setswana',
-            'Mathematics',
-            'Agric, Science & Tech',
-            'Social Studies',
-            'Physical Edu & Arts'
-          ]
-        : isZa
-        ? [
-            'English',
-            'Mathematics',
-            'Natural Sciences & Technology',
-            'Social Sciences',
-            'Physical Edu & Arts'
-          ]
-        : isKe
-        ? [
-            'English',
-            'Kiswahili',
-            'Mathematics',
-            'Agric, Science & Tech',
-            'Physical Edu & Arts'
-          ]
-        : isZm
-        ? [
-            'English',
-            'Mathematics',
-            'Integrated Science',
-            'Agric, Science & Tech',
-            'Physical Edu & Arts'
-          ]
-        : [
-            'English',
-            'Mathematics',
-            'Agric, Science & Tech',
-            'Physical Edu & Arts'
-          ];
+      return this.getPrimarySubjectOrder(isZim, isBw, isZa, isKe, isZm);
     }
 
     if (normLevel === 'tertiary') {
@@ -548,10 +558,37 @@ export class ExamStore {
     });
 
     if (normLevel === 'primary') {
+      const primaryOrder = this.getPrimarySubjectOrder(isZim, isBw, isZa, isKe, isZm);
       papersForLevel = papersForLevel.map((item) => ({
         ...item,
         subject: this.standardizePrimarySubject(item.subject, item.paperName, item.file, isBw, isZa, isKe, isZm)
       }));
+      papersForLevel.sort((a, b) => {
+        const idxA = primaryOrder.indexOf(a.subject);
+        const idxB = primaryOrder.indexOf(b.subject);
+        const orderA = idxA === -1 ? Number.MAX_SAFE_INTEGER : idxA;
+        const orderB = idxB === -1 ? Number.MAX_SAFE_INTEGER : idxB;
+        if (orderA !== orderB) return orderA - orderB;
+        const subjCmp = a.subject.localeCompare(b.subject);
+        if (subjCmp !== 0) return subjCmp;
+        const codeCmp = (a.paperCode || '').localeCompare(b.paperCode || '', undefined, {
+          numeric: true,
+          sensitivity: 'base'
+        });
+        if (codeCmp !== 0) return codeCmp;
+        return (a.paperName || '').localeCompare(b.paperName || '');
+      });
+    } else {
+      papersForLevel.sort((a, b) => {
+        const subjCmp = (a.subject || '').localeCompare(b.subject || '');
+        if (subjCmp !== 0) return subjCmp;
+        const codeCmp = (a.paperCode || '').localeCompare(b.paperCode || '', undefined, {
+          numeric: true,
+          sensitivity: 'base'
+        });
+        if (codeCmp !== 0) return codeCmp;
+        return (a.paperName || '').localeCompare(b.paperName || '');
+      });
     }
 
     if (!isZim) {

@@ -2,6 +2,27 @@ import type { ContentLevel } from '../types';
 
 export type SbpOfficialLevel = 'Primary' | 'O-Level' | 'A-Level';
 
+export type PrimaryHbcGrade =
+  | 'ECD'
+  | 'Grade 1'
+  | 'Grade 2'
+  | 'Grade 3'
+  | 'Grade 4'
+  | 'Grade 5'
+  | 'Grade 6'
+  | 'Grade 7';
+
+export const PRIMARY_HBC_GRADES: readonly PrimaryHbcGrade[] = [
+  'ECD',
+  'Grade 1',
+  'Grade 2',
+  'Grade 3',
+  'Grade 4',
+  'Grade 5',
+  'Grade 6',
+  'Grade 7'
+] as const;
+
 export interface SbpSubjectMeta {
   id: string;
   level: SbpOfficialLevel;
@@ -13,13 +34,16 @@ export interface SbpSubjectMeta {
 
 /**
  * Compact, uniquely authored Zimbabwean SBP blueprint entry.
- * 100 distinct blueprints per subject expand cleanly into complete,
- * official 6-stage MoPSE Heritage-Based Curriculum portfolios.
+ * Expands cleanly into complete official 6-stage MoPSE Heritage-Based Curriculum portfolios.
  */
 export interface SbpCatalogBlueprint {
-  /** 1..100 within subject */
+  /** 1..N within subject+grade group */
   index: number;
   subjectId: string;
+  /** Canonical base subject ID across grades (e.g. "primary_english") */
+  subjectGroupId?: string;
+  /** Explicit Primary HBC grade grouping (ECD..Grade 7) */
+  gradeLevel?: PrimaryHbcGrade;
   level: SbpOfficialLevel;
   subject: string;
   syllabusCode: string;
@@ -63,6 +87,8 @@ export interface OfficialSbpProject {
   index: number;
   level: SbpOfficialLevel;
   subjectId: string;
+  subjectGroupId?: string;
+  gradeLevel?: PrimaryHbcGrade;
   subject: string;
   syllabusCode: string;
   gradeBand: string;

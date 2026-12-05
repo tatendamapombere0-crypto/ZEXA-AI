@@ -171,7 +171,7 @@ export const OLEVEL_AGRIC_PROJECTS = buildSecondarySubject100(
   OLEVEL_AGRIC_META,
   'Form 1–4',
   (title, theme) => `Applies *Pfumvudza/Intwasa* conservation basins, indigenous organic crop protection, and local homestead resourcefulness under ${theme} for "${title}".`,
-  (title, setting) => `At ${setting}, high input prices, borehole water losses, and seasonal pests threaten reliable yield and practical ZIMSEC 4001 farming margins.`,
+  (_title, setting) => `At ${setting}, high input prices, borehole water losses, and seasonal pests threaten reliable yield and practical ZIMSEC 4001 farming margins.`,
   (idx, setting) => `Measured across a 21-day plot/pen trial at ${setting}: input cost dropped by ${40 + (idx % 25)}% while crop/livestock performance improved by ${25 + (idx % 18)}%.`,
   O_LEVEL_BASE_PROFILE,
   O_AGRIC_ROWS
@@ -220,7 +220,7 @@ export const OLEVEL_SCIENCE_PROJECTS = buildSecondarySubject100(
   OLEVEL_SCIENCE_META,
   'Form 1–4',
   (title, theme) => `Combines school science principles with Zimbabwean household chemistry (*marasha* charcoal, ash lye, clay cooling, *Moringa*) in "${title}" (${theme}).`,
-  (title, setting) => `At ${setting}, high apparatus cost limits hands-on ZIMSEC 4003 experiments, leaving practical scientific inquiry abstract for Form 1–4 learners.`,
+  (_title, setting) => `At ${setting}, high apparatus cost limits hands-on ZIMSEC 4003 experiments, leaving practical scientific inquiry abstract for Form 1–4 learners.`,
   (idx, setting) => `Tested across 3 repeatable bench trials at ${setting}: delivered ${32 + (idx % 28)}% measurable performance gain with clear control vs test data.`,
   O_LEVEL_BASE_PROFILE,
   O_SCIENCE_ROWS
@@ -269,7 +269,7 @@ export const OLEVEL_MATHS_PROJECTS = buildSecondarySubject100(
   OLEVEL_MATHS_META,
   'Form 1–4',
   (title, theme) => `Links abstract ZIMSEC equations to indigenous dry-stone proportions, *Mukando* thrift math, and community planning under ${theme} for "${title}".`,
-  (title, setting) => `At ${setting}, Form 1–4 learners lose exam marks on applied word problems and graphs because formulas lack real-world Zimbabwean measurement practice.`,
+  (_title, setting) => `At ${setting}, Form 1–4 learners lose exam marks on applied word problems and graphs because formulas lack real-world Zimbabwean measurement practice.`,
   (idx, setting) => `Benchmarked against physical tape/scale truth at ${setting}: achieved within ±${(1.8 + (idx % 3)).toFixed(1)}% measurement error and lifted quiz mastery.`,
   O_LEVEL_BASE_PROFILE,
   O_MATHS_ROWS
@@ -314,7 +314,7 @@ export const OLEVEL_ENGLISH_PROJECTS = buildSecondarySubject100(
   OLEVEL_ENGLISH_META,
   'Form 1–4',
   (title, theme) => `Honours Zimbabwean bilingual heritage (*Unhu* respectful register and translated oral storytelling) to strengthen ${theme} in "${title}".`,
-  (title, setting) => `At ${setting}, learners struggle with Paper 1 situational register, concise Paper 2 summaries, and mother-tongue syntactic interference.`,
+  (_title, setting) => `At ${setting}, learners struggle with Paper 1 situational register, concise Paper 2 summaries, and mother-tongue syntactic interference.`,
   (idx, setting) => `Trialed across 18 peer scripts at ${setting}: average composition mechanics and register scores rose by ${22 + (idx % 16)}%.`,
   O_LEVEL_BASE_PROFILE,
   O_ENGLISH_ROWS
@@ -352,7 +352,7 @@ export const OLEVEL_GEOGRAPHY_PROJECTS = buildSecondarySubject100(
   OLEVEL_GEOGRAPHY_META,
   'Form 1–4',
   (title, theme) => `Integrates indigenous *makoronga* erosion control, *matoro* wetland protection, and traditional seasonal weather cues under ${theme} for "${title}".`,
-  (title, setting) => `At ${setting}, stormwater scouring, unmapped waste, and micro-climate shifts create visible environmental degradation requiring field-tested mitigation.`,
+  (_title, setting) => `At ${setting}, stormwater scouring, unmapped waste, and micro-climate shifts create visible environmental degradation requiring field-tested mitigation.`,
   (idx, setting) => `Measured over 3 weeks of field transects at ${setting}: trapped ${4 + (idx % 6)}cm of silt or reduced runoff/waste impact by ${30 + (idx % 25)}%.`,
   O_LEVEL_BASE_PROFILE,
   O_GEOGRAPHY_ROWS
@@ -390,7 +390,7 @@ export const OLEVEL_COMMERCE_PROJECTS = buildSecondarySubject100(
   OLEVEL_COMMERCE_META,
   'Form 1–4',
   (title, theme) => `Reflects traditional Zimbabwean *Mukando* trust bookkeeping and honest market stewardship under ${theme} for "${title}".`,
-  (title, setting) => `At ${setting}, small school enterprises and local stalls suffer cash leakage, mixed ZiG/USD pricing errors, and unrecorded spoilage.`,
+  (_title, setting) => `At ${setting}, small school enterprises and local stalls suffer cash leakage, mixed ZiG/USD pricing errors, and unrecorded spoilage.`,
   (idx, setting) => `Across a 14-day live audit at ${setting}, cash discrepancies dropped from 14% to under 1% and net margins improved by ${18 + (idx % 18)}%.`,
   O_LEVEL_BASE_PROFILE,
   O_COMMERCE_ROWS
@@ -428,7 +428,7 @@ export const OLEVEL_COMPSCI_PROJECTS = buildSecondarySubject100(
   OLEVEL_COMPSCI_META,
   'Form 1–4',
   (title, theme) => `Applies *Unhu/Ubuntu* shared accountability so school and ward digital records remain transparent, accessible offline, and reliable under ${theme} in "${title}".`,
-  (title, setting) => `At ${setting}, torn paper logs and lack of internet/data bundles block accurate tracking, rapid search, and practical ZIMSEC 4021 system design.`,
+  (_title, setting) => `At ${setting}, torn paper logs and lack of internet/data bundles block accurate tracking, rapid search, and practical ZIMSEC 4021 system design.`,
   (idx, setting) => `Benchmarked over 25 live transactions at ${setting}: lookup/audit time fell from ~20 minutes to under 5 seconds with zero internet required (#${idx + 1}).`,
   O_LEVEL_BASE_PROFILE,
   O_COMPSCI_ROWS

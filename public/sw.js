@@ -1,14 +1,19 @@
 // public/sw.js
 // ZEXA AI Service Worker for PWA Offline Caching & Automated Study Notifications
 
-const CACHE_NAME = 'zexa-ai-v5.0.3';
+const CACHE_NAME = 'zexa-ai-v5.3.0';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/assets/exam_manifest.json',
+  '/assets/knowledge_manifest.json',
   '/assets/zexa_logo_icon.png',
+  '/assets/zexa_brain_logo.png',
   '/assets/zexa_favicon.png',
+  '/assets/pwa-192x192.png',
+  '/assets/pwa-512x512.png',
+  '/assets/apple-touch-icon.png',
   '/assets/wasm/wllama.wasm'
 ];
 

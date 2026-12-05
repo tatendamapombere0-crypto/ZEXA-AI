@@ -9,11 +9,11 @@ export const PRIMARY_SCITECH_META: SbpSubjectMeta = {
   level: 'Primary',
   subject: 'Science and Technology',
   syllabusCode: '7030',
-  gradeRangeLabel: 'ECD B – Grade 7',
+  gradeRangeLabel: 'Grade 7',
   focusSummary: 'Hands-on primary science, Pfumvudza agriculture, clean water & energy, food preservation, and offline ICT tools.'
 };
 
-const PRIMARY_SCITECH_PROFILE: SubjectDomainProfile = {
+export const PRIMARY_SCITECH_PROFILE: SubjectDomainProfile = {
   beneficiariesDefault: 'Primary learners, school garden teams, and households',
   existingApproachA: 'Theory-only chalkboard science notes (zero materials cost, but learners fail practical observation questions).',
   existingApproachB: 'Imported factory school-science kits or electrical appliances (effective, but too expensive and fail during power cuts).',
@@ -138,16 +138,17 @@ export const PRIMARY_SCITECH_PROJECTS: SbpCatalogBlueprint[] = buildSubjectCatal
   PRIMARY_SCITECH_PROFILE,
   SCITECH_TOPICS.map(([title, gradeBand, setting, theme, materialsText], idx): SbpProjectSeed => [
     title,
-    gradeBand,
+    'Grade 7',
     setting,
     theme,
-    `At ${setting}, ${gradeBand} learners and school families face practical waste, water, food preservation, or hands-on science gaps that theory notes alone do not solve.`,
+    `At ${setting}, Grade 7 learners and school families face practical waste, water, food preservation, or hands-on science gaps that theory notes alone do not solve.`,
     `Applies Zimbabwean local ingenuity—such as *Pfumvudza* conservation, *mufushwa* preservation, clay cooling, and wood-ash protection—using salvaged materials around the homestead.`,
     materialsText,
     Number((0.5 + ((idx % 6) * 0.45)).toFixed(2)),
     `a working, safety-tested "${title}" unit`,
     `Across 3 controlled school trials at ${setting}, measurable efficiency or accuracy improved by ${38 + (idx % 30)}% at minimal cash outlay.`
-  ])
+  ]),
+  { gradeLevel: 'Grade 7', subjectGroupId: 'primary_scitech', gradeBandOverride: 'Grade 7' }
 );
 
 // ============================================================================
@@ -158,11 +159,11 @@ export const PRIMARY_SOCIAL_META: SbpSubjectMeta = {
   level: 'Primary',
   subject: 'Social Science',
   syllabusCode: '7060',
-  gradeRangeLabel: 'ECD B – Grade 7',
+  gradeRangeLabel: 'Grade 7',
   focusSummary: 'Zimbabwean heritage, Unhu/Ubuntu citizenship, safety, health advocacy, national symbols, and community stewardship.'
 };
 
-const PRIMARY_SOCIAL_PROFILE: SubjectDomainProfile = {
+export const PRIMARY_SOCIAL_PROFILE: SubjectDomainProfile = {
   beneficiariesDefault: 'Primary pupils, parents, and local ward community members',
   existingApproachA: 'Reading textbook paragraphs passively in class (accurate facts, but does not spark active community responsibility or Unhu action).',
   existingApproachB: 'One-off assembly announcements (zero cost, but forgotten by breaktime without lasting visual or practical tools).',
@@ -287,16 +288,17 @@ export const PRIMARY_SOCIAL_PROJECTS: SbpCatalogBlueprint[] = buildSubjectCatalo
   PRIMARY_SOCIAL_PROFILE,
   SOCIAL_TOPICS.map(([title, gradeBand, setting, theme, materialsText], idx): SbpProjectSeed => [
     title,
-    gradeBand,
+    'Grade 7',
     setting,
     theme,
-    `Within ${setting}, ${gradeBand} learners need practical ways to apply ${theme} values—rather than merely memorizing textbook lines—to keep peers safe, respectful, and community-minded.`,
+    `Within ${setting}, Grade 7 learners need practical ways to apply ${theme} values—rather than merely memorizing textbook lines—to keep peers safe, respectful, and community-minded.`,
     `Inspired by *Unhu/Ubuntu* ("I am because we are"), traditional *Dare* consensus, and *Zunde raMambo* community care practiced across Zimbabwe.`,
     materialsText,
     Number((0.4 + ((idx % 5) * 0.4)).toFixed(2)),
     `a community-ready "${title}" Social Science kit`,
-    `Across a 2-week school pilot with 22 ${gradeBand} learners and staff at ${setting}, measurable rule compliance and heritage recall rose by ${36 + (idx % 24)}%.`
-  ])
+    `Across a 2-week school pilot with 22 Grade 7 learners and staff at ${setting}, measurable rule compliance and heritage recall rose by ${36 + (idx % 24)}%.`
+  ]),
+  { gradeLevel: 'Grade 7', subjectGroupId: 'primary_social', gradeBandOverride: 'Grade 7' }
 );
 
 // ============================================================================
@@ -307,11 +309,11 @@ export const PRIMARY_PEA_META: SbpSubjectMeta = {
   level: 'Primary',
   subject: 'Physical Education and Arts',
   syllabusCode: '7130',
-  gradeRangeLabel: 'ECD B – Grade 7',
+  gradeRangeLabel: 'Grade 7',
   focusSummary: 'Sports equipment from local materials, traditional games, music instruments (hosho/mbira), dance, and visual arts.'
 };
 
-const PRIMARY_PEA_PROFILE: SubjectDomainProfile = {
+export const PRIMARY_PEA_PROFILE: SubjectDomainProfile = {
   beneficiariesDefault: 'Primary athletes, music/arts club learners, and PE teachers',
   existingApproachA: 'Expensive imported sports cones, plastic balls, and commercial art supplies (unavailable or unaffordable for large primary classes).',
   existingApproachB: 'Playing barefoot on unlined grounds or singing without instruments or visual props.',
@@ -436,14 +438,15 @@ export const PRIMARY_PEA_PROJECTS: SbpCatalogBlueprint[] = buildSubjectCatalog(
   PRIMARY_PEA_PROFILE,
   PEA_TOPICS.map(([title, gradeBand, setting, theme, materialsText], idx): SbpProjectSeed => [
     title,
-    gradeBand,
+    'Grade 7',
     setting,
     theme,
-    `Learners in ${gradeBand} at ${setting} often miss hands-on Physical Education drills or Creative Arts practicals because imported balls, cones, drums, and paints are too costly for every pupil.`,
+    `Learners in Grade 7 at ${setting} often miss hands-on Physical Education drills or Creative Arts practicals because imported balls, cones, drums, and paints are too costly for every pupil.`,
     `Draws proudly on Zimbabwean cultural craft—such as gourd *hosho*, *ngoma* tension lacing, earth-clay *hari* pottery, and traditional *Muchongoyo/Mbende* movement.`,
     materialsText,
     Number((0.5 + ((idx % 5) * 0.45)).toFixed(2)),
     `a durable, child-safe "${title}" PE/Arts kit`,
-    `Used cleanly across 4 weekly practical sessions at ${setting} with 24 ${gradeBand} learners, boosting active participation and practical skill scores by ${35 + (idx % 20)}%.`
-  ])
+    `Used cleanly across 4 weekly practical sessions at ${setting} with 24 Grade 7 learners, boosting active participation and practical skill scores by ${35 + (idx % 20)}%.`
+  ]),
+  { gradeLevel: 'Grade 7', subjectGroupId: 'primary_pea', gradeBandOverride: 'Grade 7' }
 );

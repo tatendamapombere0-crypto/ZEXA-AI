@@ -34,7 +34,8 @@ export const SbpPrintablePortfolioModal: React.FC<SbpPrintablePortfolioModalProp
 
   const candidateDisplay = cover?.candidateName?.trim() || '_______________________________';
   const schoolDisplay = cover?.schoolName?.trim() || '_______________________________';
-  const gradeDisplay = cover?.gradeOrForm?.trim() || '_____________________';
+  const gradeDisplay =
+    cover?.gradeOrForm?.trim() || project.gradeLevel || project.gradeBand || '_____________________';
   const termDisplay = cover?.yearTerm?.trim() || '_____________________';
 
   const overlay = (

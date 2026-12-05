@@ -6,7 +6,6 @@ import { StorageManager } from '../lib/storage';
 import { StudyDiagram, DiagramId } from './StudyDiagrams';
 import { MarkdownArticle } from './MarkdownArticle';
 import { formatMathNotation } from '../lib/mathFormatter';
-import { SbpBuilderWorkspace } from './SbpBuilderWorkspace';
 
 interface StudyPackViewProps {
   contentLevel: string;
@@ -17,9 +16,7 @@ interface StudyPackViewProps {
 
 export const StudyPackView: React.FC<StudyPackViewProps> = ({
   contentLevel,
-  country = 'Zimbabwe',
-  onAskZexa,
-  onRevisionUpdated
+  country = 'Zimbabwe'
 }) => {
   const isZim = StorageManager.isZimbabweAccount(country);
   const isBw = StorageManager.isBotswanaAccount(country);
@@ -29,7 +26,6 @@ export const StudyPackView: React.FC<StudyPackViewProps> = ({
   const isZm = StorageManager.isZambiaAccount(country);
   const hasPack = StorageManager.hasCountryCurriculumPack(country);
 
-  const [workspaceMode, setWorkspaceMode] = useState<'notes' | 'sbp'>('notes');
   const [subjects, setSubjects] = useState<string[]>([]);
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [topics, setTopics] = useState<KnowledgeChunk[]>([]);
@@ -38,12 +34,6 @@ export const StudyPackView: React.FC<StudyPackViewProps> = ({
   const [hydratedContentMap, setHydratedContentMap] = useState<Record<string, string>>({});
   const [hydratingTopicId, setHydratingTopicId] = useState<string | null>(null);
   const hydratedIdsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    if ((!isZim || contentLevel === 'Tertiary') && workspaceMode === 'sbp') {
-      setWorkspaceMode('notes');
-    }
-  }, [isZim, contentLevel, workspaceMode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -146,59 +136,9 @@ export const StudyPackView: React.FC<StudyPackViewProps> = ({
     );
   }
 
-  const isZimSbpLevel = isZim && contentLevel !== 'Tertiary';
-  const isSbpView = isZimSbpLevel && !selectedTopic && workspaceMode === 'sbp';
-
   return (
-    <div className={`${isSbpView ? 'max-w-6xl' : 'max-w-4xl'} mx-auto px-4 py-5 pb-28 animate-fadeIn`}>
-      {isZimSbpLevel && !selectedTopic && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div
-            role="tablist"
-            aria-label="Study Pack Mode"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0e1628] border border-white/[0.08]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={workspaceMode === 'notes'}
-              onClick={() => setWorkspaceMode('notes')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                workspaceMode === 'notes'
-                  ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/35'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
-              }`}
-            >
-              Syllabus Notes
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={workspaceMode === 'sbp'}
-              onClick={() => setWorkspaceMode('sbp')}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                workspaceMode === 'sbp'
-                  ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/35'
-                  : 'text-slate-400 hover:text-slate-200 border border-transparent'
-              }`}
-            >
-              HBC Ready Projects
-            </button>
-          </div>
-          <span className="text-xs text-slate-400">
-            ZIMSEC Heritage-Based Curriculum · 20% SBP + 80% Exam
-          </span>
-        </div>
-      )}
-
-      {isSbpView ? (
-        <SbpBuilderWorkspace
-          contentLevel={contentLevel}
-          country={country}
-          onAskZexa={onAskZexa}
-          onRevisionUpdated={onRevisionUpdated}
-        />
-      ) : selectedTopic ? (
+    <div className="max-w-4xl mx-auto px-4 py-5 pb-28 animate-fadeIn">
+      {selectedTopic ? (
         <div className="space-y-4">
           {/* Minimal Back & Topic Counter Bar */}
           <div className="flex items-center justify-between gap-3">

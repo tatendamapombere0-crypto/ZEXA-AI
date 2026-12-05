@@ -5,18 +5,25 @@ import {
   ChevronRight,
   ClipboardCheck,
   Copy,
+  Crown,
   FileText,
+  Lock,
   Printer,
   Save
 } from 'lucide-react';
 import { StorageManager } from '../lib/storage';
+import { SubscriptionStatus } from '../types';
 import {
+  PRIMARY_HBC_GRADES,
   SBP_OFFICIAL_MARKING_CRITERIA,
-  normalizeToOfficialSbpLevel
+  normalizeToOfficialSbpLevel,
+  type PrimaryHbcGrade
 } from '../data/sbpCatalogTypes';
 import { formatOfficialSbpMarkdown } from '../data/sbpOfficialAssembler';
 import {
+  ALL_PRIMARY_PROJECTS,
   getOfficialSbpProjectFromBlueprint,
+  getPrimaryGradeCounts,
   getSbpBlueprintsForSubject,
   getSbpSubjectsByLevel
 } from '../data/sbpReadyCatalog';
@@ -25,18 +32,28 @@ import { SbpPrintablePortfolioModal } from './SbpPrintablePortfolioModal';
 interface SbpBuilderWorkspaceProps {
   contentLevel: string;
   country: string;
+  isSubscribed?: boolean;
+  subscriptionStatus?: SubscriptionStatus;
+  onOpenPremium?: () => void;
   onAskZexa?: (question: string) => void;
   onRevisionUpdated?: () => void;
 }
 
 export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   contentLevel,
+  country = 'Zimbabwe',
+  isSubscribed,
+  subscriptionStatus,
+  onOpenPremium,
   onRevisionUpdated
 }) => {
   // Strictly lock to the student's active level only (Primary, O-Level, or A-Level)
   const activeLevel = normalizeToOfficialSbpLevel(contentLevel);
   const subjectsForLevel = useMemo(() => getSbpSubjectsByLevel(activeLevel), [activeLevel]);
+  const hasHbcAccess =
+    typeof isSubscribed === 'boolean' ? isSubscribed : StorageManager.canAccessHbcProjects();
 
+  const [selectedPrimaryGrade, setSelectedPrimaryGrade] = useState<PrimaryHbcGrade | null>(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [showPrintPreview, setShowPrintPreview] = useState<boolean>(false);
@@ -46,14 +63,17 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   const [copySuccess, setCopySuccess] = useState<boolean>(false);
   const [saveNotice, setSaveNotice] = useState<string>('');
 
-  // Reset subject & project drill-down whenever the app's education level changes
+  const primaryGradeCounts = useMemo(() => getPrimaryGradeCounts(), []);
+
+  // Reset grade, subject & project drill-down whenever the app's education level changes
   useEffect(() => {
+    setSelectedPrimaryGrade(null);
     setSelectedSubjectId(null);
     setSelectedProjectId(null);
     setShowPrintPreview(false);
   }, [activeLevel]);
 
-  // Always start at top when logging into a subject or opening a project dossier
+  // Always start at top when logging into a subject, switching Primary grade, or opening a project dossier
   useEffect(() => {
     const mainEl = workspaceTopRef.current?.closest('main');
     if (mainEl) {
@@ -62,7 +82,7 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
-  }, [selectedSubjectId, selectedProjectId, activeLevel]);
+  }, [selectedSubjectId, selectedProjectId, activeLevel, selectedPrimaryGrade]);
 
   useEffect(() => {
     if (!saveNotice) return;
@@ -76,8 +96,14 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   );
 
   const allSubjectBlueprints = useMemo(
-    () => (currentSubjectMeta ? getSbpBlueprintsForSubject(currentSubjectMeta.id) : []),
-    [currentSubjectMeta]
+    () =>
+      currentSubjectMeta
+        ? getSbpBlueprintsForSubject(
+            currentSubjectMeta.id,
+            activeLevel === 'Primary' ? (selectedPrimaryGrade ?? 'Grade 7') : undefined
+          )
+        : [],
+    [currentSubjectMeta, activeLevel, selectedPrimaryGrade]
   );
 
   const activeBlueprint = useMemo(() => {
@@ -93,6 +119,62 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
     () => (activeBlueprint ? getOfficialSbpProjectFromBlueprint(activeBlueprint) : null),
     [activeBlueprint]
   );
+
+  const totalProjectsInActiveLevel =
+    activeLevel === 'Primary' ? ALL_PRIMARY_PROJECTS.length : subjectsForLevel.length * 100;
+
+  if (!hasHbcAccess) {
+    return (
+      <div
+        ref={workspaceTopRef}
+        data-testid="hbc-subscription-gate"
+        className="max-w-2xl mx-auto py-4 sm:py-8 animate-fadeIn"
+      >
+        <div className="rounded-3xl bg-[#0e1628]/95 border border-amber-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.55)] p-6 sm:p-8 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7 text-amber-300" />
+          </div>
+
+          <div className="space-y-2">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-amber-300 font-bold">
+              Unlimited Access Required
+            </p>
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Zimbabwe MoPSE {activeLevel} HBC Projects
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-lg mx-auto">
+              You are currently on Basic Access for this school term. Upgrade to Unlimited Access to unlock {totalProjectsInActiveLevel.toLocaleString()} complete official 6-stage ZIMSEC {activeLevel === 'Primary' ? 'Primary (ECD to Grade 7)' : activeLevel} School-Based Projects across {subjectsForLevel.length} subjects (also unlocked for everyone during school holidays).
+            </p>
+          </div>
+
+          <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenPremium?.()}
+              className="w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg transition-colors active:scale-98"
+            >
+              <Crown className="w-4 h-4 shrink-0" />
+              <span>Upgrade to Unlimited Access</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const handleSelectPrimaryGrade = (grade: PrimaryHbcGrade) => {
+    setSelectedPrimaryGrade(grade);
+    setSelectedSubjectId(null);
+    setSelectedProjectId(null);
+    setShowPrintPreview(false);
+  };
+
+  const handleExitPrimaryGrade = () => {
+    setSelectedPrimaryGrade(null);
+    setSelectedSubjectId(null);
+    setSelectedProjectId(null);
+    setShowPrintPreview(false);
+  };
 
   const handleEnterSubject = (subjId: string) => {
     setSelectedSubjectId(subjId);
@@ -121,11 +203,12 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   const handleSaveToNotes = () => {
     if (!assembledProject) return;
     const md = formatOfficialSbpMarkdown(assembledProject);
+    const gradePrefix = assembledProject.gradeLevel ? `${assembledProject.gradeLevel} ` : '';
     StorageManager.saveNote({
-      title: `MoPSE SBP #${String(assembledProject.index).padStart(3, '0')} · ${assembledProject.title}`,
+      title: `MoPSE SBP ${gradePrefix}#${String(assembledProject.index).padStart(3, '0')} · ${assembledProject.title}`,
       content: md,
       subject: assembledProject.subject,
-      country: 'Zimbabwe'
+      country: country || 'Zimbabwe'
     });
     setSaveNotice('Saved full project to Revision Notes');
     if (onRevisionUpdated) onRevisionUpdated();
@@ -145,7 +228,10 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
             className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-slate-200 inline-flex items-center gap-2 transition-colors w-fit whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4 text-cyan-400" />
-            <span>Back to {assembledProject.subject} Projects</span>
+            <span>
+              Back to {assembledProject.gradeLevel ? `${assembledProject.gradeLevel} ` : ''}
+              {assembledProject.subject} Projects
+            </span>
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +283,9 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
           <header className="space-y-2 pb-5 border-b border-white/[0.1]">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-cyan-300 tabular-nums">
               <span>
-                MoPSE ZIMBABWE · {assembledProject.level.toUpperCase()} · {assembledProject.subject.toUpperCase()} ({assembledProject.syllabusCode})
+                MoPSE ZIMBABWE · {assembledProject.level.toUpperCase()}
+                {assembledProject.gradeLevel ? ` (${assembledProject.gradeLevel.toUpperCase()})` : ''} ·{' '}
+                {assembledProject.subject.toUpperCase()} ({assembledProject.syllabusCode})
               </span>
               <span>
                 PROJECT #{String(assembledProject.index).padStart(3, '0')} · 50 MARKS (20% SBP)
@@ -207,7 +295,7 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
               {assembledProject.title}
             </h2>
             <p className="text-xs text-slate-400">
-              Official ZIMSEC Heritage-Based Curriculum Portfolio · Complete Stages 01–06 Combined
+              Official ZIMSEC Heritage-Based Curriculum Portfolio · {assembledProject.gradeBand} · Complete Stages 01–06 Combined
             </p>
           </header>
 
@@ -293,7 +381,7 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   }
 
   // ============================================================================
-  // VIEW 2: LOGGED INTO SELECTED SUBJECT -> SHOW ITS 100 READY PROJECTS
+  // VIEW 2: LOGGED INTO SELECTED SUBJECT -> SHOW READY PROJECTS FOR LEVEL/GRADE
   // ============================================================================
   if (currentSubjectMeta) {
     return (
@@ -307,7 +395,7 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
               className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-slate-200 inline-flex items-center gap-2 transition-colors w-fit whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 text-cyan-400" />
-              <span>All {activeLevel} Subjects</span>
+              <span>All {activeLevel === 'Primary' ? selectedPrimaryGrade : activeLevel} Subjects</span>
             </button>
 
             <span className="font-mono text-xs text-emerald-300 font-bold tabular-nums">
@@ -319,6 +407,9 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
             <div className="flex items-center gap-2 text-xs font-mono text-cyan-300">
               <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span>
+                {activeLevel === 'Primary' && selectedPrimaryGrade
+                  ? `${selectedPrimaryGrade.toUpperCase()} · `
+                  : ''}
                 {activeLevel.toUpperCase()} · SYLLABUS {currentSubjectMeta.syllabusCode}
               </span>
             </div>
@@ -329,7 +420,7 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* All 100 Project List Cards for This Subject */}
+        {/* Project List Cards for This Subject & Grade */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {allSubjectBlueprints.map((bp) => {
             const projectId = `${bp.subjectId}_${String(bp.index).padStart(3, '0')}`;
@@ -358,7 +449,9 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
                 </div>
 
                 <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-slate-400 truncate">{bp.setting}</span>
+                  <span className="text-slate-400 truncate">
+                    {bp.gradeLevel ? `${bp.gradeLevel} · ${bp.setting}` : bp.setting}
+                  </span>
                   <span className="font-semibold text-cyan-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                     <FileText className="w-3.5 h-3.5" />
                     <span>View Official Project</span>
@@ -373,57 +466,150 @@ export const SbpBuilderWorkspace: React.FC<SbpBuilderWorkspaceProps> = ({
   }
 
   // ============================================================================
-  // VIEW 1: SUBJECT DIRECTORY FOR ACTIVE LEVEL ONLY (NO OTHER LEVELS SHOWN)
+  // VIEW 1A: PRIMARY GRADE LOGIN SCREEN (ECD – GRADE 7)
+  // Once a grade is picked, user logs into that grade & switcher disappears.
   // ============================================================================
-  const totalProjectsInActiveLevel = subjectsForLevel.length * 100;
+  if (activeLevel === 'Primary' && !selectedPrimaryGrade) {
+    return (
+      <div ref={workspaceTopRef} className="space-y-5 animate-fadeIn">
+        <div className="rounded-2xl bg-[#0e1628]/90 border border-white/[0.08] p-4 sm:p-5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+              Zimbabwe MoPSE Primary HBC Projects
+            </h2>
+            <span className="font-mono text-xs font-bold tabular-nums text-emerald-300">
+              {ALL_PRIMARY_PROJECTS.length.toLocaleString()} Ready Projects · ECD – Grade 7
+            </span>
+          </div>
+          <p className="text-xs text-slate-400">
+            Select your Primary grade below to open its official 6-stage Heritage-Based Curriculum projects across all {subjectsForLevel.length} learning areas.
+          </p>
+        </div>
+
+        <div
+          data-testid="primary-grade-switcher"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+        >
+          {PRIMARY_HBC_GRADES.map((grade) => {
+            const gradeCount = primaryGradeCounts[grade];
+            const bandLabel =
+              grade === 'ECD' || grade === 'Grade 1' || grade === 'Grade 2'
+                ? 'Infant School'
+                : 'Junior School';
+            return (
+              <button
+                key={grade}
+                type="button"
+                data-testid={`primary-grade-btn-${grade.toLowerCase().replace(/\s+/g, '-')}`}
+                onClick={() => handleSelectPrimaryGrade(grade)}
+                className="min-h-[116px] text-left rounded-2xl p-4 bg-[#0e1628]/90 hover:bg-[#131e36] border border-white/[0.08] hover:border-cyan-400/50 transition-colors flex flex-col justify-between gap-3 group"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <span className="text-slate-400">{bandLabel}</span>
+                    <span className="text-emerald-300 font-bold whitespace-nowrap tabular-nums">
+                      {gradeCount} Projects
+                    </span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-cyan-200 transition-colors">
+                    {grade}
+                  </h3>
+                </div>
+
+                <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-cyan-300">
+                  <span>Enter {grade}</span>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // VIEW 1B: LOGGED INTO SELECTED GRADE OR LEVEL -> SUBJECT DIRECTORY
+  // ============================================================================
+  const activePrimaryGrade = activeLevel === 'Primary' ? selectedPrimaryGrade! : null;
+  const totalProjectsInCurrentScope = activePrimaryGrade
+    ? primaryGradeCounts[activePrimaryGrade]
+    : subjectsForLevel.length * 100;
 
   return (
     <div ref={workspaceTopRef} className="space-y-5 animate-fadeIn">
-      <div className="rounded-2xl bg-[#0e1628]/90 border border-white/[0.08] p-4 sm:p-5 space-y-1.5">
+      <div className="rounded-2xl bg-[#0e1628]/90 border border-white/[0.08] p-4 sm:p-5 space-y-3">
+        {activePrimaryGrade && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+            <button
+              type="button"
+              onClick={handleExitPrimaryGrade}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-slate-200 inline-flex items-center gap-2 transition-colors w-fit whitespace-nowrap"
+            >
+              <ArrowLeft className="w-4 h-4 text-cyan-400" />
+              <span>All Primary Grades</span>
+            </button>
+            <span className="font-mono text-xs font-bold tabular-nums text-emerald-300">
+              {totalProjectsInCurrentScope} Complete Projects · {subjectsForLevel.length} Subjects
+            </span>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-            Zimbabwe MoPSE {activeLevel} HBC Projects
+            Zimbabwe MoPSE {activePrimaryGrade || activeLevel} HBC Projects
           </h2>
-          <span className="font-mono text-xs font-bold tabular-nums text-emerald-300">
-            {totalProjectsInActiveLevel} Ready Projects · {subjectsForLevel.length} Subjects
-          </span>
+          {!activePrimaryGrade && (
+            <span className="font-mono text-xs font-bold tabular-nums text-emerald-300">
+              {totalProjectsInCurrentScope} Ready Projects · {subjectsForLevel.length} Subjects
+            </span>
+          )}
         </div>
+
         <p className="text-xs text-slate-400">
-          Select a {activeLevel} learning area below to open its 100 complete official 6-stage ZIMSEC projects.
+          Select {activePrimaryGrade ? `a ${activePrimaryGrade}` : `an ${activeLevel}`} learning area below to open its{' '}
+          {activePrimaryGrade === 'Grade 7' || !activePrimaryGrade ? '100' : '15'} complete official 6-stage ZIMSEC projects.
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {subjectsForLevel.map((subj) => (
-          <button
-            key={subj.id}
-            type="button"
-            onClick={() => handleEnterSubject(subj.id)}
-            className="min-h-[124px] text-left rounded-2xl p-4 bg-[#0e1628]/90 hover:bg-[#131e36] border border-white/[0.08] hover:border-cyan-400/50 transition-colors flex flex-col justify-between gap-3 group"
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                <span className="text-cyan-300 truncate">
-                  Syllabus {subj.syllabusCode}
-                </span>
-                <span className="text-emerald-300 font-bold whitespace-nowrap shrink-0">
-                  100 Projects
-                </span>
+        {subjectsForLevel.map((subj) => {
+          const countForSubject = activePrimaryGrade
+            ? getSbpBlueprintsForSubject(subj.id, activePrimaryGrade).length
+            : 100;
+          return (
+            <button
+              key={subj.id}
+              type="button"
+              onClick={() => handleEnterSubject(subj.id)}
+              className="min-h-[124px] text-left rounded-2xl p-4 bg-[#0e1628]/90 hover:bg-[#131e36] border border-white/[0.08] hover:border-cyan-400/50 transition-colors flex flex-col justify-between gap-3 group"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                  <span className="text-cyan-300 truncate">
+                    {activePrimaryGrade ? `${activePrimaryGrade} · ` : ''}Syllabus {subj.syllabusCode}
+                  </span>
+                  <span className="text-emerald-300 font-bold whitespace-nowrap shrink-0 tabular-nums">
+                    {countForSubject} Projects
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
+                  {subj.subject}
+                </h3>
+                <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                  {subj.focusSummary}
+                </p>
               </div>
-              <h3 className="text-base font-bold text-white group-hover:text-cyan-200 transition-colors leading-snug">
-                {subj.subject}
-              </h3>
-              <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                {subj.focusSummary}
-              </p>
-            </div>
 
-            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-cyan-300">
-              <span>Open 100 Ready Projects</span>
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </div>
-          </button>
-        ))}
+              <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-cyan-300">
+                <span>
+                  Open {countForSubject} {activePrimaryGrade ? `${activePrimaryGrade} ` : ''}Projects
+                </span>
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

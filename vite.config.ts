@@ -86,11 +86,15 @@ function discoverLocalGGUFModels(): DiscoveredGGUF[] {
 }
 
 function buildManifestPayload(models: DiscoveredGGUF[]) {
+  const qwenModel = models.find((m) => /qwen/i.test(m.fileName)) ?? null;
   return {
     autoDiscovered: true,
     modelFile: models[0]?.relUrl ?? null,
     fileName: models[0]?.fileName ?? null,
     sizeBytes: models[0]?.sizeBytes ?? 0,
+    qwenModelFile: qwenModel?.relUrl ?? null,
+    qwenFileName: qwenModel?.fileName ?? null,
+    qwenSizeBytes: qwenModel?.sizeBytes ?? 0,
     files: models.map((m) => ({
       url: m.relUrl,
       fileName: m.fileName,

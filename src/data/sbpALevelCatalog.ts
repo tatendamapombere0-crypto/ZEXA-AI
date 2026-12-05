@@ -74,7 +74,7 @@ const A_BIOLOGY_ROWS: readonly ALevelRow[] = Array.from({ length: 100 }, (_, i):
 export const ALEVEL_BIOLOGY_PROJECTS = buildALevelSubject100(
   ALEVEL_BIOLOGY_META,
   (title, theme) => `Validates Zimbabwean ethnobotanical knowledge (*Zumbani, Gavakava, Zviyo, Moringa*) using controlled A-Level replicates under ${theme} in "${title}".`,
-  (title, setting) => `At ${setting}, indigenous biological remedies and wetland dynamics are rarely quantified using controlled Form 5–6 experimental designs.`,
+  (_title, setting) => `At ${setting}, indigenous biological remedies and wetland dynamics are rarely quantified using controlled Form 5–6 experimental designs.`,
   (idx, setting) => `Triplicate biological replicates at ${setting} confirmed statistically consistent treatment effect (+${28 + (idx % 24)}% vs untreated control).`,
   A_LEVEL_BASE_PROFILE,
   A_BIOLOGY_ROWS
@@ -111,7 +111,7 @@ const A_CHEMPHYS_ROWS: readonly ALevelRow[] = Array.from({ length: 100 }, (_, i)
 export const ALEVEL_CHEMPHYS_PROJECTS = buildALevelSubject100(
   ALEVEL_CHEMPHYS_META,
   (title, theme) => `Connects Zimbabwean local materials (*marasha* charcoal, *hibiscus* dyes, earthen thermal insulation) to quantitative physical chemistry laws under ${theme} in "${title}".`,
-  (title, setting) => `At ${setting}, scarcity of costly imported reagents and digital sensors hinders Form 5–6 quantitative calorimetry, titration, and optics practicals.`,
+  (_title, setting) => `At ${setting}, scarcity of costly imported reagents and digital sensors hinders Form 5–6 quantitative calorimetry, titration, and optics practicals.`,
   (idx, setting) => `Across 4 calibrated runs at ${setting}, linear regression fit exceeded R²=0.94 with experimental error constrained within ±${(2.1 + (idx % 3)).toFixed(1)}%.`,
   A_LEVEL_BASE_PROFILE,
   A_CHEMPHYS_ROWS
@@ -148,7 +148,7 @@ const A_MATHS_ROWS: readonly ALevelRow[] = Array.from({ length: 100 }, (_, i): A
 export const ALEVEL_MATHS_PROJECTS = buildALevelSubject100(
   ALEVEL_MATHS_META,
   (title, theme) => `Roots abstract calculus and statistics in practical Zimbabwean school planning, *Mukando* variance, and resource queuing under ${theme} for "${title}".`,
-  (title, setting) => `At ${setting}, Form 5–6 candidates treat Pure/Mechanics/Statistics formulas purely algebraically without testing models on live school data.`,
+  (_title, setting) => `At ${setting}, Form 5–6 candidates treat Pure/Mechanics/Statistics formulas purely algebraically without testing models on live school data.`,
   (idx, setting) => `Validated against empirical readings at ${setting}: model predictions matched observed outcomes within ${(2.4 + (idx % 4)).toFixed(1)}% RMSE.`,
   A_LEVEL_BASE_PROFILE,
   A_MATHS_ROWS
@@ -185,7 +185,7 @@ const A_GEOGRAPHY_ROWS: readonly ALevelRow[] = Array.from({ length: 100 }, (_, i
 export const ALEVEL_GEOGRAPHY_PROJECTS = buildALevelSubject100(
   ALEVEL_GEOGRAPHY_META,
   (title, theme) => `Synthesizes Zimbabwean *makoronga* erosion mitigation and wetland stewardship with A-Level statistical fieldwork under ${theme} for "${title}".`,
-  (title, setting) => `At ${setting}, rapid stormwater runoff, soil compaction, and peri-urban growth demand quantitative spatial analysis and low-cost rehabilitation.`,
+  (_title, setting) => `At ${setting}, rapid stormwater runoff, soil compaction, and peri-urban growth demand quantitative spatial analysis and low-cost rehabilitation.`,
   (idx, setting) => `Field transects at ${setting} yielded significant spatial correlation (r_s = 0.${72 + (idx % 18)}) and measurable runoff/silt stabilization.`,
   A_LEVEL_BASE_PROFILE,
   A_GEOGRAPHY_ROWS
@@ -222,7 +222,7 @@ const A_BUSECON_ROWS: readonly ALevelRow[] = Array.from({ length: 100 }, (_, i):
 export const ALEVEL_BUSECON_PROJECTS = buildALevelSubject100(
   ALEVEL_BUSECON_META,
   (title, theme) => `Connects cooperative *Mukando* financial integrity and *Unhu* fair-trade stewardship to A-Level appraisal tools under ${theme} in "${title}".`,
-  (title, setting) => `At ${setting}, emerging Zimbabwean micro-enterprises lose working capital from unquantified currency friction, spoilage, and weak break-even planning.`,
+  (_title, setting) => `At ${setting}, emerging Zimbabwean micro-enterprises lose working capital from unquantified currency friction, spoilage, and weak break-even planning.`,
   (idx, setting) => `Financial appraisal at ${setting} identified a payback period under ${4 + (idx % 5)} months and boosted gross margin efficiency by ${19 + (idx % 15)}%.`,
   A_LEVEL_BASE_PROFILE,
   A_BUSECON_ROWS
@@ -259,7 +259,7 @@ const A_COMPHIST_ROWS: readonly ALevelRow[] = Array.from({ length: 100 }, (_, i)
 export const ALEVEL_COMPHIST_PROJECTS = buildALevelSubject100(
   ALEVEL_COMPHIST_META,
   (title, theme) => `Synthesizes *Unhu/Ubuntu* open knowledge stewardship and Zimbabwean cultural preservation with offline-first computing under ${theme} in "${title}".`,
-  (title, setting) => `At ${setting}, bandwidth constraints and fragmented archives block reliable scheduling, data preservation, and zero-data academic tooling.`,
+  (_title, setting) => `At ${setting}, bandwidth constraints and fragmented archives block reliable scheduling, data preservation, and zero-data academic tooling.`,
   (idx, setting) => `Stress-tested offline with 30 test records at ${setting}: achieved O(n) instant response (<15ms) and 100% accurate integrity validation (#${idx + 1}).`,
   A_LEVEL_BASE_PROFILE,
   A_COMPHIST_ROWS

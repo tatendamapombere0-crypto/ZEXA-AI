@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   KeyRound,
@@ -16,12 +16,15 @@ import {
   Loader2,
   ChevronRight,
   MessageCircle,
-  ExternalLink
+  ExternalLink,
+  Calendar
 } from 'lucide-react';
+import confetti from 'canvas-confetti';
 import { EducationLevel, SubscriptionStatus } from '../types';
 import { WORLD_COUNTRIES, findCountryConfig } from '../data/worldCountries';
 import { getTierForContentLevel } from '../data/countryEducationLevels';
 import { StorageManager } from '../lib/storage';
+import { TermCalendarManager } from '../lib/termCalendar';
 import { ZexaNeuralEngine, ZexaProgressState } from '../lib/zexaNeuralEngine';
 
 interface SettingsModalProps {
@@ -55,6 +58,7 @@ function formatModelSizeMb(sizeBytes?: number, isAndroidNative?: boolean): strin
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
+  educationLevel,
   contentLevel,
   subscriptionStatus,
   queriesUsedToday,
@@ -72,6 +76,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+  const [activationSuccessPopup, setActivationSuccessPopup] = useState<string | null>(null);
 
   const [clearConfirming, setClearConfirming] = useState(false);
   const [clearMessage, setClearMessage] = useState<string | null>(null);
@@ -79,6 +84,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [neuralState, setNeuralState] = useState<ZexaProgressState>(() =>
     ZexaNeuralEngine.getStatus()
   );
+
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setActivationFeedback(null);
+    setActivationSuccessPopup(null);
+    setClearConfirming(false);
+    setLogoutConfirming(false);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,20 +109,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const userEmail = StorageManager.getSessionUserEmail();
   const isPremium = subscriptionStatus === 'PREMIUM';
+  const isHolidayFree = subscriptionStatus === 'HOLIDAY_FREE';
   const remainingQueries = Math.max(0, dailyLimit - queriesUsedToday);
   const countryConfig = findCountryConfig(country);
   const activeTier = getTierForContentLevel(country, contentLevel);
+  const termProgress = TermCalendarManager.getPeriodProgress();
 
   const handleApplyActivationCode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,12 +136,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
 
-    const result = StorageManager.activateWithCode(activationCode);
+    const result = StorageManager.activateWithCode(activationCode, educationLevel);
     if (result.success) {
+      try {
+        confetti({
+          particleCount: 110,
+          spread: 85,
+          origin: { y: 0.5 },
+          zIndex: 120
+        });
+      } catch {
+        // Confetti fallback
+      }
       setActivationFeedback({
         type: 'success',
-        message: result.message
+        message: 'Unlimited Access activated!'
       });
+      setActivationSuccessPopup(result.message);
       setActivationCode('');
       onResetQueries();
     } else {
@@ -202,7 +231,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-5 bg-[#040812]/85 backdrop-blur-md animate-fadeIn"
     >
-      <div className="w-full max-w-[980px] bg-[#080f1f] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.7)] max-h-[93dvh] flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-[980px] bg-[#080f1f] border border-white/[0.1] rounded-t-3xl sm:rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.7)] max-h-[93dvh] flex flex-col overflow-hidden">
+        {activationSuccessPopup && (
+          <div
+            role="status"
+            data-testid="settings-activation-success-popup"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActivationSuccessPopup(null);
+            }}
+            className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-[#040812]/80 backdrop-blur-sm animate-fadeIn"
+          >
+            <div className="w-full max-w-md rounded-2xl bg-[#0b152a] border border-emerald-400/45 shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-6 text-center space-y-4">
+              <div className="mx-auto w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center">
+                <Crown className="w-7 h-7 text-emerald-300" />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>Unlimited Access Active</span>
+                </div>
+                <h3 className="text-lg font-bold text-white">
+                  Payment &amp; Activation Successful!
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {activationSuccessPopup}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActivationSuccessPopup(null)}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              >
+                Continue to Settings
+              </button>
+            </div>
+          </div>
+        )}
         {/* Compact Workspace Header */}
         <div className="flex items-center justify-between gap-4 px-5 py-3.5 sm:px-7 sm:py-4 border-b border-white/[0.08] bg-[#0b1428]/95 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -246,6 +312,72 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Circular Two-Column Console Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 py-5 sm:p-7">
+          {/* Current Term Progress Bar */}
+          <section
+            aria-label="Current Term Progress"
+            className="max-w-[880px] mx-auto mb-5 sm:mb-6 rounded-2xl bg-[#0c1426] border border-cyan-400/20 px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_10px_28px_rgba(0,0,0,0.35)]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Calendar className="w-4 h-4 text-cyan-400 shrink-0" />
+                <h3 className="text-xs sm:text-sm font-semibold text-white truncate">
+                  {termProgress.period.name}
+                </h3>
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${
+                    termProgress.isHoliday
+                      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+                      : 'bg-cyan-950/60 text-cyan-300 border-cyan-500/30'
+                  }`}
+                >
+                  {termProgress.isHoliday ? 'Holiday Break' : 'Term Progress'}
+                </span>
+              </div>
+              <div className="text-xs font-mono tabular-nums text-slate-200 flex items-center gap-2 shrink-0">
+                <span className="font-bold text-cyan-300">{termProgress.progressPercent}%</span>
+                <span className="text-slate-600">·</span>
+                <span className="text-slate-300">
+                  Day {termProgress.elapsedDays}/{termProgress.totalDays}
+                </span>
+                <span className="text-slate-600">·</span>
+                <span className="text-amber-300 font-semibold">
+                  {termProgress.daysRemaining === 0
+                    ? 'Final day'
+                    : `${termProgress.daysRemaining} ${termProgress.daysRemaining === 1 ? 'day' : 'days'} left`}
+                </span>
+              </div>
+            </div>
+
+            <div
+              role="progressbar"
+              aria-label="Current term progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={termProgress.progressPercent}
+              className="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden"
+            >
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  termProgress.isHoliday
+                    ? 'bg-gradient-to-r from-emerald-400 to-cyan-400'
+                    : 'bg-gradient-to-r from-cyan-400 to-sky-400'
+                }`}
+                style={{ width: `${termProgress.progressPercent}%` }}
+              />
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+              <span>
+                {termProgress.period.startDate} → {termProgress.period.endDate}
+              </span>
+              {termProgress.nextTermStart && (
+                <span className="text-slate-300">
+                  Next term starts <strong className="text-cyan-300">{termProgress.nextTermStart}</strong>
+                </span>
+              )}
+            </div>
+          </section>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 place-items-center">
             {/* LEFT COLUMN CIRCLE: ZEXA AI Engine & Region/Curriculum */}
             <div
@@ -389,6 +521,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <Crown className="w-3.5 h-3.5 shrink-0" />
                         <span>Unlimited Access</span>
                       </span>
+                    ) : isHolidayFree ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-cyan-300 whitespace-nowrap shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>Free Holiday Access</span>
+                      </span>
                     ) : (
                       <span className="text-[11px] font-mono tabular-nums text-amber-300 font-medium whitespace-nowrap shrink-0">
                         {queriesUsedToday}/{dailyLimit} · {remainingQueries} left
@@ -416,11 +553,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </span>
                     ) : isPremium ? (
                       <span className="text-slate-400 truncate">
-                        Unlimited offline study access active.
+                        Unlimited offline study &amp; HBC Projects active.
                       </span>
+                    ) : isHolidayFree ? (
+                      <>
+                        <span className="text-slate-400 truncate">
+                          Full app &amp; HBC Projects open · Pay for next term
+                        </span>
+                        <button
+                          type="button"
+                          onClick={onOpenPremium}
+                          className="text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4 whitespace-nowrap shrink-0"
+                        >
+                          Subscribe
+                        </button>
+                      </>
                     ) : (
                       <>
-                        <span className="text-slate-400 truncate">Resets at 00:00 daily</span>
+                        <span className="text-slate-400 truncate">
+                          Basic Access · Resets at 00:00 daily
+                        </span>
                         <button
                           type="button"
                           onClick={onOpenPremium}
@@ -432,28 +584,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     )}
                   </div>
 
-                  <form onSubmit={handleApplyActivationCode} className="flex items-center gap-2">
-                    <label htmlFor="settings-activation-code" className="sr-only">
-                      Activation Code
-                    </label>
-                    <input
-                      id="settings-activation-code"
-                      type="text"
-                      value={activationCode}
-                      onChange={(e) => {
-                        setActivationCode(e.target.value);
-                        setActivationFeedback(null);
-                      }}
-                      placeholder="Enter code"
-                      className="w-full min-w-0 flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-[#080e1c] border border-white/[0.12] focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-500 font-mono transition-colors"
-                    />
-                    <button
-                      type="submit"
-                      className="min-h-[40px] px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                    >
-                      Activate
-                    </button>
-                  </form>
+                  {!isPremium && (
+                    <form onSubmit={handleApplyActivationCode} className="flex items-center gap-2">
+                      <label htmlFor="settings-activation-code" className="sr-only">
+                        Activation Code
+                      </label>
+                      <input
+                        id="settings-activation-code"
+                        type="text"
+                        value={activationCode}
+                        onChange={(e) => {
+                          setActivationCode(e.target.value);
+                          setActivationFeedback(null);
+                        }}
+                        placeholder="Enter code"
+                        className="w-full min-w-0 flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-[#080e1c] border border-white/[0.12] focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-500 font-mono transition-colors"
+                      />
+                      <button
+                        type="submit"
+                        className="min-h-[40px] px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                      >
+                        Activate
+                      </button>
+                    </form>
+                  )}
                 </section>
 
                 <div className="w-full border-t border-white/[0.08] my-2.5 sm:my-4" />

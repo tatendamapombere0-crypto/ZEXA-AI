@@ -560,6 +560,44 @@ export const ExamModeView: React.FC<ExamModeViewProps> = ({
     return p.subject.toLowerCase() === selectedSubject.toLowerCase();
   });
 
+  const formatPaperTypeLabel = (raw?: string): string => {
+    if (!raw) return 'Exam Paper';
+    const cleaned = raw.replace(/_/g, ' ').trim();
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  };
+
+  const groupedPaperSections = (() => {
+    if (selectedSubject !== 'All') {
+      return [{ subject: selectedSubject, items: filteredPapers }];
+    }
+    const orderedSubjects = subjects.filter((s) => s !== 'All');
+    const seen = new Set<string>();
+    const sections: Array<{ subject: string; items: ExamManifestItem[] }> = [];
+
+    for (const subj of orderedSubjects) {
+      const items = filteredPapers.filter((p) => p.subject.toLowerCase() === subj.toLowerCase());
+      if (items.length > 0) {
+        sections.push({ subject: subj, items });
+        seen.add(subj.toLowerCase());
+      }
+    }
+
+    const extraSubjects = Array.from(
+      new Set(
+        filteredPapers
+          .filter((p) => !seen.has(p.subject.toLowerCase()))
+          .map((p) => p.subject)
+      )
+    );
+    for (const extra of extraSubjects) {
+      const items = filteredPapers.filter((p) => p.subject.toLowerCase() === extra.toLowerCase());
+      if (items.length > 0) {
+        sections.push({ subject: extra, items });
+      }
+    }
+    return sections;
+  })();
+
   const currentQuestion = activePaper?.questions[currentQIndex];
   const isCurrentPaper1 = Boolean(
     currentQuestion && currentQuestion.options && currentQuestion.options.length > 0
@@ -569,6 +607,29 @@ export const ExamModeView: React.FC<ExamModeViewProps> = ({
   const isAnswerShown = Boolean(revealedQuestions[currentQIndex]);
   const isFetchingAnswer = loadingAnswerIdx === currentQIndex;
   const activeTier = getTierForContentLevel(country, contentLevel);
+
+  const renderPaperCard = (paper: ExamManifestItem, idx: number) => (
+    <button
+      key={`${paper.id}_${idx}`}
+      onClick={() => handleSelectPaper(paper)}
+      className="text-left glass-panel glass-card-hover rounded-2xl p-4 cursor-pointer flex flex-col justify-between group border border-white/[0.06] hover:border-cyan-500/40 transition-all"
+    >
+      <div className="flex items-center justify-between gap-2 mb-1.5 w-full">
+        <span className="text-[11px] font-mono font-semibold text-cyan-400 uppercase tracking-wide">
+          {paper.paperCode}
+        </span>
+        <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+          {paper.questionCount} Qs
+        </span>
+      </div>
+      <h4 className="font-bold text-white text-sm sm:text-base group-hover:text-cyan-200 transition-colors line-clamp-2 leading-snug">
+        {paper.paperName}
+      </h4>
+      <p className="text-xs text-slate-400 mt-1.5">
+        {paper.subject} · {formatPaperTypeLabel(paper.paperType)}
+      </p>
+    </button>
+  );
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4 pb-24 animate-fadeIn">
@@ -732,30 +793,27 @@ export const ExamModeView: React.FC<ExamModeViewProps> = ({
             <div className="p-10 text-center rounded-2xl glass-panel text-slate-400 text-sm">
               No examination papers found for {selectedSubject} in {activeTier.shortLabel}.
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredPapers.map((paper, idx) => (
-                <button
-                  key={`${paper.id}_${idx}`}
-                  onClick={() => handleSelectPaper(paper)}
-                  className="text-left glass-panel glass-card-hover rounded-2xl p-4 cursor-pointer flex flex-col justify-between group border border-white/[0.06] hover:border-cyan-500/40 transition-all"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-1.5 w-full">
-                    <span className="text-[11px] font-mono font-semibold text-cyan-400 uppercase tracking-wide">
-                      {paper.paperCode}
-                    </span>
+          ) : selectedSubject === 'All' ? (
+            <div className="space-y-6">
+              {groupedPaperSections.map((section) => (
+                <section key={section.subject} className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-2 px-0.5">
+                    <h3 className="text-sm font-bold text-slate-100 tracking-tight">
+                      {section.subject}
+                    </h3>
                     <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                      {paper.questionCount} Qs
+                      {section.items.length} {section.items.length === 1 ? 'paper' : 'papers'}
                     </span>
                   </div>
-                  <h4 className="font-bold text-white text-sm sm:text-base group-hover:text-cyan-200 transition-colors line-clamp-1">
-                    {paper.paperName}
-                  </h4>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {paper.subject}
-                  </p>
-                </button>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {section.items.map((paper, idx) => renderPaperCard(paper, idx))}
+                  </div>
+                </section>
               ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filteredPapers.map((paper, idx) => renderPaperCard(paper, idx))}
             </div>
           )}
         </div>

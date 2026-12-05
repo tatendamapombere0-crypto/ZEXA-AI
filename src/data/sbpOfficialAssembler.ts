@@ -44,6 +44,8 @@ export function assembleOfficialSbpProject(bp: SbpCatalogBlueprint): OfficialSbp
     index: bp.index,
     level: bp.level,
     subjectId: bp.subjectId,
+    ...(bp.subjectGroupId ? { subjectGroupId: bp.subjectGroupId } : {}),
+    ...(bp.gradeLevel ? { gradeLevel: bp.gradeLevel } : {}),
     subject: bp.subject,
     syllabusCode: bp.syllabusCode,
     gradeBand: bp.gradeBand,
